@@ -1,53 +1,56 @@
-import { getCloudflareContext } from '@opennextjs/cloudflare'
-import { cloudflareBindings } from '@/lib/cloudflare-bindings'
+import { cloudflareEnvironment } from '@/lib/cloudflare-bindings'
 import { boundedRequestBytes } from '@/lib/identity/internal/http'
-import { listProFixtures, proTeamLogoVersion } from '@/lib/pro-fixtures'
+import {
+  proLogoObjectKey,
+  proLogoSigningPrefix,
+  TEAM_LOGO_MAX_BYTES,
+  TEAM_LOGO_TYPES,
+} from '@/lib/pro-fixture-sync'
+import { validFixtureSignature } from '@/lib/pro-fixtures'
 import { getObject, putObject } from '@/lib/storage'
 
-const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
+type LogoRoute = { params: Promise<{ teamId: string; version: string }> }
 
-function imageResponse(body: ArrayBuffer, contentType: string) {
-  return new Response(body, {
+function logoNotFound() {
+  return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } })
+}
+
+export async function GET(_request: Request, { params }: LogoRoute) {
+  const { teamId, version } = await params
+  const key = proLogoObjectKey(teamId, version)
+  if (!key) return logoNotFound()
+  const stored = await getObject(key).catch(() => null)
+  if (!stored || !TEAM_LOGO_TYPES.includes(stored.contentType)) return logoNotFound()
+  return new Response(new Uint8Array(stored.body).buffer, {
     headers: {
-      'Content-Type': contentType,
+      'Content-Type': stored.contentType,
       'Cache-Control': 'public, max-age=604800, immutable',
     },
   })
 }
 
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ teamId: string; version: string }> },
-) {
+export async function PUT(request: Request, { params }: LogoRoute) {
   const { teamId, version } = await params
-  if (!/^[1-9]\d{0,11}$/.test(teamId) || !/^[a-f0-9]{16}$/.test(version)) {
-    return new Response(null, { status: 404 })
+  const key = proLogoObjectKey(teamId, version)
+  const publicKey = cloudflareEnvironment().PRO_FIXTURES_PUBLIC_KEY
+  const signature = request.headers.get('x-fixture-signature') ?? ''
+  const contentType = request.headers.get('content-type') ?? ''
+  if (!key || !publicKey || !/^[a-f0-9]{128}$/i.test(signature)) {
+    return new Response(null, { status: 403 })
   }
-  const key = `pro-team/${teamId}/${version}.img`
-  const stored = await getObject(key).catch(() => null)
-  if (stored && IMAGE_TYPES.includes(stored.contentType)) {
-    return imageResponse(new Uint8Array(stored.body).buffer, stored.contentType)
-  }
-
-  const { fixtures } = await listProFixtures(cloudflareBindings().db)
-  const source = fixtures
-    .flatMap(match => match.teams)
-    .find(
-      team =>
-        team.id === Number(teamId) &&
-        team.image_url &&
-        proTeamLogoVersion(team.image_url) === version,
-    )?.image_url
-  if (!source) return new Response(null, { status: 404 })
-
+  if (!TEAM_LOGO_TYPES.includes(contentType)) return new Response(null, { status: 415 })
+  let bytes: Uint8Array
   try {
-    const logo = await fetch(source, { redirect: 'error', signal: AbortSignal.timeout(6000) })
-    const contentType = logo.headers.get('content-type')?.split(';', 1)[0] ?? ''
-    if (!logo.ok || !IMAGE_TYPES.includes(contentType)) return new Response(null, { status: 404 })
-    const body = Buffer.from(await boundedRequestBytes(logo, 512 * 1024))
-    getCloudflareContext().ctx.waitUntil(putObject(key, body, contentType).catch(() => undefined))
-    return imageResponse(new Uint8Array(body).buffer, contentType)
+    bytes = await boundedRequestBytes(request, TEAM_LOGO_MAX_BYTES)
   } catch {
-    return new Response(null, { status: 502 })
+    return new Response(null, { status: 413 })
   }
+  const signed = Buffer.concat([
+    Buffer.from(proLogoSigningPrefix(teamId, version, contentType)),
+    bytes,
+  ])
+  if (!validFixtureSignature(publicKey, signed, signature))
+    return new Response(null, { status: 403 })
+  await putObject(key, Buffer.from(bytes), contentType)
+  return new Response(null, { status: 204 })
 }

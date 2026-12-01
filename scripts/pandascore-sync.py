@@ -3,13 +3,14 @@
 
 import argparse
 from datetime import datetime, timedelta, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
 import tempfile
 import subprocess
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 
@@ -30,6 +31,8 @@ def instant(value):
 
 
 def fixture(row, start, end):
+    if (row.get("tournament") or {}).get("tier") != "s":
+        return None
     scheduled = instant(row.get("scheduled_at"))
     if not scheduled or not start < scheduled <= end:
         return None
@@ -46,6 +49,7 @@ def fixture(row, start, end):
 
     return {
         "external_id": row["id"],
+        "tier": "s",
         "league": (row.get("league") or {}).get("name"),
         "series": (row.get("serie") or {}).get("full_name"),
         "tournament": (row.get("tournament") or {}).get("name"),
@@ -109,21 +113,81 @@ def write_snapshot(path, data):
             stage.unlink(missing_ok=True)
 
 
-def publish_snapshot(path):
+def sign_file(path):
     credential_path = Path(os.environ["CREDENTIALS_DIRECTORY"]) / "fixture-signing.key"
-    signature = subprocess.run(
+    return subprocess.run(
         ["openssl", "pkeyutl", "-sign", "-rawin", "-inkey", str(credential_path), "-in", str(path)],
         check=True, capture_output=True, timeout=5,
     ).stdout.hex()
-    request = Request(
-        PUBLISH_URL, data=path.read_bytes(), method="POST",
-        headers={"Content-Type": "application/json", "User-Agent": "CS2Cup-Fixture-Sync/1.0"},
-    )
+
+
+def send_signed(url, data, signature, method, content_type):
+    request = Request(url, data=data, method=method, headers={
+        "Content-Type": content_type, "User-Agent": "CS2Cup-Fixture-Sync/1.0",
+    })
     request.add_unredirected_header("X-Fixture-Signature", signature)
-    with urlopen(request, timeout=15) as response:
-        if response.status != 204 or response.geturl() != PUBLISH_URL:
+    with urlopen(request, timeout=12) as response:
+        if response.status != 204 or response.geturl() != url:
             raise ValueError("Unexpected website response")
+
+
+def publish_logos(path):
+    teams = {
+        team["id"]: team["image_url"]
+        for fixture in json.loads(path.read_bytes())["fixtures"]
+        for team in fixture["teams"]
+        if team.get("image_url")
+    }
+    state = path.with_name("published-team-logos.json")
+    try:
+        published = json.loads(state.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        published = {}
+    written = failed = 0
+    active = {}
+    for team_id, source in teams.items():
+        url = urlsplit(source)
+        if url.scheme != "https" or url.netloc != "cdn-api.pandascore.co":
+            continue
+        if not url.path.startswith(f"/images/team/image/{team_id}/"):
+            continue
+        version = hashlib.sha256(source.encode()).hexdigest()[:16]
+        id_text = str(team_id)
+        if published.get(id_text) == version:
+            active[id_text] = version
+            continue
+        if written + failed >= 20:
+            continue
+        try:
+            request = Request(source, headers={"User-Agent": "CS2Cup-Fixture-Sync/1.0"})
+            with urlopen(request, timeout=8) as response:
+                if response.geturl() != source:
+                    raise ValueError("Unexpected logo redirect")
+                content_type = response.headers.get_content_type()
+                if content_type not in ("image/png", "image/jpeg", "image/gif", "image/webp"):
+                    raise ValueError("Unexpected logo content type")
+                data = response.read(512 * 1024 + 1)
+            if not data or len(data) > 512 * 1024:
+                raise ValueError("Invalid logo body")
+            with tempfile.NamedTemporaryFile() as signed:
+                signed.write(f"cs2cup-logo\n{team_id}/{version}\n{content_type}\n".encode())
+                signed.write(data)
+                signed.flush()
+                signature = sign_file(Path(signed.name))
+            url = f"https://cn.nbtesportsclub.online/api/pro-fixtures/logos/{team_id}/{version}"
+            send_signed(url, data, signature, "PUT", content_type)
+            active[id_text] = version
+            written += 1
+        except (URLError, OSError, ValueError, subprocess.SubprocessError):
+            failed += 1
+    write_snapshot(state, active)
+    print(f"Team logos: {written} uploaded, {failed} pending")
+
+
+def publish_snapshot(path):
+    send_signed(PUBLISH_URL, path.read_bytes(), sign_file(path), "POST", "application/json")
     print("Published signed fixture snapshot to CS2Cup")
+    publish_logos(path)
 
 def self_test():
     now = datetime(2026, 12, 1, tzinfo=timezone.utc)
@@ -132,7 +196,7 @@ def self_test():
         "match_type": "best_of", "number_of_games": 3,
         "league": {"name": "Example Cup"},
         "serie": {"full_name": "Season 1"},
-        "tournament": {"name": "Finals"},
+        "tournament": {"name": "Finals", "tier": "s"},
         "opponents": [
             {"type": "Team", "opponent": {"id": 1, "name": "A"}},
             {"type": "Team", "opponent": {"id": 2, "name": "B"}},

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, sign } from 'node:crypto'
 import { createMigratedDatabase } from './sqlite-fixture.mjs'
+import { syncProFixtures } from '../lib/pro-fixture-sync.ts'
 import { proEventLabel, proStageLabel } from '../lib/pro-fixture-labels.ts'
 import {
   listProFixtures,
@@ -17,6 +18,7 @@ const snapshot = {
   fixtures: [
     {
       external_id: 17,
+      tier: 's',
       league: 'Example League',
       series: '2026',
       tournament: 'Finals',
@@ -108,6 +110,55 @@ try {
   })
   await saveProFixtureSnapshot(database, { syncedAt: now + 1000, fixtures: [] })
   assert.deepEqual(await listProFixtures(database, now), { syncedAt: now + 1000, fixtures: [] })
+  const teamLogo = 'https://cdn-api.pandascore.co/images/team/image/1/alpha.png'
+  const vendor = {
+    id: 17,
+    scheduled_at: rawFixture.scheduled_at,
+    match_type: 'best_of',
+    number_of_games: 3,
+    league: { name: 'Example League' },
+    serie: { full_name: '2026' },
+    tournament: { name: 'Finals', tier: 's' },
+    opponents: [
+      { type: 'Team', opponent: { ...rawFixture.teams[0], image_url: teamLogo } },
+      { type: 'Team', opponent: rawFixture.teams[1] },
+    ],
+  }
+  const objects = new Map()
+  const fixtureRequest = async (url, options) => {
+    if (String(url) === teamLogo) {
+      return new Response(Uint8Array.of(1, 2, 3), {
+        headers: { 'content-type': 'image/png', 'content-length': '3' },
+      })
+    }
+    assert.match(String(url), /pandascore\.co\/csgo\/matches\/upcoming/)
+    assert.equal(options.headers.Authorization, 'Bearer fixture-test-token')
+    return Response.json([vendor, { ...vendor, id: 18, tournament: { name: 'A-tier', tier: 'a' } }])
+  }
+  const bucket = {
+    async head(key) {
+      return objects.get(key)
+    },
+    async put(key, body, options) {
+      objects.set(key, { body, options })
+    },
+  }
+  const output = await syncProFixtures(
+    database,
+    bucket,
+    'fixture-test-token',
+    fixtureRequest,
+    now + 2000,
+  )
+  assert.deepEqual(output, { matches: 1, cached: 0, written: 1, failed: 0 })
+  assert.deepEqual(
+    await syncProFixtures(database, bucket, 'fixture-test-token', fixtureRequest, now + 3000),
+    { matches: 1, cached: 1, written: 0, failed: 0 },
+  )
+  assert.deepEqual(
+    (await listProFixtures(database, now)).fixtures.map(row => row.external_id),
+    [17],
+  )
 } finally {
   sqlite.close()
 }

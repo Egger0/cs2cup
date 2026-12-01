@@ -4,6 +4,12 @@ import { syncOfficialLoadouts } from './lib/loadout-official-sync'
 import { sendQqMorning, type QqAutomationDatabase } from './lib/qq-automation'
 import type { QqBotApiConfig } from './lib/qq-bot-api'
 import { sendQqScoreResults } from './lib/qq-score-picks'
+import { validFixtureSignature } from './lib/pro-fixtures'
+import {
+  PRO_FIXTURE_CRON,
+  syncProFixtures,
+  type ProFixtureLogoBucket,
+} from './lib/pro-fixture-sync'
 import { edgeCached } from './lib/edge-cache'
 import { httpsRedirect } from './lib/site-config'
 
@@ -14,6 +20,9 @@ interface WorkerExecutionContext {
 interface WorkerEnvironment {
   NEXT_PUBLIC_SITE_URL?: string
   CS2CUP_DB?: QqAutomationDatabase & IdentityDatabase
+  CS2CUP_MEDIA?: ProFixtureLogoBucket
+  PANDASCORE_TOKEN?: string
+  PRO_FIXTURES_PUBLIC_KEY?: string
   QQ_BOT_APP_ID?: string
   QQ_BOT_APP_SECRET?: string
   QQ_BOT_ALLOWED_GROUP_OPEN_ID?: string
@@ -39,10 +48,47 @@ function botConfig(environment: WorkerEnvironment): QqBotApiConfig | null {
 const LOADOUT_SYNC_CRON = '30 19 * * *'
 const QQ_SCORE_RESULTS_CRON = '*/5 * * * *'
 
+async function refreshProFixtures(request: Request, environment: WorkerEnvironment, time: string) {
+  const now = Date.now()
+  const key = environment.PRO_FIXTURES_PUBLIC_KEY
+  const signature = request.headers.get('x-fixture-signature') ?? ''
+  if (
+    !key ||
+    !/^\d{13}$/.test(time) ||
+    Math.abs(now - Number(time)) > 90_000 ||
+    !validFixtureSignature(key, Buffer.from(`cs2cup-fixture-refresh:${time}`), signature)
+  )
+    return new Response(null, { status: 403 })
+  if (!environment.PANDASCORE_TOKEN || !environment.CS2CUP_DB || !environment.CS2CUP_MEDIA) {
+    return new Response(null, { status: 503 })
+  }
+  try {
+    const result = await syncProFixtures(
+      environment.CS2CUP_DB,
+      environment.CS2CUP_MEDIA,
+      environment.PANDASCORE_TOKEN,
+      fetch,
+      now,
+    )
+    return Response.json(result, { headers: { 'Cache-Control': 'no-store' } })
+  } catch (error) {
+    console.error('[pro-fixtures] refresh failed', error)
+    return new Response(null, { status: 502 })
+  }
+}
+
 const worker = {
   async fetch(request: Request, environment: WorkerEnvironment, context: WorkerExecutionContext) {
     const redirect = httpsRedirect(request, environment.NEXT_PUBLIC_SITE_URL)
     if (redirect) return redirect
+    const refreshTime = request.headers.get('x-fixture-refresh-time')
+    if (
+      refreshTime &&
+      request.method === 'POST' &&
+      new URL(request.url).pathname === '/api/pro-fixtures/sync'
+    ) {
+      return refreshProFixtures(request, environment, refreshTime)
+    }
     if (await throttled(request, environment)) {
       return new Response('too many requests', { status: 429, headers: { 'Retry-After': '60' } })
     }
@@ -59,6 +105,19 @@ const worker = {
     controller: { scheduledTime: number; cron: string },
     environment: WorkerEnvironment,
   ) {
+    if (controller.cron === PRO_FIXTURE_CRON) {
+      if (environment.PANDASCORE_TOKEN && environment.CS2CUP_DB && environment.CS2CUP_MEDIA) {
+        const result = await syncProFixtures(
+          environment.CS2CUP_DB,
+          environment.CS2CUP_MEDIA,
+          environment.PANDASCORE_TOKEN,
+          fetch,
+          controller.scheduledTime,
+        )
+        console.log('[pro-fixtures] scheduled sync', result)
+      }
+      return
+    }
     if (controller.cron === LOADOUT_SYNC_CRON) {
       if (!environment.CS2CUP_DB) return
       const result = await syncOfficialLoadouts(

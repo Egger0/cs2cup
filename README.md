@@ -103,12 +103,12 @@ only the bound account's summary and never team contact details.
 
 ## Professional CS2 schedule
 
-`/pro-matches` shows the next seven days of PandaScore fixtures by date and event. The VPS
-timer in `scripts/vps` fetches the schedule with `scripts/pandascore-sync.py` and keeps a private
-snapshot. The publisher signs the snapshot with its VPS Ed25519 key before uploading it to
-`/api/pro-fixtures/sync`. The Worker verifies it using `PRO_FIXTURES_PUBLIC_KEY` and stores the
-latest verified snapshot in D1. Team logos from the verified feed are cached in R2 when requested.
-Keep API tokens and the signing private key on the VPS.
+`/pro-matches` shows the next seven days of S-tier PandaScore fixtures by date and event.
+Store `PANDASCORE_TOKEN` as an encrypted Worker Secret. The Worker fetches fixtures twice an
+hour, saves the latest snapshot in D1, and copies missing team logos into R2. The optional
+VPS publisher in `scripts/vps` uses the same S-tier filter and can seed the site during cutover.
+Its uploads and manual Worker refresh requests are verified using `PRO_FIXTURES_PUBLIC_KEY`.
+Keep the signing private key on the VPS and access tokens out of source control.
 
 ## Quality
 
