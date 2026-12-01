@@ -9,6 +9,7 @@ export interface ProTeam {
 
 export interface ProFixture {
   external_id: number
+  tier: 's'
   league: string
   series: string | null
   tournament: string
@@ -109,6 +110,7 @@ export function readProFixtureSnapshot(input: unknown, now = Date.now()) {
     const row = record(input)
     if (
       !row ||
+      row.tier !== 's' ||
       !positiveInteger(row.external_id) ||
       seen.has(row.external_id) ||
       typeof row.scheduled_at !== 'string' ||
@@ -136,6 +138,7 @@ export function readProFixtureSnapshot(input: unknown, now = Date.now()) {
     seen.add(row.external_id)
     fixtures.push({
       external_id: row.external_id,
+      tier: 's',
       league,
       tournament,
       series: normalizedName(row.series),
@@ -156,7 +159,7 @@ export async function listProFixtures(database: IdentityDatabase, now = Date.now
     .first<{ syncedAt: number; fixtures: string }>()
   if (!snapshot) return { syncedAt: null, fixtures: [] as ProFixture[] }
   const fixtures = (JSON.parse(snapshot.fixtures) as ProFixture[])
-    .filter(match => Date.parse(match.scheduled_at) > now)
+    .filter(match => match.tier === 's' && Date.parse(match.scheduled_at) > now)
     .sort((left, right) => left.scheduled_at.localeCompare(right.scheduled_at))
   return { syncedAt: snapshot.syncedAt, fixtures }
 }

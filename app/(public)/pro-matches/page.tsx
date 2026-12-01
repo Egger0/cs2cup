@@ -99,7 +99,7 @@ export default async function ProMatchesPage({
     <>
       <PageMasthead
         title="CS2 职业赛程"
-        lede="未来 7 天的赛事与对阵，时间均为北京时间。"
+        lede="未来 7 天的 S 级赛事与对阵，时间均为北京时间。"
         density="compact"
       />
       <div className={`wrap ${styles.shell}`}>
