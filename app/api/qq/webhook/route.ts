@@ -12,6 +12,7 @@ import {
 } from '@/lib/stardust'
 import { loadoutDigest } from '@/lib/loadout-reach'
 import { sendQqWelcome } from '@/lib/qq-automation'
+import { qqScoreBoard, qqScorePickList, recordQqScorePick } from '@/lib/qq-score-picks'
 import {
   checkInFromQq,
   linkQqAccountByUsername,
@@ -68,8 +69,28 @@ async function commandReply(
   command: NonNullable<ReturnType<typeof qqCommand>>,
   groupOpenId: string,
   memberOpenId: string,
+  messageId: string,
 ) {
   const database = cloudflareBindings().db
+  if (command.kind === 'score_pick_list') return qqScorePickList(database)
+  if (command.kind === 'score_board') {
+    return (
+      (await qqScoreBoard(database, groupOpenId, command.matchId)) ?? '还没有可公布的比分竞猜榜。'
+    )
+  }
+  if (command.kind === 'score_pick_help') return '用法：/猜比分 场次 2:1。发送 /竞猜 查看场次。'
+  if (command.kind === 'score_pick') {
+    const accountId = await qqLinkedAccountId(database, groupOpenId, memberOpenId)
+    if (!accountId) return bindHint()
+    return recordQqScorePick(database, {
+      accountId,
+      groupOpenId,
+      messageId,
+      matchId: command.matchId,
+      scoreA: command.scoreA,
+      scoreB: command.scoreB,
+    })
+  }
   if (command.kind === 'bind') {
     const linked = await linkQqAccountByUsername(database, {
       groupOpenId,
@@ -215,7 +236,12 @@ async function processQqGroupMessage(
     return
   }
   if (message.groupOpenId !== config.allowedGroupOpenId) return
-  const content = await commandReply(command, message.groupOpenId, message.memberOpenId)
+  const content = await commandReply(
+    command,
+    message.groupOpenId,
+    message.memberOpenId,
+    message.messageId,
+  )
   await replyToQqGroup(config, message, content)
 }
 

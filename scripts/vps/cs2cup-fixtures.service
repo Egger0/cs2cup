@@ -1,0 +1,18 @@
+[Unit]
+Description=Sync professional Counter-Strike fixtures from PandaScore
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=cs2cup-fixtures
+StateDirectoryMode=0700
+EnvironmentFile=/etc/cs2cup/pandascore.env
+LoadCredential=fixture-signing.key:/etc/cs2cup/fixture-signing.key
+ExecStart=/usr/bin/python3 /opt/cs2cup-fixtures/pandascore-sync.py
+ExecStartPost=/usr/bin/python3 /opt/cs2cup-fixtures/pandascore-sync.py --publish
+MemoryMax=64M
+CPUQuota=10%
+TimeoutStartSec=90s
+NoNewPrivileges=yes

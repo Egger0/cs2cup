@@ -3,6 +3,7 @@ import type { IdentityDatabase } from './lib/identity/internal/contracts'
 import { syncOfficialLoadouts } from './lib/loadout-official-sync'
 import { sendQqMorning, type QqAutomationDatabase } from './lib/qq-automation'
 import type { QqBotApiConfig } from './lib/qq-bot-api'
+import { sendQqScoreResults } from './lib/qq-score-picks'
 import { edgeCached } from './lib/edge-cache'
 import { httpsRedirect } from './lib/site-config'
 
@@ -36,6 +37,7 @@ function botConfig(environment: WorkerEnvironment): QqBotApiConfig | null {
 }
 
 const LOADOUT_SYNC_CRON = '30 19 * * *'
+const QQ_SCORE_RESULTS_CRON = '*/5 * * * *'
 
 const worker = {
   async fetch(request: Request, environment: WorkerEnvironment, context: WorkerExecutionContext) {
@@ -69,6 +71,17 @@ const worker = {
     }
     const config = botConfig(environment)
     const groupOpenId = environment.QQ_BOT_ALLOWED_GROUP_OPEN_ID?.trim()
+    if (controller.cron === QQ_SCORE_RESULTS_CRON) {
+      if (config && groupOpenId && environment.CS2CUP_DB) {
+        await sendQqScoreResults(
+          config,
+          environment.CS2CUP_DB,
+          groupOpenId,
+          controller.scheduledTime,
+        )
+      }
+      return
+    }
     if (!config || !groupOpenId || !environment.CS2CUP_DB) {
       console.error('[qq-bot] morning message skipped: bot is not configured')
       return

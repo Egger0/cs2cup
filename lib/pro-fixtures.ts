@@ -1,0 +1,139 @@
+import { createPublicKey, verify } from 'node:crypto'
+import type { IdentityDatabase } from './identity/internal/contracts.ts'
+
+export interface ProFixture {
+  external_id: number
+  league: string
+  series: string | null
+  tournament: string
+  scheduled_at: string
+  best_of: number
+  teams: [{ id: number; name: string }, { id: number; name: string }]
+}
+
+const MAX_FIXTURES = 600
+
+function record(input: unknown): Record<string, unknown> | null {
+  return input !== null && typeof input === 'object' && !Array.isArray(input)
+    ? (input as Record<string, unknown>)
+    : null
+}
+
+function positiveInteger(input: unknown): input is number {
+  return typeof input === 'number' && Number.isSafeInteger(input) && input > 0
+}
+
+function normalizedName(input: unknown) {
+  if (typeof input !== 'string') return null
+  const name = input.trim().replace(/[\u0000-\u001f\u007f]/g, ' ')
+  return name && name.length <= 150 ? name : null
+}
+
+function team(input: unknown) {
+  const value = record(input)
+  const name = normalizedName(value?.name)
+  return value && positiveInteger(value.id) && name ? { id: value.id, name } : null
+}
+
+export function validFixtureSignature(publicKey: string, body: Uint8Array, signature: string) {
+  if (!/^[a-f0-9]{128}$/i.test(signature)) return false
+  try {
+    const key = createPublicKey({
+      key: Buffer.from(publicKey, 'base64'),
+      format: 'der',
+      type: 'spki',
+    })
+    return (
+      key.asymmetricKeyType === 'ed25519' && verify(null, body, key, Buffer.from(signature, 'hex'))
+    )
+  } catch {
+    return false
+  }
+}
+
+export function readProFixtureSnapshot(input: unknown, now = Date.now()) {
+  const snapshot = record(input)
+  if (
+    !snapshot ||
+    snapshot.source !== 'PandaScore' ||
+    typeof snapshot.synced_at !== 'string' ||
+    !Array.isArray(snapshot.fixtures) ||
+    snapshot.fixtures.length > MAX_FIXTURES
+  )
+    return null
+
+  const syncedAt = Date.parse(snapshot.synced_at)
+  if (!Number.isFinite(syncedAt) || syncedAt < now - 2 * 60 * 60_000 || syncedAt > now + 2 * 60_000)
+    return null
+
+  const fixtures: ProFixture[] = []
+  const seen = new Set<number>()
+  for (const input of snapshot.fixtures) {
+    const row = record(input)
+    if (
+      !row ||
+      !positiveInteger(row.external_id) ||
+      seen.has(row.external_id) ||
+      typeof row.scheduled_at !== 'string' ||
+      ![1, 3, 5, 7, 9].includes(row.best_of as number) ||
+      !Array.isArray(row.teams) ||
+      row.teams.length !== 2
+    )
+      return null
+    const scheduledAt = Date.parse(row.scheduled_at)
+    const league = normalizedName(row.league)
+    const tournament = normalizedName(row.tournament)
+    const a = team(row.teams[0])
+    const b = team(row.teams[1])
+    if (
+      !league ||
+      !tournament ||
+      !a ||
+      !b ||
+      a.id === b.id ||
+      !Number.isFinite(scheduledAt) ||
+      scheduledAt <= syncedAt ||
+      scheduledAt > syncedAt + 7 * 86400000
+    )
+      return null
+    seen.add(row.external_id)
+    fixtures.push({
+      external_id: row.external_id,
+      league,
+      tournament,
+      series: normalizedName(row.series),
+      scheduled_at: new Date(scheduledAt).toISOString(),
+      best_of: row.best_of as number,
+      teams: [a, b],
+    })
+  }
+  return { syncedAt, fixtures }
+}
+
+export async function listProFixtures(database: IdentityDatabase, now = Date.now()) {
+  const snapshot = await database
+    .prepare(
+      'SELECT synced_at AS syncedAt, fixtures_json AS fixtures FROM pro_fixture_snapshot WHERE id = 1',
+    )
+    .bind()
+    .first<{ syncedAt: number; fixtures: string }>()
+  if (!snapshot) return { syncedAt: null, fixtures: [] as ProFixture[] }
+  const fixtures = (JSON.parse(snapshot.fixtures) as ProFixture[])
+    .filter(match => Date.parse(match.scheduled_at) > now)
+    .sort((left, right) => left.scheduled_at.localeCompare(right.scheduled_at))
+  return { syncedAt: snapshot.syncedAt, fixtures }
+}
+
+export async function saveProFixtureSnapshot(
+  database: IdentityDatabase,
+  snapshot: NonNullable<ReturnType<typeof readProFixtureSnapshot>>,
+) {
+  await database
+    .prepare(
+      `INSERT INTO pro_fixture_snapshot (id, synced_at, fixtures_json) VALUES (1, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET synced_at = excluded.synced_at, fixtures_json = excluded.fixtures_json
+         WHERE excluded.synced_at > pro_fixture_snapshot.synced_at`,
+    )
+    .bind(snapshot.syncedAt, JSON.stringify(snapshot.fixtures))
+    .run()
+}

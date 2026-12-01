@@ -1,0 +1,9 @@
+[Unit]
+Description=Refresh professional Counter-Strike fixtures every 30 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=30min
+
+[Install]
+WantedBy=timers.target

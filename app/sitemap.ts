@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: BASE, priority: 1 },
     { url: `${BASE}/games`, priority: 0.8 },
     { url: `${BASE}/tournaments`, priority: 0.8 },
+    { url: `${BASE}/pro-matches`, priority: 0.7 },
     { url: `${BASE}/archive`, priority: 0.6 },
     { url: `${BASE}/news`, priority: 0.7 },
     { url: `${BASE}/handbook`, priority: 0.6 },

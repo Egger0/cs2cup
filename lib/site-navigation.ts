@@ -1,5 +1,6 @@
 export const PUBLIC_LINKS = [
   { href: '/tournaments', label: '赛事', group: '浏览' },
+  { href: '/pro-matches', label: '职业赛程', group: '浏览' },
   { href: '/news', label: '动态', group: '浏览' },
   { href: '/games', label: '项目', group: '浏览' },
   { href: '/loadouts', label: '改枪码', group: '工具' },

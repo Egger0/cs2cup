@@ -1,6 +1,12 @@
 .page {
   padding-block: 36px 56px;
 }
+.proLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+}
 .stop {
   color: var(--ct);
 }
