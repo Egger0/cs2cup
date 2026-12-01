@@ -59,21 +59,27 @@ async function refreshProFixtures(request: Request, environment: WorkerEnvironme
     !validFixtureSignature(key, Buffer.from(`cs2cup-fixture-refresh:${time}`), signature)
   )
     return new Response(null, { status: 403 })
-  if (!environment.PANDASCORE_TOKEN || !environment.CS2CUP_DB || !environment.CS2CUP_MEDIA) {
+  const token = environment.PANDASCORE_TOKEN?.trim()
+  if (!token || !environment.CS2CUP_DB || !environment.CS2CUP_MEDIA) {
     return new Response(null, { status: 503 })
   }
   try {
     const result = await syncProFixtures(
       environment.CS2CUP_DB,
       environment.CS2CUP_MEDIA,
-      environment.PANDASCORE_TOKEN,
-      fetch,
+      token,
+      (input, init) => fetch(input, init),
       now,
     )
     return Response.json(result, { headers: { 'Cache-Control': 'no-store' } })
   } catch (error) {
-    console.error('[pro-fixtures] refresh failed', error)
-    return new Response(null, { status: 502 })
+    const reason = error instanceof Error ? error.message : 'Unknown fixture sync error'
+    const safeReason = reason.replaceAll(token, '[redacted]').slice(0, 180)
+    console.error('[pro-fixtures] refresh failed', safeReason)
+    return Response.json(
+      { error: safeReason },
+      { status: 502, headers: { 'Cache-Control': 'no-store' } },
+    )
   }
 }
 
@@ -106,12 +112,13 @@ const worker = {
     environment: WorkerEnvironment,
   ) {
     if (controller.cron === PRO_FIXTURE_CRON) {
-      if (environment.PANDASCORE_TOKEN && environment.CS2CUP_DB && environment.CS2CUP_MEDIA) {
+      const token = environment.PANDASCORE_TOKEN?.trim()
+      if (token && environment.CS2CUP_DB && environment.CS2CUP_MEDIA) {
         const result = await syncProFixtures(
           environment.CS2CUP_DB,
           environment.CS2CUP_MEDIA,
-          environment.PANDASCORE_TOKEN,
-          fetch,
+          token,
+          (input, init) => fetch(input, init),
           controller.scheduledTime,
         )
         console.log('[pro-fixtures] scheduled sync', result)
