@@ -117,7 +117,7 @@ def publish_snapshot(path):
     ).stdout.hex()
     request = Request(
         PUBLISH_URL, data=path.read_bytes(), method="POST",
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", "User-Agent": "CS2Cup-Fixture-Sync/1.0"},
     )
     request.add_unredirected_header("X-Fixture-Signature", signature)
     with urlopen(request, timeout=15) as response:
