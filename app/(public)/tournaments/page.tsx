@@ -41,6 +41,9 @@ export default async function TournamentsPage({
         lede="找到下一场比赛，和队友一起为热爱上场。"
         density="compact"
       >
+        <Link href="/pro-matches" className={styles.proLink}>
+          职业赛程 <Icon name="arrow" size={16} />
+        </Link>
         <ShareButton
           share={{
             title: '和我一起，为宁理上场',

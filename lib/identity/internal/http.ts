@@ -9,7 +9,10 @@ export class IdentityRequestError extends Error {
   }
 }
 
-async function boundedRequestBytes(request: Request, maxBytes: number) {
+export async function boundedRequestBytes(
+  request: Pick<Request, 'body' | 'headers'>,
+  maxBytes: number,
+) {
   const contentLength = request.headers.get('content-length')
   if (
     contentLength !== null &&

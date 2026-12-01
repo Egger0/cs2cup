@@ -91,9 +91,24 @@ bind command. The unbind command removes the sender's own binding. Platform owne
 trigger sends the configured morning greeting daily at 09:00 Asia/Shanghai. Do not put QQ secrets or
 group OpenIDs in `wrangler.jsonc`.
 
+For club matches, the group can list upcoming picks, submit a score by match number, and look up
+the leaderboard after @-mentioning the bot. See `lib/qq-bot.ts` for the command names.
+Eligible matches close at their scheduled start. Final results entered in CS2Cup enqueue a group
+leaderboard for a five-minute Cron Trigger. The group must allow active messages. The lookup
+command is available if the active message is not delivered.
+
 The command panel includes daily check-in, ranking, current tournament, personal next match,
 personal registrations, stardust balance, and current schedule commands. Personal commands expose
 only the bound account's summary and never team contact details.
+
+## Professional CS2 schedule
+
+`/pro-matches` shows the next seven days of PandaScore fixtures by date and event. The VPS
+timer in `scripts/vps` fetches the schedule with `scripts/pandascore-sync.py` and keeps a private
+snapshot. The publisher signs the snapshot with its VPS Ed25519 key before uploading it to
+`/api/pro-fixtures/sync`. The Worker verifies it using `PRO_FIXTURES_PUBLIC_KEY` and stores the
+latest verified snapshot in D1. Team logos from the verified feed are cached in R2 when requested.
+Keep API tokens and the signing private key on the VPS.
 
 ## Quality
 

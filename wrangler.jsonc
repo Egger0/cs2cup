@@ -11,10 +11,11 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "triggers": {
-    "crons": ["0 1 * * *", "30 19 * * *"],
+    "crons": ["0 1 * * *", "30 19 * * *", "*/5 * * * *"],
   },
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://cn.nbtesportsclub.online",
+    "PRO_FIXTURES_PUBLIC_KEY": "MCowBQYDK2VwAyEAntf4Yx+u7PZWOhZpNEsbSJ+WSffYxDGmDHjEpqX1LHQ=",
     "REGISTRATION_CLIENT_IP_SOURCE": "cf-connecting-ip",
   },
   "assets": {

@@ -71,6 +71,8 @@
     "test:stardust-prediction": "node --conditions=react-server --experimental-strip-types scripts/stardust-prediction-test.mjs",
     "test:qq-bot": "node --conditions=react-server --experimental-strip-types scripts/qq-bot-test.mjs",
     "test:qq-automation": "node --experimental-strip-types scripts/qq-automation-test.mjs",
+    "test:qq-score-picks": "node --conditions=react-server --experimental-strip-types scripts/qq-score-picks-test.mjs",
+    "test:pro-fixtures": "node --experimental-strip-types scripts/pro-fixtures-test.mjs",
     "test:recruitment-lottery": "node --conditions=react-server --experimental-strip-types scripts/recruitment-lottery-test.mjs",
     "test:repository-language": "node scripts/repository-language-test.mjs",
     "test:repository-safety": "node scripts/repository-safety-test.mjs",
