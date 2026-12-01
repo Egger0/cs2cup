@@ -1,5 +1,11 @@
-import { createPublicKey, verify } from 'node:crypto'
+import { createHash, createPublicKey, verify } from 'node:crypto'
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
+
+export interface ProTeam {
+  id: number
+  name: string
+  image_url?: string
+}
 
 export interface ProFixture {
   external_id: number
@@ -8,7 +14,7 @@ export interface ProFixture {
   tournament: string
   scheduled_at: string
   best_of: number
-  teams: [{ id: number; name: string }, { id: number; name: string }]
+  teams: [ProTeam, ProTeam]
 }
 
 const MAX_FIXTURES = 600
@@ -29,10 +35,41 @@ function normalizedName(input: unknown) {
   return name && name.length <= 150 ? name : null
 }
 
-function team(input: unknown) {
+function safeLogoUrl(id: number, input: unknown) {
+  if (typeof input !== 'string' || input.length > 300) return null
+  try {
+    const url = new URL(input)
+    const prefix = `/images/team/image/${id}/`
+    return url.origin === 'https://cdn-api.pandascore.co' &&
+      !url.username &&
+      !url.password &&
+      !url.search &&
+      !url.hash &&
+      url.pathname.startsWith(prefix) &&
+      /^[^/]+\.(?:png|jpe?g|gif|webp)$/i.test(url.pathname.slice(prefix.length))
+      ? url.href
+      : null
+  } catch {
+    return null
+  }
+}
+
+export function proTeamLogoVersion(url: string) {
+  return createHash('sha256').update(url).digest('hex').slice(0, 16)
+}
+
+export function proTeamLogoHref(team: ProTeam) {
+  return team.image_url
+    ? `/api/pro-fixtures/logos/${team.id}/${proTeamLogoVersion(team.image_url)}`
+    : null
+}
+
+function team(input: unknown): ProTeam | null {
   const value = record(input)
   const name = normalizedName(value?.name)
-  return value && positiveInteger(value.id) && name ? { id: value.id, name } : null
+  if (!value || !positiveInteger(value.id) || !name) return null
+  const url = safeLogoUrl(value.id, value.image_url)
+  return { id: value.id, name, ...(url ? { image_url: url } : {}) }
 }
 
 export function validFixtureSignature(publicKey: string, body: Uint8Array, signature: string) {

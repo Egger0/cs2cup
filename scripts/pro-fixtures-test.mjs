@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, sign } from 'node:crypto'
 import { createMigratedDatabase } from './sqlite-fixture.mjs'
+import { proEventLabel, proStageLabel } from '../lib/pro-fixture-labels.ts'
 import {
   listProFixtures,
+  proTeamLogoHref,
   readProFixtureSnapshot,
   saveProFixtureSnapshot,
   validFixtureSignature,
@@ -44,6 +46,37 @@ assert.equal(
 )
 const parsed = readProFixtureSnapshot(snapshot, now)
 assert.equal(parsed.fixtures[0].league, 'Example League')
+
+assert.equal(proEventLabel('PGL Major', 'Singapore 2026'), 'PGL 新加坡 Major 2026')
+assert.equal(proEventLabel('CCT Europe', 'Series #16 2026'), 'CCT 2026 欧洲系列赛 第16季')
+assert.equal(proEventLabel('ROG Journey', 'Winter 2026'), 'ROG 2026 冬季征途赛')
+assert.equal(proStageLabel('Stage 3'), '第三阶段')
+assert.equal(proStageLabel('Group B'), 'B 组')
+assert.equal(proStageLabel('Playoffs'), '淘汰赛')
+
+const rawFixture = snapshot.fixtures[0]
+const logo = 'https://cdn-api.pandascore.co/images/team/image/1/alpha.png'
+const withLogos = readProFixtureSnapshot(
+  {
+    ...snapshot,
+    fixtures: [
+      {
+        ...rawFixture,
+        teams: [
+          { ...rawFixture.teams[0], image_url: logo },
+          { ...rawFixture.teams[1], image_url: 'https://bad.example/images/team/image/2/logo.png' },
+        ],
+      },
+    ],
+  },
+  now,
+)
+assert.equal(withLogos.fixtures[0].teams[0].image_url, logo)
+assert.match(
+  proTeamLogoHref(withLogos.fixtures[0].teams[0]),
+  /^\/api\/pro-fixtures\/logos\/1\/[a-f0-9]{16}$/,
+)
+assert.equal(proTeamLogoHref(withLogos.fixtures[0].teams[1]), null)
 
 const sqlite = await createMigratedDatabase()
 const database = {

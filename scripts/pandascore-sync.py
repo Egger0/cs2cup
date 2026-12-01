@@ -51,7 +51,10 @@ def fixture(row, start, end):
         "tournament": (row.get("tournament") or {}).get("name"),
         "scheduled_at": scheduled.isoformat(),
         "best_of": row["number_of_games"],
-        "teams": [{"id": team["id"], "name": team["name"]} for team in teams],
+        "teams": [
+            {"id": team["id"], "name": team["name"], "image_url": team.get("image_url")}
+            for team in teams
+        ],
     }
 
 
