@@ -69,7 +69,7 @@ const provider = async (url, options) => {
   assert.equal(options.headers['x-api-key'], 'local-cito-key')
   assert.equal(options.redirect, 'manual')
   assert.equal(new URL(url).hostname, 'api.citoapi.com')
-  const isCalendar = new URL(url).pathname.endsWith('/events/calendar')
+  const isCalendar = new URL(url).pathname.endsWith('/events/active')
   return Response.json({
     success: true,
     data: isCalendar

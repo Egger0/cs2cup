@@ -2,6 +2,7 @@ import 'server-only'
 
 import { createPrivateKey, createPublicKey, sign, verify } from 'node:crypto'
 import { qqBotApiRequest, type QqBotApiConfig } from './qq-bot-api.ts'
+import { qqProStardustCommand, type QqProStardustCommand } from './qq-pro-stardust.ts'
 
 export interface QqBotConfig extends QqBotApiConfig {
   allowedGroupOpenId: string | null
@@ -37,11 +38,7 @@ export type QqCommand =
   | { kind: 'score_pick'; matchId: number; scoreA: number; scoreB: number }
   | { kind: 'score_pick_help' }
   | { kind: 'score_board'; matchId: number | null }
-  | { kind: 'pro_stardust_list' }
-  | { kind: 'pro_stardust_board'; matchId: number }
-  | { kind: 'pro_stardust_pick'; matchId: number; scoreA: number; scoreB: number; stake: number }
-  | { kind: 'pro_stardust_bind'; code: string }
-  | { kind: 'pro_stardust_help' }
+  | QqProStardustCommand
   | { kind: 'loadouts'; query: string }
   | { kind: 'bind'; username: string }
   | { kind: 'unbind' }
@@ -222,21 +219,8 @@ export function qqCommand(content: string): QqCommand | null {
   if (command === '我的赛程') return { kind: 'my_schedule' }
   if (command === '我的报名') return { kind: 'my_registrations' }
   if (command === '星尘') return { kind: 'stardust' }
-  if (command === '星尘竞猜') return { kind: 'pro_stardust_list' }
-  const stardustPick = /^星尘竞猜 #?([1-9]\d{0,8}) (\d)[:：](\d) ([1-9]\d{0,2})$/.exec(command)
-  if (stardustPick)
-    return {
-      kind: 'pro_stardust_pick',
-      matchId: Number(stardustPick[1]),
-      scoreA: Number(stardustPick[2]),
-      scoreB: Number(stardustPick[3]),
-      stake: Number(stardustPick[4]),
-    }
-  const stardustBoard = /^星尘榜 #?([1-9]\d{0,8})$/.exec(command)
-  if (stardustBoard) return { kind: 'pro_stardust_board', matchId: Number(stardustBoard[1]) }
-  const stardustCode = /^星尘绑定 ([a-f0-9]{24})$/i.exec(command)
-  if (stardustCode?.[1]) return { kind: 'pro_stardust_bind', code: stardustCode[1] }
-  if (/^星尘(?:竞猜 |榜(?: |$)|绑定(?: |$))/.test(command)) return { kind: 'pro_stardust_help' }
+  const proStardust = qqProStardustCommand(command)
+  if (proStardust) return proStardust
   if (command === '赛程') return { kind: 'schedule' }
   if (command === '竞猜') return { kind: 'score_pick_list' }
   const pick = /^猜比分 #?([1-9]\d{0,8}) (\d)[:：](\d)$/.exec(command)

@@ -118,11 +118,9 @@ export async function syncProStardust(
     now - feed.refreshedAt >= DAY
   ) {
     const events = await list<EventRow>(
-      'events/calendar',
+      'events/active',
       {
-        from: iso(now - DAY),
-        to: iso(now + 2 * DAY),
-        limit: '250',
+        limit: '100',
       },
       key,
       request,

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { PageMasthead } from '@/components/domain/Sections'
 import { cloudflareBindings } from '@/lib/cloudflare-bindings'
+import { currentTimeMillis } from '@/lib/current-time'
 import { formatSiteCompactDateTime } from '@/lib/datetime'
 import { getAuthContext } from '@/lib/identity/kernel'
 import { proStardustBoard, proStardustMatches } from '@/lib/pro-stardust'
@@ -18,7 +19,7 @@ export default async function ProStardustPage({
   searchParams: Promise<{ match?: string | string[] }>
 }) {
   const db = cloudflareBindings().db
-  const now = Date.now()
+  const now = currentTimeMillis()
   const [query, matches, auth] = await Promise.all([
     searchParams,
     proStardustMatches(db, now),
