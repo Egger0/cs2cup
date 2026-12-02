@@ -81,6 +81,36 @@ assert.deepEqual(
   },
 )
 assert.equal(qqGroupMessage({ t: 'GROUP_MESSAGE_CREATE', d: {} }), null)
+const fullGroupMessage = {
+  id: 'full-event',
+  t: 'GROUP_MESSAGE_CREATE',
+  d: {
+    id: 'full-message',
+    group_openid: 'group-1',
+    content: '<@bot> /今日赛事',
+    author: { member_openid: 'member-1' },
+    mentions: [{ member_openid: 'bot', is_you: true }],
+  },
+}
+assert.equal(qqGroupMessage(fullGroupMessage)?.messageId, 'full-message')
+assert.equal(
+  qqGroupMessage({ ...fullGroupMessage, d: { ...fullGroupMessage.d, mentions: [] } }),
+  null,
+)
+assert.equal(
+  qqGroupMessage({
+    ...fullGroupMessage,
+    d: { ...fullGroupMessage.d, mentions: [{ member_openid: 'other-bot', is_you: false }] },
+  }),
+  null,
+)
+assert.equal(
+  qqGroupMessage({
+    ...fullGroupMessage,
+    d: { ...fullGroupMessage.d, author: { ...fullGroupMessage.d.author, bot: true } },
+  }),
+  null,
+)
 assert.deepEqual(
   qqGroupMemberAdd({
     id: 'event-2',
