@@ -166,7 +166,14 @@ globalThis.fetch = async (url, init = {}) => {
       }
       const items = panelDetail.panel.items
       return Response.json(
-        items ? { ...panelDetail, panel: { items: items.toReversed() } } : panelDetail,
+        items
+          ? {
+              ...panelDetail,
+              panel: {
+                items: items.toReversed().map(item => ({ ...item, name: item.name.slice(1) })),
+              },
+            }
+          : panelDetail,
       )
     }
     if (rejectUpdate) return Response.json({ err_code: 40030020 }, { status: 400 })
