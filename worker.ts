@@ -7,7 +7,8 @@ import { sendQqMorning, type QqAutomationDatabase } from './lib/qq-automation'
 import type { QqBotApiConfig } from './lib/qq-bot-api'
 import { sendQqScoreResults } from './lib/qq-score-picks'
 import { sendProStardustResults } from './lib/pro-stardust'
-import { expireProStardustMatches, syncProStardust } from './lib/pro-stardust-sync'
+import { expireProStardustMatches, syncLegacyProStardust } from './lib/pro-stardust-sync'
+import { syncPandaStardust, type PandaStardustUpdate } from './lib/pro-stardust-pandascore'
 import { validFixtureSignature } from './lib/pro-fixtures'
 import {
   PRO_FIXTURE_CRON,
@@ -50,6 +51,20 @@ function botConfig(environment: WorkerEnvironment): QqBotApiConfig | null {
   return appId && appSecret ? { appId, appSecret } : null
 }
 
+function settleSyncedFixtures(
+  database: IdentityDatabase,
+  environment: WorkerEnvironment,
+  now: number,
+) {
+  return async (updates: PandaStardustUpdate[]) => {
+    const settled = await syncPandaStardust(database, updates, now)
+    if (!settled.length) return
+    const config = botConfig(environment)
+    const group = environment.QQ_BOT_ALLOWED_GROUP_OPEN_ID?.trim()
+    if (config && group) await sendProStardustResults(database, config, group, Date.now(), settled)
+  }
+}
+
 const LOADOUT_SYNC_CRON = '30 19 * * *'
 const QQ_SCORE_RESULTS_CRON = '*/5 * * * *'
 
@@ -70,8 +85,11 @@ async function refreshProFixtures(request: Request, environment: WorkerEnvironme
     const citoKey = environment.CITO_API_KEY?.trim()
     if (!citoKey || !environment.CS2CUP_DB) return new Response(null, { status: 503 })
     try {
-      const result = await syncProStardust(environment.CS2CUP_DB, citoKey, now, (url, options) =>
-        fetch(url, options),
+      const result = await syncLegacyProStardust(
+        environment.CS2CUP_DB,
+        citoKey,
+        now,
+        (url, options) => fetch(url, options),
       )
       return Response.json(result, { headers: { 'Cache-Control': 'no-store' } })
     } catch (error) {
@@ -95,6 +113,8 @@ async function refreshProFixtures(request: Request, environment: WorkerEnvironme
       token,
       (input, init) => fetch(input, init),
       now,
+      false,
+      settleSyncedFixtures(environment.CS2CUP_DB, environment, now),
     )
     return Response.json(result, { headers: { 'Cache-Control': 'no-store' } })
   } catch (error) {
@@ -146,6 +166,7 @@ const worker = {
           (input, init) => fetch(input, init),
           controller.scheduledTime,
           true,
+          settleSyncedFixtures(environment.CS2CUP_DB, environment, controller.scheduledTime),
         )
         if (result) console.log('[pro-fixtures] scheduled sync', result)
       }
@@ -173,7 +194,7 @@ const worker = {
         date.getUTCHours() % 2 === 0
       ) {
         try {
-          const result = await syncProStardust(
+          const result = await syncLegacyProStardust(
             environment.CS2CUP_DB,
             citoKey,
             Date.now(),

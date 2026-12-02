@@ -157,7 +157,10 @@ try {
     assert.equal(options.headers.Authorization, 'Bearer fixture-test-token')
     assert.equal(options.redirect, 'manual')
     if (path.endsWith('/running')) return Response.json(liveRows)
-    if (path.endsWith('/past')) return Response.json(pastRows)
+    if (path === '/csgo/matches') {
+      assert.equal(new URL(url).searchParams.get('filter[status]'), 'finished,canceled,postponed')
+      return Response.json(pastRows)
+    }
     assert.equal(path, '/csgo/matches/upcoming')
     return Response.json([vendor, { ...vendor, id: 18, tournament: { name: 'A-tier', tier: 'a' } }])
   }
