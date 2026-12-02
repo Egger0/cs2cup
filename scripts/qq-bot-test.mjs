@@ -93,24 +93,16 @@ const fullGroupMessage = {
   },
 }
 assert.equal(qqGroupMessage(fullGroupMessage)?.messageId, 'full-message')
-assert.equal(
-  qqGroupMessage({ ...fullGroupMessage, d: { ...fullGroupMessage.d, mentions: [] } }),
-  null,
-)
-assert.equal(
-  qqGroupMessage({
-    ...fullGroupMessage,
-    d: { ...fullGroupMessage.d, mentions: [{ member_openid: 'other-bot', is_you: false }] },
-  }),
-  null,
-)
-assert.equal(
-  qqGroupMessage({
-    ...fullGroupMessage,
-    d: { ...fullGroupMessage.d, author: { ...fullGroupMessage.d.author, bot: true } },
-  }),
-  null,
-)
+for (const changes of [
+  { mentions: [] },
+  { mentions: [{ member_openid: 'other-bot', is_you: false }] },
+  { author: { ...fullGroupMessage.d.author, bot: true } },
+]) {
+  assert.equal(
+    qqGroupMessage({ ...fullGroupMessage, d: { ...fullGroupMessage.d, ...changes } }),
+    null,
+  )
+}
 assert.deepEqual(
   qqGroupMemberAdd({
     id: 'event-2',
