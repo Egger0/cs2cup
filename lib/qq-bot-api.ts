@@ -110,12 +110,25 @@ export async function uploadQqGroupPng(config: QqBotApiConfig, group: string, im
   return file_info
 }
 
-export function sendQqGroupImage(config: QqBotApiConfig, group: string, fileInfo: string) {
-  return qqBotApiRequest(config, `/groups/${encodeURIComponent(group)}/messages`, 'POST', {
-    msg_type: 7,
-    content: ' ',
-    media: { file_info: fileInfo },
-  })
+export async function sendQqGroupQuery(
+  config: QqBotApiConfig,
+  message: { groupOpenId: string; messageId: string },
+  result: string | { fileInfo: string },
+) {
+  const path = `/groups/${encodeURIComponent(message.groupOpenId)}/messages`
+  const body =
+    typeof result === 'string'
+      ? { msg_type: 0, content: result }
+      : { msg_type: 7, content: ' ', media: { file_info: result.fileInfo } }
+  try {
+    await qqBotApiRequest(config, path, 'POST', body)
+  } catch (error) {
+    if (!(error instanceof QqBotApiError) || (error.code !== 40034105 && error.code !== 40034100)) {
+      throw error
+    }
+    console.info('[qq-bot] direct group query denied; replying to command', { code: error.code })
+    await qqBotApiRequest(config, path, 'POST', { ...body, msg_id: message.messageId, msg_seq: 1 })
+  }
 }
 
 export function sendQqGroupMarkdown(
