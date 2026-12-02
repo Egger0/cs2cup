@@ -30,6 +30,7 @@ declare global {
     QQ_BOT_APP_ID?: string
     QQ_BOT_APP_SECRET?: string
     QQ_BOT_ALLOWED_GROUP_OPEN_ID?: string
+    KOOK_BOT_TOKEN?: string
     BROWSER?: ProMatchScreenshotBrowser
     ASSETS?: { fetch(request: Request): Promise<Response> }
   }

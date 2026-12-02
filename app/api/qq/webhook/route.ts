@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
 
 import { cloudflareBindings, cloudflareEnvironment } from '@/lib/cloudflare-bindings'
+import { sendKookVoice } from '@/lib/kook-voice'
 import {
   approvedMember,
   checkedInToday,
@@ -167,6 +168,11 @@ async function processQqGroupMessage(
     .bind(message.groupOpenId, message.messageId)
     .first()
   if (!receipt) return
+  if (command.kind === 'kook_voice') {
+    const { BROWSER, KOOK_BOT_TOKEN } = cloudflareEnvironment()
+    await sendKookVoice(config, message, KOOK_BOT_TOKEN, BROWSER)
+    return
+  }
   if (command.kind === 'today_pro_matches') {
     const { BROWSER, ASSETS } = cloudflareEnvironment()
     await sendTodayProMatches(config, message, database, BROWSER, ASSETS)
