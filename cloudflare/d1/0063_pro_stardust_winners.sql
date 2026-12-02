@@ -29,7 +29,6 @@ BEGIN
   END
   WHERE match_id = NEW.id;
 
-  -- Entries recorded before this migration keep their original exact-score payout.
   UPDATE pro_stardust_pick
   SET payout = COALESCE((
     WITH pot AS (
