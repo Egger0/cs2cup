@@ -14,6 +14,7 @@ import { loadoutDigest } from '@/lib/loadout-reach'
 import { sendQqWelcome } from '@/lib/qq-automation'
 import { QQ_BINDING_HINT, qqProStardustReply } from '@/lib/qq-pro-stardust'
 import { claimQqStardustCode } from '@/lib/qq-stardust-binding'
+import { replyTodayProMatches } from '@/lib/qq-today-fixtures'
 import {
   checkInFromQq,
   qqAccountRegistrations,
@@ -208,6 +209,11 @@ async function processQqGroupMessage(
     return
   }
   if (message.groupOpenId !== config.allowedGroupOpenId) return
+  if (command.kind === 'today_pro_matches') {
+    const { BROWSER, ASSETS } = cloudflareEnvironment()
+    await replyTodayProMatches(config, message, cloudflareBindings().db, BROWSER, ASSETS)
+    return
+  }
   const content = await commandReply(command, message.groupOpenId, message.memberOpenId)
   await replyToQqGroup(config, message, content)
 }

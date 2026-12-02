@@ -8,6 +8,7 @@ const COMMAND_PANEL = {
     { type: 'command', name: '/签到', desc: '完成今天的社团打卡' },
     { type: 'command', name: '/签到排行', desc: '查看连续签到排名' },
     { type: 'command', name: '/最近赛事', desc: '查看当前赛事安排' },
+    { type: 'command', name: '/今日赛事', desc: '查看今日职业赛程图' },
     { type: 'command', name: '/我的赛程', desc: '查看绑定账号的下一场比赛' },
     { type: 'command', name: '/我的报名', desc: '查看绑定账号的报名状态' },
     { type: 'command', name: '/星尘', desc: '查看今日签到和星尘余额' },
@@ -31,6 +32,10 @@ interface QqPanel {
   group_openids?: string[]
 }
 
+function commandName(name?: string) {
+  return name?.trim().replace(/^\//, '')
+}
+
 function panelMatches(panel: QqPanel, group: string) {
   const targets = panel.group_openids
   const items = panel.panel?.items
@@ -42,7 +47,10 @@ function panelMatches(panel: QqPanel, group: string) {
     Array.isArray(items) &&
     items.length === COMMAND_PANEL.items.length &&
     COMMAND_PANEL.items.every(expected =>
-      items.some(item => item?.type === expected.type && item.name === expected.name),
+      items.some(
+        item =>
+          item?.type === expected.type && commandName(item.name) === commandName(expected.name),
+      ),
     )
   )
 }
@@ -95,7 +103,7 @@ export async function syncQqGroupCommandPanel(config: QqBotConfig) {
   }
   const items = Array.isArray(confirmed.panel?.items) ? confirmed.panel.items : []
   const missing = COMMAND_PANEL.items.filter(
-    expected => !items.some(item => item?.name === expected.name),
+    expected => !items.some(item => commandName(item?.name) === commandName(expected.name)),
   )
   throw new Error(
     `QQ has not confirmed the new command panel (items: ${items.length}, missing: ${missing.map(item => item.name).join(', ') || 'none'}, targets: ${confirmed.group_openids?.length ?? 0})`,

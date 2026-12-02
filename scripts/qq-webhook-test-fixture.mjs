@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
+import { siteDayKey } from '../lib/datetime.ts'
+import { saveProFixtureSnapshot } from '../lib/pro-fixtures.ts'
 
 const localModule = source => ({
   url: `data:text/javascript,${encodeURIComponent(source)}`,
@@ -51,13 +53,51 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
   }
   const tasks = []
   const replies = []
+  const uploads = []
   globalThis.qqFixture = { env, db, ctx: { waitUntil: task => tasks.push(task) } }
   globalThis.fetch = async (url, init) => {
     if (new URL(url).pathname.endsWith('/getAppAccessToken'))
       return Response.json({ access_token: 'test-access-token', expires_in: 60 })
-    assert.equal(new URL(url).pathname, `/v2/groups/${group}/messages`)
-    replies.push(JSON.parse(init.body).content)
+    const path = new URL(url).pathname
+    const payload = JSON.parse(init.body)
+    if (path === `/v2/groups/${group}/files`) {
+      uploads.push(payload)
+      return Response.json({ file_info: 'test-file-info' })
+    }
+    assert.equal(path, `/v2/groups/${group}/messages`)
+    replies.push(payload.msg_type === 7 ? payload : payload.content)
     return Response.json({})
+  }
+  async function send(content, messageId = 'test-message') {
+    const body = JSON.stringify({
+      id: 'test-event',
+      t: 'GROUP_AT_MESSAGE_CREATE',
+      d: {
+        id: messageId,
+        group_openid: group,
+        content,
+        author: { member_openid: member },
+      },
+    })
+    const timestamp = String(Date.now())
+    const { signature } = qqWebhookVerification(
+      { d: { plain_token: body, event_ts: timestamp } },
+      env.QQ_BOT_APP_SECRET,
+    )
+    const response = await POST(
+      new Request('https://local.test/api/qq/webhook', {
+        method: 'POST',
+        body,
+        headers: {
+          'x-bot-appid': env.QQ_BOT_APP_ID,
+          'x-signature-timestamp': timestamp,
+          'x-signature-ed25519': signature,
+        },
+      }),
+    )
+    assert.equal(response.status, 204)
+    await tasks.pop()
+    return replies.pop()
   }
   try {
     for (const content of [
@@ -69,41 +109,91 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
       '/解绑',
       '/绑定 Reviewer.User',
     ]) {
-      const body = JSON.stringify({
-        id: 'test-event',
-        t: 'GROUP_AT_MESSAGE_CREATE',
-        d: {
-          id: 'test-message',
-          group_openid: group,
-          content,
-          author: { member_openid: member },
-        },
-      })
-      const timestamp = String(Date.now())
-      const { signature } = qqWebhookVerification(
-        { d: { plain_token: body, event_ts: timestamp } },
-        env.QQ_BOT_APP_SECRET,
-      )
-      const response = await POST(
-        new Request('https://local.test/api/qq/webhook', {
-          method: 'POST',
-          body,
-          headers: {
-            'x-bot-appid': env.QQ_BOT_APP_ID,
-            'x-signature-timestamp': timestamp,
-            'x-signature-ed25519': signature,
-          },
-        }),
-      )
-      assert.equal(response.status, 204)
-      await tasks.pop()
-      if (content.startsWith('/绑定')) assert.match(replies.pop(), /首次绑定请登录官网/)
-      else assert.equal(replies.pop(), '请先发送“/绑定 你的用户名”。', content)
+      const reply = await send(content)
+      if (content.startsWith('/绑定')) assert.match(reply, /首次绑定请登录官网/)
+      else assert.equal(reply, '请先发送“/绑定 你的用户名”。', content)
     }
     assert.equal(
       database.prepare('SELECT 1 FROM qq_account_link WHERE member_openid = ?').get(member),
       undefined,
     )
+    assert.equal(await send('/今日赛事'), '职业赛程正在等待首次同步。')
+    const now = Date.now()
+    const day = siteDayKey(now)
+    const midnight = Date.parse(`${day}T00:00:00+08:00`)
+    const fixture = {
+      external_id: 75,
+      tier: 's',
+      league: 'PGL Major',
+      series: 'Singapore 2026',
+      tournament: 'Playoffs',
+      scheduled_at: new Date(midnight).toISOString(),
+      best_of: 3,
+      teams: [
+        {
+          id: 1,
+          name: 'A & B',
+          image_url: 'https://cdn-api.pandascore.co/images/team/image/1/logo.png',
+        },
+        { id: 2, name: 'Bravo' },
+      ],
+      status: 'finished',
+      score: [2, 1],
+    }
+    await saveProFixtureSnapshot(db, {
+      syncedAt: now,
+      fixtures: [
+        {
+          ...fixture,
+          external_id: 74,
+          scheduled_at: new Date(midnight - 60_000).toISOString(),
+          league: 'Previous day',
+        },
+        fixture,
+      ],
+    })
+    const png =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jFioAAAAASUVORK5CYII='
+    let renders = 0
+    env.ASSETS = {
+      fetch(request) {
+        assert.equal(new URL(request.url).pathname, '/fonts/noto-serif-sc-display.woff2')
+        return new Response('test-font')
+      },
+    }
+    env.BROWSER = {
+      quickAction(action, options) {
+        renders++
+        assert.equal(action, 'screenshot')
+        assert.equal(options.screenshotOptions.fullPage, true)
+        assert.ok(options.html.includes(day))
+        assert.match(options.html, /data:font\/woff2;base64,dGVzdC1mb250/)
+        assert.match(options.html, /PGL 新加坡 Major 2026 · 淘汰赛/)
+        assert.match(options.html, /已完赛/)
+        assert.match(options.html, /2 : 1/)
+        assert.match(options.html, /A &amp; B/)
+        assert.match(options.html, /\/api\/pro-fixtures\/logos\/1\/[a-f0-9]{16}/)
+        assert.doesNotMatch(options.html, /Previous day/)
+        return new Response(Buffer.from(png, 'base64'), {
+          headers: { 'content-type': 'image/png' },
+        })
+      },
+    }
+    for (const id of ['daily-fixtures-first', 'daily-fixtures-repeat']) {
+      assert.deepEqual(await send('/今日赛事', id), {
+        msg_type: 7,
+        media: { file_info: 'test-file-info' },
+        msg_id: id,
+        msg_seq: 1,
+      })
+      assert.deepEqual(uploads.pop(), {
+        file_type: 1,
+        file_name: 'cs2-today.png',
+        file_data: png,
+        srv_send_msg: false,
+      })
+    }
+    assert.equal(renders, 1)
   } finally {
     globalThis.fetch = originalFetch
     delete globalThis.qqFixture

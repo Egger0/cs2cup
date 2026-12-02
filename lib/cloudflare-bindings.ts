@@ -1,5 +1,6 @@
 import 'server-only'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
+import type { ProMatchScreenshotBrowser } from './qq-today-fixtures'
 
 export interface CloudflareD1Statement {
   all<T>(): Promise<{ results: T[] }>
@@ -29,6 +30,8 @@ declare global {
     QQ_BOT_APP_ID?: string
     QQ_BOT_APP_SECRET?: string
     QQ_BOT_ALLOWED_GROUP_OPEN_ID?: string
+    BROWSER?: ProMatchScreenshotBrowser
+    ASSETS?: { fetch(request: Request): Promise<Response> }
   }
 }
 
