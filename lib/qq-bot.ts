@@ -31,10 +31,7 @@ export type QqCommand =
   | { kind: 'leaderboard' }
   | { kind: 'current_tournament' }
   | { kind: 'today_pro_matches' }
-  | { kind: 'my_schedule' }
-  | { kind: 'my_registrations' }
   | { kind: 'stardust' }
-  | { kind: 'schedule' }
   | QqProStardustCommand
   | { kind: 'loadouts'; query: string }
   | { kind: 'bind' }
@@ -212,12 +209,9 @@ export function qqCommand(content: string): QqCommand | null {
   if (command === '签到排行') return { kind: 'leaderboard' }
   if (command === '最近赛事') return { kind: 'current_tournament' }
   if (command === '今日赛事') return { kind: 'today_pro_matches' }
-  if (command === '我的赛程') return { kind: 'my_schedule' }
-  if (command === '我的报名') return { kind: 'my_registrations' }
   if (command === '星尘') return { kind: 'stardust' }
   const proStardust = qqProStardustCommand(command)
   if (proStardust) return proStardust
-  if (command === '赛程') return { kind: 'schedule' }
   const loadouts = /^改枪码(?:\s+(.{1,20}))?$/.exec(command)
   if (loadouts) return { kind: 'loadouts', query: loadouts[1]?.trim() ?? '' }
   if (/^\/(?:星尘)?绑定(?: \S+)?$/.test(normalized)) return { kind: 'bind' }

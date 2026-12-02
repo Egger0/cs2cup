@@ -2,8 +2,6 @@ import { NextResponse } from 'next/server'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
 
 import { cloudflareBindings, cloudflareEnvironment } from '@/lib/cloudflare-bindings'
-import { formatSiteCompactDateTime } from '@/lib/datetime'
-import { buildScheduleEntries } from '@/lib/schedule'
 import {
   approvedMember,
   checkedInToday,
@@ -18,7 +16,6 @@ import { claimQqStardustCode } from '@/lib/qq-stardust-binding'
 import { sendTodayProMatches } from '@/lib/qq-today-fixtures'
 import {
   checkInFromQq,
-  qqAccountRegistrations,
   qqCheckInLeaderboard,
   qqLinkedAccountId,
   unlinkQqAccount,
@@ -34,9 +31,7 @@ import {
   type QqCommand,
   verifyQqWebhookSignature,
 } from '@/lib/qq-bot'
-import { getMatches, getPublicTeams } from '@/lib/queries/public/matches'
 import { getCurrentTournament } from '@/lib/queries/public/tournaments'
-import { accountNextMatchFromDatabase } from '@/lib/queries/participant-next-match'
 import { resolveSiteOrigin } from '@/lib/site-config'
 
 export const dynamic = 'force-dynamic'
@@ -44,10 +39,8 @@ export const dynamic = 'force-dynamic'
 const PUBLIC_QUERIES = new Set<QqCommand['kind']>([
   'leaderboard',
   'current_tournament',
-  'schedule',
   'loadouts',
   'pro_stardust_list',
-  'pro_stardust_board',
   'pro_stardust_help',
 ])
 
@@ -64,14 +57,6 @@ function tournamentTime(value: string | null) {
     minute: '2-digit',
     hour12: false,
   }).format(date)
-}
-
-function registrationStatus(status: 'pending' | 'approved' | 'rejected') {
-  return status === 'approved' ? '已通过' : status === 'pending' ? '待审核' : '未通过'
-}
-
-function teamLabel(team: { name: string; tag: string } | null) {
-  return team ? `[${team.tag}] ${team.name}` : '待定'
 }
 
 async function commandReply(
@@ -105,34 +90,6 @@ async function commandReply(
     return `签到成功：连续 ${result.streak} 天，当前第 ${result.rank} 名${reward}`
   }
   const base = resolveSiteOrigin()
-  if (command.kind === 'my_schedule') {
-    const accountId = await qqLinkedAccountId(database, groupOpenId, memberOpenId)
-    if (!accountId) return QQ_BINDING_HINT
-    const next = await accountNextMatchFromDatabase(database, accountId)
-    if (!next) return `当前没有已安排的下一场比赛。\n${base}/me`
-    const time = formatSiteCompactDateTime(next.match.scheduledAt ?? '') ?? '时间待定'
-    return [
-      '我的下一场',
-      `${next.tournament.title} · ${next.match.roundLabel} · BO${next.match.bestOf}`,
-      `${teamLabel(next.match.teamA)} vs ${teamLabel(next.match.teamB)}`,
-      `时间：${time}`,
-      `${base}/tournaments/${next.tournament.slug}/matches/${next.match.id}`,
-    ].join('\n')
-  }
-  if (command.kind === 'my_registrations') {
-    const accountId = await qqLinkedAccountId(database, groupOpenId, memberOpenId)
-    if (!accountId) return QQ_BINDING_HINT
-    const registrations = await qqAccountRegistrations(database, accountId)
-    if (!registrations.length) return `当前没有可查看的赛事报名。\n${base}/me`
-    return [
-      '我的报名',
-      ...registrations.map(
-        registration =>
-          `[${registration.teamTag}] ${registration.teamName} · ${registration.tournamentTitle} · ${registrationStatus(registration.status)}${registration.checkedInAt ? ' · 已签到' : ''}`,
-      ),
-      `${base}/me`,
-    ].join('\n')
-  }
   if (command.kind === 'stardust') {
     const accountId = await qqLinkedAccountId(database, groupOpenId, memberOpenId)
     if (!accountId) return QQ_BINDING_HINT
@@ -150,27 +107,6 @@ async function commandReply(
     ].join('\n')
   }
   if (command.kind === 'loadouts') return loadoutDigest(database, command.query, base)
-  if (command.kind === 'schedule') {
-    const tournament = await getCurrentTournament()
-    if (!tournament) return `当前没有报名中、进行中或延期赛事。\n${base}/tournaments`
-    const [matches, teams] = await Promise.all([
-      getMatches(tournament.id),
-      getPublicTeams(tournament.id),
-    ])
-    const schedule = buildScheduleEntries(matches, teams)
-      .filter(entry => entry.status === 'upcoming')
-      .slice(0, 3)
-    const href = `${base}/tournaments/${tournament.slug}/schedule`
-    if (!schedule.length) return `「${tournament.title}」暂时没有已排期的近期比赛。\n${href}`
-    return [
-      `近期赛程：${tournament.title}`,
-      ...schedule.map(
-        (entry, index) =>
-          `${index + 1}. ${formatSiteCompactDateTime(entry.match.scheduledAt ?? '') ?? '时间待定'} · ${teamLabel(entry.a)} vs ${teamLabel(entry.b)}`,
-      ),
-      href,
-    ].join('\n')
-  }
   if (command.kind === 'leaderboard') {
     const ranking = await qqCheckInLeaderboard(database, groupOpenId)
     if (!ranking.length) return '还没有有效的连续签到记录。发送“签到”成为第一位打卡成员。'

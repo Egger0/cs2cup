@@ -13,13 +13,8 @@ registerHooks({
   },
 })
 
-const {
-  checkInFromQq,
-  qqAccountRegistrations,
-  qqCheckInLeaderboard,
-  qqLinkedAccountId,
-  unlinkQqAccount,
-} = await import('../lib/qq-daily-check-in.ts')
+const { checkInFromQq, qqCheckInLeaderboard, qqLinkedAccountId, unlinkQqAccount } =
+  await import('../lib/qq-daily-check-in.ts')
 const { checkedInToday, dailyCheckIn } = await import('../lib/stardust.ts')
 const { accountIds, createIdentityKernelFixture } =
   await import('./identity-kernel-test-fixture.mjs')
@@ -44,16 +39,6 @@ try {
   linkAccount.run(accountIds.reviewer, groupOpenId, ownerOpenId, at(4, 20))
   assert.equal(await qqLinkedAccountId(fixture.db, groupOpenId, ownerOpenId), accountIds.reviewer)
   assert.equal(await qqLinkedAccountId(fixture.db, groupOpenId, 'missing-member-openid'), null)
-  assert.deepEqual(await qqAccountRegistrations(fixture.db, accountIds.owner, fixture.now + 1), [
-    {
-      tournamentSlug: 'kernel-one',
-      tournamentTitle: 'Kernel One',
-      teamName: 'Kernel Alpha',
-      teamTag: 'KAL',
-      status: 'pending',
-      checkedInAt: null,
-    },
-  ])
   assert.deepEqual(
     await unlinkQqAccount(fixture.db, { groupOpenId, memberOpenId: 'other-member-openid' }),
     { ok: false, reason: 'not_bound' },

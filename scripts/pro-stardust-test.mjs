@@ -36,7 +36,6 @@ assert.deepEqual(qqCommand('<@bot> /星尘竞猜 #240 a 50'), {
   stake: 50,
 })
 assert.deepEqual(qqCommand('/星尘竞猜 240 2:1 10'), { kind: 'pro_stardust_help' })
-assert.deepEqual(qqCommand('/星尘榜 240'), { kind: 'pro_stardust_board', matchId: 240 })
 
 const fixture = await createIdentityKernelFixture()
 const { database, db, now } = fixture
