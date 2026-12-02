@@ -26,9 +26,25 @@ interface QqPanel {
   target_type?: string
   panel?: {
     remark?: string
-    items?: { type?: string; name?: string; desc?: string }[]
+    items?: { type?: string; name?: string }[]
   }
   group_openids?: string[]
+}
+
+function panelMatches(panel: QqPanel, group: string) {
+  const targets = panel.group_openids
+  const items = panel.panel?.items
+  return (
+    panel.target_type === 'specific' &&
+    Array.isArray(targets) &&
+    targets.length === 1 &&
+    targets[0] === group &&
+    Array.isArray(items) &&
+    items.length === COMMAND_PANEL.items.length &&
+    COMMAND_PANEL.items.every(expected =>
+      items.some(item => item?.type === expected.type && item.name === expected.name),
+    )
+  )
 }
 
 export async function syncQqGroupCommandPanel(config: QqBotConfig) {
@@ -46,6 +62,7 @@ export async function syncQqGroupCommandPanel(config: QqBotConfig) {
     if (current.target_type !== 'specific' || !Array.isArray(current.group_openids)) {
       throw new Error('QQ command panel does not have specific group targets')
     }
+    if (panelMatches(current, group)) return 'updated'
     await qqBotApiRequest(config, path, 'PUT', { panel: COMMAND_PANEL })
     if (!current.group_openids.includes(group)) {
       await qqBotApiRequest(config, `${path}/target`, 'PUT', { op: 'add', group_openids: [group] })
@@ -69,23 +86,18 @@ export async function syncQqGroupCommandPanel(config: QqBotConfig) {
     if (!panelId) throw new Error('QQ did not return the new panel ID')
   }
 
-  const reply = await qqBotApiRequest(config, `/panels/${encodeURIComponent(panelId)}`, 'GET')
-  const confirmed = (await reply.json()) as QqPanel
-  const items = confirmed.panel?.items
-  if (
-    confirmed.target_type !== 'specific' ||
-    !Array.isArray(confirmed.group_openids) ||
-    confirmed.group_openids.length !== 1 ||
-    confirmed.group_openids[0] !== group ||
-    !Array.isArray(items) ||
-    items.length !== COMMAND_PANEL.items.length ||
-    !COMMAND_PANEL.items.every(
-      (item, index) =>
-        item.name === items[index]?.name &&
-        item.desc === items[index]?.desc &&
-        item.type === items[index]?.type,
-    )
+  let confirmed: QqPanel = {}
+  for (const delay of [0, 350, 900, 1800]) {
+    if (delay) await new Promise(resolve => setTimeout(resolve, delay))
+    const reply = await qqBotApiRequest(config, `/panels/${encodeURIComponent(panelId)}`, 'GET')
+    confirmed = (await reply.json()) as QqPanel
+    if (panelMatches(confirmed, group)) return existing ? 'updated' : 'created'
+  }
+  const items = Array.isArray(confirmed.panel?.items) ? confirmed.panel.items : []
+  const missing = COMMAND_PANEL.items.filter(
+    expected => !items.some(item => item?.name === expected.name),
   )
-    throw new Error('QQ has not confirmed the new command panel')
-  return existing ? 'updated' : 'created'
+  throw new Error(
+    `QQ has not confirmed the new command panel (items: ${items.length}, missing: ${missing.map(item => item.name).join(', ') || 'none'}, targets: ${confirmed.group_openids?.length ?? 0})`,
+  )
 }

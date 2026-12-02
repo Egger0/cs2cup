@@ -135,6 +135,7 @@ const requests = []
 let panels = []
 let panelDetail = { target_type: 'specific', group_openids: [], panel: {} }
 let rejectUpdate = false
+let stalePanel
 globalThis.fetch = async (url, init = {}) => {
   requests.push({ url: String(url), init })
   if (String(url).endsWith('/getAppAccessToken')) {
@@ -156,8 +157,19 @@ globalThis.fetch = async (url, init = {}) => {
     }
   }
   if (String(url).endsWith('/panels/panel-1')) {
-    if (init.method === 'GET') return Response.json(panelDetail)
+    if (init.method === 'GET') {
+      if (stalePanel) {
+        const stale = stalePanel
+        stalePanel = undefined
+        return Response.json(stale)
+      }
+      const items = panelDetail.panel.items
+      return Response.json(
+        items ? { ...panelDetail, panel: { items: items.toReversed() } } : panelDetail,
+      )
+    }
     if (rejectUpdate) return Response.json({ err_code: 40030020 }, { status: 400 })
+    stalePanel = structuredClone(panelDetail)
     panelDetail.panel = JSON.parse(init.body).panel
   }
   if (String(url).endsWith('/panels/panel-1/target')) {
@@ -221,7 +233,18 @@ try {
     panelDetail.panel.items.map(item => item.name),
     names,
   )
+  const before = requests.length
+  assert.equal(
+    await syncQqGroupCommandPanel({
+      appId: 'app',
+      appSecret: 'secret',
+      allowedGroupOpenId: 'group-1',
+    }),
+    'updated',
+  )
+  assert.ok(requests.slice(before).every(request => request.init.method === 'GET'))
   rejectUpdate = true
+  panelDetail.panel.items = []
   await assert.rejects(
     syncQqGroupCommandPanel({ appId: 'app', appSecret: 'secret', allowedGroupOpenId: 'group-1' }),
     { code: 40030020, status: 400 },
