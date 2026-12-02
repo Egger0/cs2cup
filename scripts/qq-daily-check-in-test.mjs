@@ -15,7 +15,6 @@ registerHooks({
 
 const {
   checkInFromQq,
-  linkQqAccountByUsername,
   qqAccountRegistrations,
   qqCheckInLeaderboard,
   qqLinkedAccountId,
@@ -39,14 +38,10 @@ try {
   const reviewerName = displayName(accountIds.reviewer)
   const staffName = displayName(accountIds.weakStaff)
 
-  assert.deepEqual(
-    await linkQqAccountByUsername(
-      fixture.db,
-      { groupOpenId, memberOpenId: ownerOpenId, username: 'Reviewer.User' },
-      at(4, 20),
-    ),
-    { ok: true },
+  const linkAccount = fixture.database.prepare(
+    'INSERT INTO qq_account_link (account_id, group_openid, member_openid, linked_at) VALUES (?, ?, ?, ?)',
   )
+  linkAccount.run(accountIds.reviewer, groupOpenId, ownerOpenId, at(4, 20))
   assert.equal(await qqLinkedAccountId(fixture.db, groupOpenId, ownerOpenId), accountIds.reviewer)
   assert.equal(await qqLinkedAccountId(fixture.db, groupOpenId, 'missing-member-openid'), null)
   assert.deepEqual(await qqAccountRegistrations(fixture.db, accountIds.owner, fixture.now + 1), [
@@ -60,38 +55,6 @@ try {
     },
   ])
   assert.deepEqual(
-    await linkQqAccountByUsername(
-      fixture.db,
-      { groupOpenId, memberOpenId: ownerOpenId, username: 'reviewer.user' },
-      at(4, 20, 1),
-    ),
-    { ok: false, reason: 'already_bound' },
-  )
-  assert.deepEqual(
-    await linkQqAccountByUsername(
-      fixture.db,
-      { groupOpenId, memberOpenId: 'other-member-openid', username: 'reviewer.user' },
-      at(4, 20, 2),
-    ),
-    { ok: false, reason: 'account_bound' },
-  )
-  assert.deepEqual(
-    await linkQqAccountByUsername(
-      fixture.db,
-      { groupOpenId, memberOpenId: 'invalid-member-openid', username: 'bad name' },
-      at(4, 20, 3),
-    ),
-    { ok: false, reason: 'invalid_username' },
-  )
-  assert.deepEqual(
-    await linkQqAccountByUsername(
-      fixture.db,
-      { groupOpenId, memberOpenId: 'missing-member-openid', username: 'missing.user' },
-      at(4, 20, 4),
-    ),
-    { ok: false, reason: 'username_not_found' },
-  )
-  assert.deepEqual(
     await unlinkQqAccount(fixture.db, { groupOpenId, memberOpenId: 'other-member-openid' }),
     { ok: false, reason: 'not_bound' },
   )
@@ -102,22 +65,8 @@ try {
     await checkInFromQq(fixture.db, { groupOpenId, memberOpenId: ownerOpenId }, at(4, 21)),
     { kind: 'unbound' },
   )
-  assert.deepEqual(
-    await linkQqAccountByUsername(
-      fixture.db,
-      { groupOpenId, memberOpenId: ownerOpenId, username: 'reviewer.user' },
-      at(4, 22),
-    ),
-    { ok: true },
-  )
-  assert.deepEqual(
-    await linkQqAccountByUsername(
-      fixture.db,
-      { groupOpenId, memberOpenId: managerOpenId, username: 'staff.user' },
-      at(5, 8),
-    ),
-    { ok: true },
-  )
+  linkAccount.run(accountIds.reviewer, groupOpenId, ownerOpenId, at(4, 22))
+  linkAccount.run(accountIds.weakStaff, groupOpenId, managerOpenId, at(5, 8))
 
   assert.deepEqual(
     await checkInFromQq(fixture.db, { groupOpenId, memberOpenId: ownerOpenId }, at(4, 23, 59)),

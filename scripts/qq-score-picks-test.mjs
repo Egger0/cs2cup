@@ -3,21 +3,14 @@ import { createMigratedDatabase } from './sqlite-fixture.mjs'
 import { qqCommand } from '../lib/qq-bot.ts'
 import {
   qqScoreBoard,
-  qqScorePickList,
   readScorePick,
   recordQqScorePick,
   sendQqScoreResults,
 } from '../lib/qq-score-picks.ts'
 
-assert.deepEqual(qqCommand('<@bot> /猜比分 #10 2：1'), {
-  kind: 'score_pick',
-  matchId: 10,
-  scoreA: 2,
-  scoreB: 1,
-})
-assert.equal(qqCommand('/竞猜').kind, 'score_pick_list')
-assert.equal(qqCommand('/猜比分 10 2-1').kind, 'score_pick_help')
-assert.deepEqual(qqCommand('/榜单'), { kind: 'score_board', matchId: null })
+for (const command of ['/竞猜', '<@bot> /猜比分 #10 2：1', '/猜比分 10 2-1', '/榜单']) {
+  assert.equal(qqCommand(command), null)
+}
 
 const sqlite = await createMigratedDatabase()
 const database = {
@@ -83,7 +76,6 @@ try {
       { groupOpenId: group, accountId, messageId, matchId: 10, scoreA, scoreB },
       time,
     ).then(result => result.message)
-  assert.match(await qqScorePickList(database, now), /#10.*A vs B/)
   assert.match(await pick(playerA, 'invalid', 3, 1), /比分不符合/)
   assert.match(await pick(playerA, 'old', 2, 0), /已记录/)
   const web = {

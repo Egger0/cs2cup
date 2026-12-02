@@ -51,7 +51,7 @@ export default async function ProStardustPage({
         <RefreshScores />
         <nav className={styles.links} aria-label="职业赛竞猜入口">
           <Link href="/pro-matches">← 职业赛况</Link>
-          <Link href="/me#qq-stardust-binding">确认 QQ 绑定</Link>
+          <Link href="/me#qq-stardust-binding">QQ 绑定</Link>
         </nav>
         <div className={styles.layout}>
           <nav className={styles.card} aria-label="竞猜场次">

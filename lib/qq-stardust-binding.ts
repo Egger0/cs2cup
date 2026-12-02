@@ -71,9 +71,7 @@ export async function confirmQqStardustBinding(
          SELECT 1 FROM qq_account_link AS other
          WHERE other.member_openid = receipt.member_openid AND other.account_id <> challenge.account_id
        )
-     ON CONFLICT(account_id) DO UPDATE SET stardust_verified_at = excluded.stardust_verified_at
-     WHERE qq_account_link.group_openid = excluded.group_openid
-       AND qq_account_link.member_openid = excluded.member_openid
+     ON CONFLICT DO NOTHING
      RETURNING account_id`,
     )
     .bind(now, now, hash(receipt), group, accountId, now)
@@ -89,7 +87,7 @@ export async function qqStardustBound(
   const row = await database
     .prepare(
       `SELECT 1 FROM qq_account_link
-     WHERE account_id = ? AND group_openid = ? AND stardust_verified_at IS NOT NULL`,
+     WHERE account_id = ? AND group_openid = ?`,
     )
     .bind(accountId, group)
     .first()

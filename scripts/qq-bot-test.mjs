@@ -44,10 +44,10 @@ assert.deepEqual(qqCommand('/赛程'), { kind: 'schedule' })
 assert.deepEqual(qqCommand('/改枪码'), { kind: 'loadouts', query: '' })
 assert.deepEqual(qqCommand(' <@!robot> 改枪码  m4 全面 '), { kind: 'loadouts', query: 'm4 全面' })
 assert.equal(qqCommand('改枪码大全'), null)
-assert.deepEqual(qqCommand('/绑定 Reviewer.User'), { kind: 'bind', username: 'Reviewer.User' })
+assert.deepEqual(qqCommand('/绑定 Reviewer.User'), { kind: 'bind' })
 assert.deepEqual(qqCommand('/解绑'), { kind: 'unbind' })
 assert.equal(qqCommand('绑定 reviewer.user'), null)
-assert.equal(qqCommand('/绑定'), null)
+assert.deepEqual(qqCommand('/绑定'), { kind: 'bind' })
 assert.equal(qqCommand('签到啊'), null)
 const background = []
 const failures = []
@@ -182,9 +182,10 @@ try {
   assert.equal(panelDetail.panel.remark, 'nbt-qq-group-commands')
   const names = panelDetail.panel.items.map(item => item.name)
   assert.ok(names.length <= 20)
-  for (const name of ['/签到', '/星尘竞猜', '/星尘榜', '/星尘绑定', '/竞猜', '/猜比分', '/榜单']) {
+  for (const name of ['/签到', '/星尘竞猜', '/星尘榜', '/绑定 用户名', '/改枪码 武器']) {
     assert.ok(names.includes(name))
   }
+  for (const name of ['/星尘绑定', '/竞猜', '/猜比分', '/榜单']) assert.ok(!names.includes(name))
   const width = value => [...value].reduce((n, char) => n + (char.codePointAt(0) < 128 ? 1 : 2), 0)
   for (const item of panelDetail.panel.items) {
     assert.ok(width(item.name) <= 14, item.name)

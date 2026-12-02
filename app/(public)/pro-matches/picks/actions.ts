@@ -24,6 +24,6 @@ export async function placeProPickAction(matchId: number, _previous: string, for
     stake: Number(stake),
   })
   if (result === 'ok') revalidatePath('/pro-matches/picks')
-  if (result === 'duplicate_or_unbound') return '你已经参与过这场比赛的竞猜。'
+  if (result === 'unbound') return '请先登录并完成账号验证。'
   return PRO_PICK_MESSAGES[result]
 }
