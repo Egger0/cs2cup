@@ -154,3 +154,33 @@
     grid-column: 1 / -1;
   }
 }
+.qqBinding {
+  display: grid;
+  gap: 8px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.qqBinding form,
+.qqBinding label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.qqBinding input,
+.qqBinding button {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.qqBinding code {
+  overflow-wrap: anywhere;
+}

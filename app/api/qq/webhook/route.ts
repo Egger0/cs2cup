@@ -13,6 +13,7 @@ import {
 import { loadoutDigest } from '@/lib/loadout-reach'
 import { sendQqWelcome } from '@/lib/qq-automation'
 import { qqScoreBoard, qqScorePickList, recordQqScorePick } from '@/lib/qq-score-picks'
+import { qqProStardustReply } from '@/lib/qq-pro-stardust'
 import {
   checkInFromQq,
   linkQqAccountByUsername,
@@ -72,6 +73,8 @@ async function commandReply(
   messageId: string,
 ) {
   const database = cloudflareBindings().db
+  const proStardust = await qqProStardustReply(database, command, groupOpenId, memberOpenId)
+  if (proStardust) return proStardust
   if (command.kind === 'score_pick_list') return qqScorePickList(database)
   if (command.kind === 'score_board') {
     return (

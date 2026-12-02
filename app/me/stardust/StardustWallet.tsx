@@ -1,8 +1,11 @@
 import Link from 'next/link'
+import { cloudflareEnvironment } from '@/lib/cloudflare-bindings'
+import { qqStardustBound } from '@/lib/qq-stardust-binding'
 import type { StardustWallet as Wallet } from '@/lib/stardust'
 import { STARDUST_REWARDS } from '@/lib/stardust'
 import { StardustBalance } from './StardustBalance'
 import { StardustCheckInButton } from './StardustCheckInButton'
+import { QqStardustBinding } from './QqStardustBinding'
 import styles from './wallet.module.css'
 
 const STATUS = { open: '待赛果', won: '命中', lost: '未命中', void: '已退回' } as const
@@ -11,7 +14,13 @@ function signed(value: number) {
   return value >= 0 ? `+${value}` : String(value)
 }
 
-export function StardustWallet({ wallet }: { wallet: Wallet }) {
+export async function StardustWallet({ wallet, accountId }: { wallet: Wallet; accountId: string }) {
+  const env = cloudflareEnvironment()
+  const group = env.QQ_BOT_ALLOWED_GROUP_OPEN_ID?.trim()
+  const binding =
+    env.CS2CUP_DB && group ? (
+      <QqStardustBinding bound={await qqStardustBound(env.CS2CUP_DB, accountId, group)} />
+    ) : null
   return (
     <section id="stardust-wallet" className={styles.wallet} aria-labelledby="stardust-wallet-title">
       <header className={styles.head}>
@@ -66,6 +75,10 @@ export function StardustWallet({ wallet }: { wallet: Wallet }) {
       <p className={styles.note}>
         星尘是社团站内积分，只用于站内玩法，不能购买、转账、兑换或提现。
       </p>
+      <p>
+        <Link href="/pro-matches/picks">职业赛星尘竞猜 →</Link>
+      </p>
+      {binding}
     </section>
   )
 }

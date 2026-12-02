@@ -129,6 +129,7 @@ export default async function ProMatchesPage({
       <div className={`wrap ${styles.shell}`}>
         <RefreshScores />
         <nav className={styles.views} aria-label="按比赛状态查看">
+          <Link href="/pro-matches/picks">星尘竞猜</Link>
           <Link
             href={matchHref('', '', 'schedule')}
             aria-current={view === 'schedule' ? 'page' : undefined}

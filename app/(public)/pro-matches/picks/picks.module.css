@@ -1,0 +1,97 @@
+.shell {
+  padding-block: 24px 64px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.card {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.match {
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.match[aria-current] {
+  background: var(--accent-dim);
+}
+
+.odds,
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+}
+
+.odds > div {
+  min-width: 80px;
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.form label {
+  display: grid;
+  gap: 4px;
+}
+
+.form input,
+.form select,
+.form button {
+  min-height: 44px;
+  padding: 4px 10px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.form button {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.form p {
+  flex-basis: 100%;
+}
+
+.muted,
+.match small {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.shell > .muted {
+  margin-top: 12px;
+}
+
+@media (max-width: 720px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

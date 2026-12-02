@@ -2,6 +2,7 @@ import 'server-only'
 
 import { createPrivateKey, createPublicKey, sign, verify } from 'node:crypto'
 import { qqBotApiRequest, type QqBotApiConfig } from './qq-bot-api.ts'
+import { qqProStardustCommand, type QqProStardustCommand } from './qq-pro-stardust.ts'
 
 export interface QqBotConfig extends QqBotApiConfig {
   allowedGroupOpenId: string | null
@@ -37,6 +38,7 @@ export type QqCommand =
   | { kind: 'score_pick'; matchId: number; scoreA: number; scoreB: number }
   | { kind: 'score_pick_help' }
   | { kind: 'score_board'; matchId: number | null }
+  | QqProStardustCommand
   | { kind: 'loadouts'; query: string }
   | { kind: 'bind'; username: string }
   | { kind: 'unbind' }
@@ -217,6 +219,8 @@ export function qqCommand(content: string): QqCommand | null {
   if (command === '我的赛程') return { kind: 'my_schedule' }
   if (command === '我的报名') return { kind: 'my_registrations' }
   if (command === '星尘') return { kind: 'stardust' }
+  const proStardust = qqProStardustCommand(command)
+  if (proStardust) return proStardust
   if (command === '赛程') return { kind: 'schedule' }
   if (command === '竞猜') return { kind: 'score_pick_list' }
   const pick = /^猜比分 #?([1-9]\d{0,8}) (\d)[:：](\d)$/.exec(command)
