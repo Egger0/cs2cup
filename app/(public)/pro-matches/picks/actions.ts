@@ -9,11 +9,10 @@ export async function placeProPickAction(matchId: number, _previous: string, for
   const auth = await getAuthContext()
   if (auth.kind !== 'authenticated' || auth.session.recoveryRestricted)
     return '请先登录并完成账号验证。'
-  const score = form.get('score')
+  const winnerSide = form.get('winnerSide')
   const stake = form.get('stake')
   if (
-    typeof score !== 'string' ||
-    !/^\d:\d$/.test(score) ||
+    (winnerSide !== 'A' && winnerSide !== 'B') ||
     typeof stake !== 'string' ||
     !/^\d{2,3}$/.test(stake)
   )
@@ -21,11 +20,10 @@ export async function placeProPickAction(matchId: number, _previous: string, for
   const result = await placeProStardustPick(cloudflareBindings().db, {
     accountId: auth.account.id,
     matchId,
-    scoreA: Number(score.charAt(0)),
-    scoreB: Number(score.charAt(2)),
+    winnerSide,
     stake: Number(stake),
   })
   if (result === 'ok') revalidatePath('/pro-matches/picks')
-  if (result === 'duplicate_or_unbound') return '你已经提交过这场比赛的比分。'
+  if (result === 'duplicate_or_unbound') return '你已经参与过这场比赛的竞猜。'
   return PRO_PICK_MESSAGES[result]
 }
