@@ -93,6 +93,31 @@ export function sendQqGroupMessage(
   })
 }
 
+export async function uploadQqGroupPng(config: QqBotApiConfig, group: string, image: ArrayBuffer) {
+  const upload = await qqBotApiRequest(
+    config,
+    `/groups/${encodeURIComponent(group)}/files`,
+    'POST',
+    {
+      file_type: 1,
+      file_name: 'cs2-today.png',
+      file_data: Buffer.from(image).toString('base64'),
+      srv_send_msg: false,
+    },
+  )
+  const { file_info } = (await upload.json()) as { file_info?: string }
+  if (!file_info) throw new Error('QQ media upload did not return file_info')
+  return file_info
+}
+
+export function sendQqGroupImage(config: QqBotApiConfig, group: string, fileInfo: string) {
+  return qqBotApiRequest(config, `/groups/${encodeURIComponent(group)}/messages`, 'POST', {
+    msg_type: 7,
+    content: ' ',
+    media: { file_info: fileInfo },
+  })
+}
+
 export function sendQqGroupMarkdown(
   config: QqBotApiConfig,
   groupOpenId: string,
