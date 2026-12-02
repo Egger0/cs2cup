@@ -129,7 +129,7 @@ async function UnifiedAccountEvents({
       title="我的赛事"
     >
       <SquadInvitationInbox items={squadInvitations} />
-      {wallet ? <StardustWallet wallet={wallet} /> : null}
+      {wallet ? <StardustWallet wallet={wallet} accountId={context.account.id} /> : null}
 
       <StaffWorkspaces
         workspaces={workspacePage.workspaces}

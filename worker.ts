@@ -4,6 +4,8 @@ import { syncOfficialLoadouts } from './lib/loadout-official-sync'
 import { sendQqMorning, type QqAutomationDatabase } from './lib/qq-automation'
 import type { QqBotApiConfig } from './lib/qq-bot-api'
 import { sendQqScoreResults } from './lib/qq-score-picks'
+import { sendProStardustResults } from './lib/pro-stardust'
+import { expireProStardustMatches, syncProStardust } from './lib/pro-stardust-sync'
 import { validFixtureSignature } from './lib/pro-fixtures'
 import {
   PRO_FIXTURE_CRON,
@@ -22,6 +24,7 @@ interface WorkerEnvironment {
   CS2CUP_DB?: QqAutomationDatabase & IdentityDatabase
   CS2CUP_MEDIA?: ProFixtureLogoBucket
   PANDASCORE_TOKEN?: string
+  CITO_API_KEY?: string
   PRO_FIXTURES_PUBLIC_KEY?: string
   QQ_BOT_APP_ID?: string
   QQ_BOT_APP_SECRET?: string
@@ -52,13 +55,33 @@ async function refreshProFixtures(request: Request, environment: WorkerEnvironme
   const now = Date.now()
   const key = environment.PRO_FIXTURES_PUBLIC_KEY
   const signature = request.headers.get('x-fixture-signature') ?? ''
+  const stardust = request.headers.get('x-fixture-refresh-kind') === 'stardust'
+  const scope = stardust ? 'cs2cup-stardust-refresh' : 'cs2cup-fixture-refresh'
   if (
     !key ||
     !/^\d{13}$/.test(time) ||
     Math.abs(now - Number(time)) > 90_000 ||
-    !validFixtureSignature(key, Buffer.from(`cs2cup-fixture-refresh:${time}`), signature)
+    !validFixtureSignature(key, Buffer.from(`${scope}:${time}`), signature)
   )
     return new Response(null, { status: 403 })
+  if (stardust) {
+    const citoKey = environment.CITO_API_KEY?.trim()
+    if (!citoKey || !environment.CS2CUP_DB) return new Response(null, { status: 503 })
+    try {
+      const result = await syncProStardust(environment.CS2CUP_DB, citoKey, now, (url, options) =>
+        fetch(url, options),
+      )
+      return Response.json(result, { headers: { 'Cache-Control': 'no-store' } })
+    } catch (error) {
+      const reason = (error instanceof Error ? error.message : 'Cito sync failed')
+        .replaceAll(citoKey, '[redacted]')
+        .slice(0, 180)
+      return Response.json(
+        { error: reason },
+        { status: 502, headers: { 'Cache-Control': 'no-store' } },
+      )
+    }
+  }
   const token = environment.PANDASCORE_TOKEN?.trim()
   if (!token || !environment.CS2CUP_DB || !environment.CS2CUP_MEDIA) {
     return new Response(null, { status: 503 })
@@ -139,13 +162,35 @@ const worker = {
     const config = botConfig(environment)
     const groupOpenId = environment.QQ_BOT_ALLOWED_GROUP_OPEN_ID?.trim()
     if (controller.cron === QQ_SCORE_RESULTS_CRON) {
+      const date = new Date(controller.scheduledTime)
+      const citoKey = environment.CITO_API_KEY?.trim()
+      if (
+        citoKey &&
+        environment.CS2CUP_DB &&
+        date.getUTCMinutes() === 0 &&
+        date.getUTCHours() % 2 === 0
+      ) {
+        try {
+          const result = await syncProStardust(
+            environment.CS2CUP_DB,
+            citoKey,
+            Date.now(),
+            (url, options) => fetch(url, options),
+          )
+          console.log('[pro-stardust] scheduled sync', result)
+        } catch (error) {
+          console.error(
+            '[pro-stardust] scheduled sync failed',
+            (error instanceof Error ? error.message : 'unknown').replaceAll(citoKey, '[redacted]'),
+          )
+        }
+      }
+      if (environment.CS2CUP_DB) await expireProStardustMatches(environment.CS2CUP_DB)
       if (config && groupOpenId && environment.CS2CUP_DB) {
-        await sendQqScoreResults(
-          config,
-          environment.CS2CUP_DB,
-          groupOpenId,
-          controller.scheduledTime,
-        )
+        await Promise.all([
+          sendQqScoreResults(config, environment.CS2CUP_DB, groupOpenId, controller.scheduledTime),
+          sendProStardustResults(environment.CS2CUP_DB, config, groupOpenId),
+        ])
       }
       return
     }

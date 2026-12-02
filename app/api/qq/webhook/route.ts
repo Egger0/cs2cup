@@ -14,6 +14,13 @@ import { loadoutDigest } from '@/lib/loadout-reach'
 import { sendQqWelcome } from '@/lib/qq-automation'
 import { qqScoreBoard, qqScorePickList, recordQqScorePick } from '@/lib/qq-score-picks'
 import {
+  placeProStardustPick,
+  PRO_PICK_MESSAGES,
+  qqProStardustBoard,
+  qqProStardustList,
+} from '@/lib/pro-stardust'
+import { claimQqStardustCode } from '@/lib/qq-stardust-binding'
+import {
   checkInFromQq,
   linkQqAccountByUsername,
   qqAccountRegistrations,
@@ -72,6 +79,26 @@ async function commandReply(
   messageId: string,
 ) {
   const database = cloudflareBindings().db
+  if (command.kind === 'pro_stardust_list') return qqProStardustList(database)
+  if (command.kind === 'pro_stardust_board') return qqProStardustBoard(database, command.matchId)
+  if (command.kind === 'pro_stardust_pick') {
+    return PRO_PICK_MESSAGES[
+      await placeProStardustPick(database, {
+        ...command,
+        group: groupOpenId,
+        member: memberOpenId,
+      })
+    ]
+  }
+  if (command.kind === 'pro_stardust_bind') {
+    const receipt = await claimQqStardustCode(database, command.code, groupOpenId, memberOpenId)
+    return receipt
+      ? `回执 ${receipt}\n请将这条回复的回执填写到官网「我的星尘」确认绑定。`
+      : '绑定请求无效或已过期，请在官网生成新指令。'
+  }
+  if (command.kind === 'pro_stardust_help') {
+    return '发送「/星尘竞猜」看场次，发送「/星尘竞猜 场次 比分 星尘」参与，发送「/星尘榜 场次」看奖池。绑定请到官网「我的星尘」。'
+  }
   if (command.kind === 'score_pick_list') return qqScorePickList(database)
   if (command.kind === 'score_board') {
     return (
