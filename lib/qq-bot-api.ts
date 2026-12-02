@@ -10,7 +10,24 @@ interface QqAccessToken {
 
 const TOKEN_ENDPOINT = 'https://bots.qq.com/app/getAppAccessToken'
 const API_BASE = 'https://api.sgroup.qq.com/v2'
+const PANEL_API_BASE = 'https://api.bot.qq.com/v2'
 let cachedAccessToken: QqAccessToken | null = null
+
+export class QqBotApiError extends Error {
+  readonly status: number
+  readonly code: number | null
+
+  constructor(status: number, code: number | null) {
+    super(`QQ bot API request failed with ${status}${code === null ? '' : ` (${code})`}`)
+    this.status = status
+    this.code = code
+  }
+}
+
+function qqApiCode(value: { err_code?: unknown; code?: unknown } | null) {
+  const code = value?.err_code ?? value?.code
+  return typeof code === 'number' && Number.isSafeInteger(code) ? code : null
+}
 
 async function accessToken(config: QqBotApiConfig, forceRefresh = false) {
   const now = Date.now()
@@ -25,9 +42,11 @@ async function accessToken(config: QqBotApiConfig, forceRefresh = false) {
   const payload = (await response.json().catch(() => null)) as {
     access_token?: unknown
     expires_in?: unknown
+    err_code?: unknown
+    code?: unknown
   } | null
   if (!response.ok || !payload || typeof payload.access_token !== 'string') {
-    throw new Error('QQ bot access token request failed')
+    throw new QqBotApiError(response.status, qqApiCode(payload))
   }
   const expiresIn = typeof payload.expires_in === 'number' ? payload.expires_in : 300
   cachedAccessToken = {
@@ -45,7 +64,8 @@ export async function qqBotApiRequest(
   retry = true,
 ) {
   const token = await accessToken(config, !retry)
-  const response = await fetch(`${API_BASE}${path}`, {
+  const base = path.startsWith('/panels') ? PANEL_API_BASE : API_BASE
+  const response = await fetch(`${base}${path}`, {
     method,
     headers: {
       authorization: `QQBot ${token}`,
@@ -54,7 +74,9 @@ export async function qqBotApiRequest(
     ...(body ? { body: JSON.stringify(body) } : {}),
   })
   if (response.status === 401 && retry) return qqBotApiRequest(config, path, method, body, false)
-  if (!response.ok) throw new Error(`QQ bot API request failed with ${response.status}`)
+  if (!response.ok) {
+    throw new QqBotApiError(response.status, qqApiCode(await response.json().catch(() => null)))
+  }
   return response
 }
 

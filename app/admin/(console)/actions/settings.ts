@@ -3,7 +3,9 @@
 import { updateTag } from 'next/cache'
 import { requireAdmin } from '@/lib/auth'
 import { cloudflareEnvironment } from '@/lib/cloudflare-bindings'
-import { qqBotConfig, syncQqGroupCommandPanel } from '@/lib/qq-bot'
+import { qqBotConfig } from '@/lib/qq-bot'
+import { QqBotApiError } from '@/lib/qq-bot-api'
+import { syncQqGroupCommandPanel } from '@/lib/qq-command-panel'
 import { adminSaveSiteSetting } from '@/lib/queries/content'
 
 export async function updateSiteSetting(form: FormData) {
@@ -22,6 +24,16 @@ export async function updateSiteSetting(form: FormData) {
 export async function syncQqCommandPanel() {
   await requireAdmin()
   const config = qqBotConfig(cloudflareEnvironment())
-  if (!config?.allowedGroupOpenId) throw new Error('QQ robot is not configured')
-  await syncQqGroupCommandPanel(config)
+  if (!config?.allowedGroupOpenId) return { ok: false, error: 'QQ 机器人或目标群尚未配置。' }
+  try {
+    await syncQqGroupCommandPanel(config)
+    return { ok: true }
+  } catch (error) {
+    console.error('[qq-bot] command panel sync failed', error)
+    const detail =
+      error instanceof QqBotApiError
+        ? `（HTTP ${error.status}${error.code === null ? '' : `，QQ 错误码 ${error.code}`}）`
+        : ''
+    return { ok: false, error: `QQ 指令面板同步失败${detail}。` }
+  }
 }

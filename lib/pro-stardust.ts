@@ -4,6 +4,7 @@ import { formatSiteCompactDateTime } from './datetime.ts'
 
 export const PRO_STARDUST_MIN = 10
 export const PRO_STARDUST_MAX = 100
+export const PRO_STARDUST_MULTIPLIER = '2.00'
 
 const MATCH_COLUMNS = `id, event, team_a AS teamA, team_b AS teamB, best_of AS bestOf,
   closes_at AS closesAt, settled_at AS settledAt, score_a AS scoreA, score_b AS scoreB`
@@ -39,31 +40,29 @@ export async function proStardustBoard(
   matchId: number,
   accountId: string | null,
 ) {
-  const [match, outcomes, mine] = await Promise.all([
+  const [match, mine] = await Promise.all([
     database
       .prepare(`SELECT ${MATCH_COLUMNS} FROM pro_stardust_match WHERE id = ?`)
       .bind(matchId)
       .first<ProStardustMatch>(),
-    database
-      .prepare(
-        `SELECT score_a AS scoreA, score_b AS scoreB, SUM(stake) AS stake
-       FROM pro_stardust_pick WHERE match_id = ? GROUP BY score_a, score_b`,
-      )
-      .bind(matchId)
-      .all<{ scoreA: number; scoreB: number; stake: number }>(),
     accountId
       ? database
           .prepare(
-            `SELECT score_a AS scoreA, score_b AS scoreB, stake, payout
+            `SELECT winner_side AS winnerSide, score_a AS scoreA, score_b AS scoreB, stake, payout
        FROM pro_stardust_pick WHERE match_id = ? AND account_id = ?`,
           )
           .bind(matchId, accountId)
-          .first<{ scoreA: number; scoreB: number; stake: number; payout: number | null }>()
+          .first<{
+            winnerSide: 'A' | 'B' | null
+            scoreA: number
+            scoreB: number
+            stake: number
+            payout: number | null
+          }>()
       : null,
   ])
   if (!match) return null
-  const pot = outcomes.results.reduce((sum, item) => sum + item.stake, 0)
-  return { match, outcomes: outcomes.results, mine, pot }
+  return { match, mine }
 }
 
 export async function placeProStardustPick(
@@ -71,28 +70,25 @@ export async function placeProStardustPick(
   input: {
     matchId: number
     stake: number
-    scoreA: number
-    scoreB: number
+    winnerSide: 'A' | 'B'
   } & ({ accountId: string } | { group: string; member: string }),
   now = Date.now(),
 ) {
-  const { matchId, stake, scoreA, scoreB } = input
+  const { matchId, stake, winnerSide } = input
   if (
-    ![matchId, stake, scoreA, scoreB].every(Number.isSafeInteger) ||
+    ![matchId, stake].every(Number.isSafeInteger) ||
     matchId < 1 ||
     stake < PRO_STARDUST_MIN ||
     stake > PRO_STARDUST_MAX ||
-    scoreA < 0 ||
-    scoreB < 0 ||
-    scoreA === scoreB
+    (winnerSide !== 'A' && winnerSide !== 'B')
   )
     return 'invalid'
   const qq = 'group' in input
   try {
     const inserted = await database
       .prepare(
-        `INSERT INTO pro_stardust_pick (match_id, account_id, score_a, score_b, stake, placed_at)
-       SELECT ?, viewer.account_id, ?, ?, ?, ?
+        `INSERT INTO pro_stardust_pick (match_id, account_id, score_a, score_b, winner_side, stake, placed_at)
+       SELECT ?, viewer.account_id, 0, 0, ?, ?, ?
        ${
          qq
            ? 'FROM qq_account_link AS viewer WHERE group_openid = ? AND member_openid = ? AND stardust_verified_at IS NOT NULL'
@@ -105,8 +101,7 @@ export async function placeProStardustPick(
       )
       .bind(
         matchId,
-        scoreA,
-        scoreB,
+        winnerSide,
         stake,
         now,
         ...(qq ? [input.group, input.member] : [input.accountId]),
@@ -121,10 +116,10 @@ export async function placeProStardustPick(
 }
 
 export const PRO_PICK_MESSAGES = {
-  ok: '比分已记录，星尘已入池。',
-  invalid: '请提交有效比分和 10–100 的整数星尘。',
+  ok: '胜方竞猜已记录。',
+  invalid: '请选择 A 或 B，并填写 10–100 的整数星尘。',
   duplicate_or_unbound: '每场只能提交一次。通过 QQ 参与前，请先在官网确认绑定。',
-  rejected: '竞猜已截止、比分不符合赛制、成员资格未通过，或星尘不足。',
+  rejected: '竞猜已截止、成员资格未通过，或星尘不足。',
 } as const
 
 export async function qqProStardustList(database: IdentityDatabase, now = Date.now()) {
@@ -136,36 +131,33 @@ export async function qqProStardustList(database: IdentityDatabase, now = Date.n
     '职业赛星尘竞猜 · 北京时间',
     ...rows.map(
       match =>
-        `#${match.id} ${match.teamA} vs ${match.teamB} · BO${match.bestOf} · ${formatSiteCompactDateTime(new Date(match.closesAt))}`,
+        `#${match.id} A ${match.teamA} vs B ${match.teamB} · ${formatSiteCompactDateTime(new Date(match.closesAt))}`,
     ),
-    '按队伍顺序发送「/星尘竞猜 场次 2:1 10」。',
+    `发送「/星尘竞猜 场次 A 50」。猜中返还 ${PRO_STARDUST_MULTIPLIER} 倍，含本金。`,
   ].join('\n')
 }
 
 export async function qqProStardustBoard(database: IdentityDatabase, matchId: number) {
   const board = await proStardustBoard(database, matchId, null)
   if (!board) return '没有找到这个职业赛场次。'
-  const { match, pot, outcomes } = board
-  const title = `职业赛星尘榜 #${matchId}\n${match.teamA} vs ${match.teamB} · 总池 ${pot} 星尘`
+  const { match } = board
+  const title = `职业赛星尘榜 #${matchId}\nA ${match.teamA} vs B ${match.teamB}`
   if (match.settledAt === null) {
-    return [
-      title,
-      ...outcomes.map(
-        item =>
-          `${item.scoreA}:${item.scoreB} · ${item.stake} 星尘 · 预估 ${(pot / item.stake).toFixed(2)} 倍`,
-      ),
-    ].join('\n')
+    return `${title}\n待结算 · 猜中胜方返还 ${PRO_STARDUST_MULTIPLIER} 倍（含本金）。`
   }
-  if (match.scoreA === null) return title + '\n比赛作废，星尘已全额退回。'
-  const result = `最终比分 ${match.scoreA}:${match.scoreB}`
+  if (match.scoreA === null || match.scoreB === null) return title + '\n比赛作废，星尘已全额退回。'
+  const winnerSide = match.scoreA > match.scoreB ? 'A' : 'B'
+  const result = `胜方 ${winnerSide === 'A' ? match.teamA : match.teamB} · 最终比分 ${match.scoreA}:${match.scoreB}`
   const { results } = await database
     .prepare(
       `SELECT a.display_name AS name, p.payout, p.stake
      FROM pro_stardust_pick AS p JOIN identity_account AS a ON a.id = p.account_id
-     WHERE p.match_id = ? AND p.score_a = ? AND p.score_b = ?
+     WHERE p.match_id = ? AND (p.winner_side = ? OR (
+       p.winner_side IS NULL AND p.score_a = ? AND p.score_b = ?
+     ))
      ORDER BY p.payout - p.stake DESC, p.placed_at, p.account_id LIMIT 8`,
     )
-    .bind(matchId, match.scoreA, match.scoreB)
+    .bind(matchId, winnerSide, match.scoreA, match.scoreB)
     .all<{ name: string; payout: number; stake: number }>()
   return [
     title,
@@ -175,7 +167,7 @@ export async function qqProStardustBoard(database: IdentityDatabase, matchId: nu
           row =>
             `${row.name.replace(/[<>\u0000-\u001f]/g, ' ').slice(0, 30)} · 返还 ${row.payout} 星尘`,
         )
-      : [pot > 0 ? '无人命中，星尘已全额退回。' : '本场无人参与。']),
+      : ['本场没有命中的竞猜。']),
   ].join('\n')
 }
 

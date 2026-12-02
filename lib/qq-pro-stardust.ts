@@ -11,20 +11,19 @@ import { claimQqStardustCode } from './qq-stardust-binding.ts'
 export type QqProStardustCommand =
   | { kind: 'pro_stardust_list' }
   | { kind: 'pro_stardust_board'; matchId: number }
-  | { kind: 'pro_stardust_pick'; matchId: number; scoreA: number; scoreB: number; stake: number }
+  | { kind: 'pro_stardust_pick'; matchId: number; winnerSide: 'A' | 'B'; stake: number }
   | { kind: 'pro_stardust_bind'; code: string }
   | { kind: 'pro_stardust_help' }
 
 export function qqProStardustCommand(command: string): QqProStardustCommand | null {
   if (command === '星尘竞猜') return { kind: 'pro_stardust_list' }
-  const pick = /^星尘竞猜 #?([1-9]\d{0,8}) (\d)[:：](\d) ([1-9]\d{0,2})$/.exec(command)
+  const pick = /^星尘竞猜 #?([1-9]\d{0,8}) ([AB]) ([1-9]\d{0,2})$/i.exec(command)
   if (pick)
     return {
       kind: 'pro_stardust_pick',
       matchId: Number(pick[1]),
-      scoreA: Number(pick[2]),
-      scoreB: Number(pick[3]),
-      stake: Number(pick[4]),
+      winnerSide: pick[2]?.toUpperCase() === 'A' ? 'A' : 'B',
+      stake: Number(pick[3]),
     }
   const board = /^星尘榜 #?([1-9]\d{0,8})$/.exec(command)
   if (board) return { kind: 'pro_stardust_board', matchId: Number(board[1]) }
@@ -52,7 +51,7 @@ export async function qqProStardustReply(
       : '绑定请求无效或已过期，请在官网生成新指令。'
   }
   if (command.kind === 'pro_stardust_help') {
-    return '发送「/星尘竞猜」看场次，发送「/星尘竞猜 场次 比分 星尘」参与，发送「/星尘榜 场次」看奖池。绑定请到官网「我的星尘」。'
+    return '发送「/星尘竞猜」看场次，发送「/星尘竞猜 场次 A 50」竞猜 A 队获胜，选 B 队就把 A 改为 B。发送「/星尘榜 场次」看赛后榜。绑定请到官网「我的星尘」。'
   }
   return null
 }

@@ -110,8 +110,9 @@ export function SettingsForm({ setting }: { setting: SiteSetting }) {
               setError('')
               setQqSynced(false)
               try {
-                await syncQqCommandPanel()
-                setQqSynced(true)
+                const result = await syncQqCommandPanel()
+                if (result.ok) setQqSynced(true)
+                else setError(result.error ?? 'QQ 指令面板同步失败。')
               } catch {
                 setError('QQ 指令面板同步失败，请稍后重试。')
               }

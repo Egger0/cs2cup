@@ -28,13 +28,13 @@ const { placeProStardustPick, proStardustBoard, sendProStardustResults } =
 const { qqCommand } = await import('../lib/qq-bot.ts')
 const { stardustBalance } = await import('../lib/stardust.ts')
 
-assert.deepEqual(qqCommand('<@bot> /星尘竞猜 #240 2：1 10'), {
+assert.deepEqual(qqCommand('<@bot> /星尘竞猜 #240 a 50'), {
   kind: 'pro_stardust_pick',
   matchId: 240,
-  scoreA: 2,
-  scoreB: 1,
-  stake: 10,
+  winnerSide: 'A',
+  stake: 50,
 })
+assert.deepEqual(qqCommand('/星尘竞猜 240 2:1 10'), { kind: 'pro_stardust_help' })
 assert.deepEqual(qqCommand('/星尘榜 240'), { kind: 'pro_stardust_board', matchId: 240 })
 
 const fixture = await createIdentityKernelFixture()
@@ -64,6 +64,8 @@ let feed = [
   { ...match, id: 'cs2-match-241' },
   { ...match, id: 'cs2-match-242' },
   { ...match, id: 'cs2-match-243', eventId: 'cs2-event-99' },
+  { ...match, id: 'cs2-match-244' },
+  { ...match, id: 'cs2-match-245' },
 ]
 const provider = async (url, options) => {
   assert.equal(options.headers['x-api-key'], 'local-cito-key')
@@ -81,8 +83,8 @@ const provider = async (url, options) => {
   })
 }
 const sync = at => syncProStardust(db, 'local-cito-key', at, provider)
-const place = (viewer, scoreA, scoreB, stake, matchId = 240, at = now + 300) =>
-  placeProStardustPick(db, { ...viewer, matchId, scoreA, scoreB, stake }, at)
+const place = (viewer, winnerSide, stake, matchId = 240, at = now + 300) =>
+  placeProStardustPick(db, { ...viewer, matchId, winnerSide, stake }, at)
 const web = i => ({ accountId: account[i] })
 const qq = { group, member: 'my-qq' }
 
@@ -113,7 +115,7 @@ try {
       'INSERT INTO qq_account_link (account_id, group_openid, member_openid, linked_at) VALUES (?, ?, ?, ?)',
     )
     .run(account[1], group, qq.member, now)
-  assert.equal(await place(qq, 2, 1, 11), 'duplicate_or_unbound')
+  assert.equal(await place(qq, 'A', 11), 'duplicate_or_unbound')
   const code = await startQqStardustBinding(db, account[1], now)
   const receipt = await claimQqStardustCode(db, code, group, qq.member, now + 30)
   assert.equal(await confirmQqStardustBinding(db, account[0], group, receipt, now + 50), false)
@@ -121,15 +123,28 @@ try {
   assert.equal(await confirmQqStardustBinding(db, account[1], group, receipt, now + 70), false)
   assert.equal(await qqStardustBound(db, account[1], group), true)
 
-  assert.equal(await place(web(0), 2, 1, 100), 'rejected')
-  assert.equal(await place(web(0), 2, 1, 10), 'ok')
-  assert.equal(await place(qq, 2, 1, 11), 'ok')
-  assert.equal(await place(web(1), 1, 2, 50), 'duplicate_or_unbound')
-  assert.equal(await place(web(2), 0, 2, 10), 'ok')
-  assert.equal(await place(web(0), 2, 0, 10, 241), 'ok')
-  assert.equal(await place(web(0), 2, 0, 10, 242), 'ok')
-  assert.equal(await place(web(2), 2, 0, 10, 242, Date.parse(start)), 'rejected')
-  assert.equal(await stardustBalance(db, account[0]), 65)
+  assert.equal(await place(web(0), 'A', 100), 'rejected')
+  assert.equal(await place(web(0), 'A', 50), 'ok')
+  assert.equal(await place(qq, 'A', 11), 'ok')
+  assert.equal(await place(web(1), 'B', 50), 'duplicate_or_unbound')
+  assert.equal(await place(web(2), 'B', 10), 'ok')
+  assert.equal(await place(web(0), 'A', 10, 241), 'ok')
+  assert.equal(await place(web(0), 'A', 10, 242), 'ok')
+  assert.equal(await place(web(2), 'A', 10, 242, Date.parse(start)), 'rejected')
+  assert.equal(await place(web(0), 'A', 10, 244), 'ok')
+
+  const guard = database
+    .prepare("SELECT sql FROM sqlite_schema WHERE name = 'pro_stardust_pick_guard'")
+    .get().sql
+  database.exec('DROP TRIGGER pro_stardust_pick_guard')
+  const oldPick = database.prepare(
+    'INSERT INTO pro_stardust_pick (match_id, account_id, score_a, score_b, stake, placed_at) VALUES (245, ?, 2, ?, 10, ?)',
+  )
+  oldPick.run(account[0], 1, now + 300)
+  oldPick.run(account[1], 0, now + 301)
+  database.exec(guard)
+  assert.equal(await place(web(0), 'A', 10, 245), 'duplicate_or_unbound')
+  assert.equal(await stardustBalance(db, account[0]), 5)
 
   feed = [{ ...match, status: 'running', team1Score: 1, team2Score: 0 }]
   await sync(resultTime - 5000)
@@ -147,6 +162,24 @@ try {
       isForfeit: false,
     },
     { ...match, id: 'cs2-match-241', status: 'completed', resultType: 'forfeit', isForfeit: true },
+    {
+      ...match,
+      id: 'cs2-match-244',
+      status: 'completed',
+      endsAt: end,
+      team1Score: 1,
+      team2Score: 2,
+      winnerTeamId: match.team2Id,
+    },
+    {
+      ...match,
+      id: 'cs2-match-245',
+      status: 'completed',
+      endsAt: end,
+      team1Score: 2,
+      team2Score: 1,
+      winnerTeamId: match.team1Id,
+    },
   ]
   await sync(resultTime)
   await sync(resultTime + 2000)
@@ -157,19 +190,22 @@ try {
     .all()
   assert.deepEqual(
     payouts.map(row => row.payout),
-    [15, 0, 16],
+    [0, 22, 100],
   )
   const winning = await proStardustBoard(db, 240, account[0])
   assert.equal(winning.match.scoreA, 2)
   assert.equal(winning.match.scoreB, 1)
-  assert.equal(winning.pot, 31)
-  assert.equal(await stardustBalance(db, account[0]), 90)
+  assert.equal(winning.mine.winnerSide, 'A')
+  assert.equal(winning.mine.payout, 100)
+  assert.equal(await stardustBalance(db, account[0]), 135)
   assert.equal((await proStardustBoard(db, 241, account[0])).mine.payout, 10)
+  assert.equal((await proStardustBoard(db, 244, account[0])).mine.payout, 0)
+  assert.equal((await proStardustBoard(db, 245, account[0])).mine.payout, 20)
   await expireProStardustMatches(db, Date.parse(start) + 2 * 86400_000)
-  assert.equal(await stardustBalance(db, account[0]), 100)
-  assert.equal(await stardustBalance(db, account[1]), 105)
+  assert.equal(await stardustBalance(db, account[0]), 145)
+  assert.equal(await stardustBalance(db, account[1]), 101)
   assert.equal(await stardustBalance(db, account[2]), 90)
-  assert.equal(database.prepare('SELECT count(*) AS n FROM pro_stardust_delivery').get().n, 3)
+  assert.equal(database.prepare('SELECT count(*) AS n FROM pro_stardust_delivery').get().n, 5)
 
   const messages = []
   globalThis.fetch = async (url, options) => {
@@ -182,9 +218,9 @@ try {
   const bot = { appId: 'test', appSecret: 'test' }
   await sendProStardustResults(db, bot, group, Date.parse(start) + 2 * 86400_000)
   await sendProStardustResults(db, bot, group, Date.parse(start) + 2 * 86400_000)
-  assert.equal(messages.length, 3)
+  assert.equal(messages.length, 5)
   assert.match(messages[0], /最终比分 2:1/)
-  assert.match(messages[0], /返还 15 星尘/)
+  assert.match(messages[0], /返还 100 星尘/)
   assert.match(messages[1], /全额退回/)
 } finally {
   globalThis.fetch = originalFetch
@@ -192,5 +228,5 @@ try {
 }
 
 console.log(
-  'Professional Stardust source, shared pool, safe binding, settlement and delivery passed',
+  'Professional Stardust fixed winner payout, legacy settlement, binding and delivery passed',
 )

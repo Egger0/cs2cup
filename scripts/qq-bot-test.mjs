@@ -16,10 +16,10 @@ const {
   qqGroupMemberAdd,
   qqGroupMessage,
   qqWebhookVerification,
-  syncQqGroupCommandPanel,
   sendQqGroupMessage,
   verifyQqWebhookSignature,
 } = await import('../lib/qq-bot.ts')
+const { syncQqGroupCommandPanel } = await import('../lib/qq-command-panel.ts')
 
 assert.deepEqual(qqBotConfig({ QQ_BOT_APP_ID: 'app', QQ_BOT_APP_SECRET: 'secret' }), {
   appId: 'app',
@@ -133,16 +133,41 @@ assert.equal(
 const originalFetch = globalThis.fetch
 const requests = []
 let panels = []
-let panelDetail = { group_openids: [] }
+let panelDetail = { target_type: 'specific', group_openids: [], panel: {} }
+let rejectUpdate = false
 globalThis.fetch = async (url, init = {}) => {
   requests.push({ url: String(url), init })
   if (String(url).endsWith('/getAppAccessToken')) {
     return new Response(JSON.stringify({ access_token: 'token', expires_in: 300 }))
   }
+  const { origin, pathname } = new URL(url)
+  assert.equal(
+    origin,
+    pathname.startsWith('/v2/panels') ? 'https://api.bot.qq.com' : 'https://api.sgroup.qq.com',
+  )
   if (String(url).includes('/panels?scope=group'))
     return new Response(JSON.stringify({ records: panels }))
-  if (String(url).endsWith('/panels/panel-1') && (!init.method || init.method === 'GET'))
-    return new Response(JSON.stringify(panelDetail))
+  if (String(url).endsWith('/panels') && init.method === 'POST') {
+    const data = JSON.parse(init.body)
+    panelDetail = {
+      target_type: data.target_type,
+      group_openids: data.group_openids,
+      panel: data.panel,
+    }
+  }
+  if (String(url).endsWith('/panels/panel-1')) {
+    if (init.method === 'GET') return Response.json(panelDetail)
+    if (rejectUpdate) return Response.json({ err_code: 40030020 }, { status: 400 })
+    panelDetail.panel = JSON.parse(init.body).panel
+  }
+  if (String(url).endsWith('/panels/panel-1/target')) {
+    const { op, group_openids } = JSON.parse(init.body)
+    if (op === 'add') panelDetail.group_openids.push(...group_openids)
+    else
+      panelDetail.group_openids = panelDetail.group_openids.filter(
+        id => !group_openids.includes(id),
+      )
+  }
   return new Response(JSON.stringify({ panel_id: 'panel-1' }))
 }
 try {
@@ -154,28 +179,20 @@ try {
     }),
     'created',
   )
-  assert.deepEqual(JSON.parse(requests.at(-1).init.body), {
-    scope: 'group',
-    target_type: 'specific',
-    group_openids: ['group-1'],
-    panel: {
-      items: [
-        { type: 'command', name: '/签到', desc: '完成今天的社团打卡' },
-        { type: 'command', name: '/签到排行', desc: '查看连续签到排名' },
-        { type: 'command', name: '/最近赛事', desc: '查看当前赛事安排' },
-        { type: 'command', name: '/我的赛程', desc: '查看绑定账号的下一场比赛' },
-        { type: 'command', name: '/我的报名', desc: '查看绑定账号的报名状态' },
-        { type: 'command', name: '/星尘', desc: '查看今日签到和星尘余额' },
-        { type: 'command', name: '/赛程', desc: '查看当前赛事近期赛程' },
-        { type: 'command', name: '/改枪码 武器', desc: '查看三角洲热门改枪码，发“随机”抽一套' },
-        { type: 'command', name: '/绑定 用户名', desc: '绑定网站用户名' },
-        { type: 'command', name: '/解绑', desc: '解除当前 QQ 绑定' },
-      ],
-      remark: 'nbt-qq-group-commands',
-    },
-  })
+  assert.equal(panelDetail.panel.remark, 'nbt-qq-group-commands')
+  const names = panelDetail.panel.items.map(item => item.name)
+  assert.ok(names.length <= 20)
+  for (const name of ['/签到', '/星尘竞猜', '/星尘榜', '/星尘绑定', '/竞猜', '/猜比分', '/榜单']) {
+    assert.ok(names.includes(name))
+  }
+  const width = value => [...value].reduce((n, char) => n + (char.codePointAt(0) < 128 ? 1 : 2), 0)
+  for (const item of panelDetail.panel.items) {
+    assert.ok(width(item.name) <= 14, item.name)
+    assert.ok(width(item.desc) <= 30, item.desc)
+  }
+  assert.equal(requests.at(-1).init.method, 'GET')
   panels = [{ panel_id: 'panel-1', panel: { remark: 'nbt-qq-group-commands' } }]
-  panelDetail = { group_openids: ['old-group'] }
+  panelDetail = { target_type: 'specific', group_openids: ['old-group'], panel: {} }
   assert.equal(
     await syncQqGroupCommandPanel({
       appId: 'app',
@@ -197,6 +214,16 @@ try {
         request.url.endsWith('/panels/panel-1/target') &&
         request.init.body === JSON.stringify({ op: 'del', group_openids: ['old-group'] }),
     ),
+  )
+  assert.deepEqual(panelDetail.group_openids, ['group-1'])
+  assert.deepEqual(
+    panelDetail.panel.items.map(item => item.name),
+    names,
+  )
+  rejectUpdate = true
+  await assert.rejects(
+    syncQqGroupCommandPanel({ appId: 'app', appSecret: 'secret', allowedGroupOpenId: 'group-1' }),
+    { code: 40030020, status: 400 },
   )
   await sendQqGroupMessage(
     { appId: 'app', appSecret: 'secret' },
