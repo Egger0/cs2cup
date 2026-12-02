@@ -66,6 +66,11 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
     const payload = JSON.parse(init.body)
     if (path === `/v2/groups/${group}/files`) {
       uploads.push(payload)
+      if (payload.srv_send_msg) {
+        if (directError) return Response.json({ err_code: directError }, { status: 400 })
+        replies.push(payload)
+        return Response.json({ id: 'test-image-message' })
+      }
       return Response.json({ file_info: 'test-file-info' })
     }
     assert.equal(path, `/v2/groups/${group}/messages`)
@@ -219,37 +224,33 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
         })
       },
     }
-    for (const id of ['daily-fixtures-first', 'daily-fixtures-repeat']) {
-      assert.deepEqual(await send('/今日赛事', id), {
-        msg_type: 7,
-        content: ' ',
-        media: { file_info: 'test-file-info' },
-      })
-      assert.deepEqual(uploads.pop(), {
-        file_type: 1,
-        file_name: 'cs2-today.png',
-        file_data: png,
-        srv_send_msg: false,
-      })
+    const directImage = {
+      file_type: 1,
+      file_name: 'cs2-today.png',
+      file_data: png,
+      srv_send_msg: true,
     }
-    assert.equal(renders, 1)
     const fullMode = { eventType: 'GROUP_MESSAGE_CREATE' }
     assert.equal(await send('今日赛事', 'ignored-ordinary-chat', fullMode), undefined)
-    const directlySent = await send('<@bot> /今日赛事', 'daily-fixtures-full', fullMode)
-    assert.deepEqual(directlySent, {
-      msg_type: 7,
-      content: ' ',
-      media: { file_info: 'test-file-info' },
-    })
-    assert.equal(await send('/今日赛事', 'daily-fixtures-full'), undefined)
-    assert.equal(uploads.length, 1)
-    uploads.pop()
+    const bareLegacy = await send('/签到排行', 'bare-leaderboard', fullMode)
+    assert.ok(bareLegacy?.content)
+    assert.equal(bareLegacy.msg_id, undefined)
+    const textAttempts = attempts.length
+    assert.deepEqual(await send('/今日赛事', 'daily-fixtures-full', fullMode), directImage)
+    assert.equal(await send('<@bot> /今日赛事', 'daily-fixtures-full'), undefined)
+    assert.deepEqual(await send('<@bot> /今日赛事', 'daily-fixtures-at'), directImage)
+    assert.deepEqual(uploads.splice(0), [directImage, directImage])
+    assert.equal(attempts.length, textAttempts)
     directError = 40034105
-    const directImage = { msg_type: 7, content: ' ', media: { file_info: 'test-file-info' } }
-    const quotedImage = { ...directImage, msg_id: 'daily-fixtures-denied', msg_seq: 1 }
+    const quotedImage = {
+      msg_type: 7,
+      media: { file_info: 'test-file-info' },
+      msg_id: 'daily-fixtures-denied',
+      msg_seq: 1,
+    }
     assert.deepEqual(await send('/今日赛事', 'daily-fixtures-denied'), quotedImage)
-    assert.deepEqual(attempts.slice(-2), [directImage, quotedImage])
-    assert.equal(uploads.length, 1)
+    assert.deepEqual(attempts.slice(textAttempts), [quotedImage])
+    assert.deepEqual(uploads.splice(0), [directImage, { ...directImage, srv_send_msg: false }])
     assert.equal(renders, 1)
     directError = 40034100
     const fallbackText = await send('/签到排行', 'leaderboard-limited')

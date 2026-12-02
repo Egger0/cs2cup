@@ -162,15 +162,11 @@ export function qqGroupMessage(payload: unknown): QqGroupMessage | null {
   if (type === 'GROUP_MESSAGE_CREATE') {
     const mentions = Array.isArray(data?.mentions) ? data.mentions.map(recordValue) : []
     const addressed = mentions.some(mention => mention?.is_you === true)
-    if (!addressed) {
-      const command = normalizeQqCommand(content)
-      if (
-        mentions.some(mention => mention?.is_you === false) ||
-        !command.startsWith('/') ||
-        !qqCommand(command)
-      )
-        return null
-    }
+    if (
+      !addressed &&
+      (mentions.length || !content.trimStart().startsWith('/') || !qqCommand(content))
+    )
+      return null
   }
   const messageId = data ? stringValue(data.id) : null
   const eventId =
@@ -206,15 +202,11 @@ export function qqGroupMemberAdd(payload: unknown): QqGroupMemberAdd | null {
   return { eventId, groupOpenId, memberOpenId }
 }
 
-function normalizeQqCommand(content: string) {
-  return content
+export function qqCommand(content: string): QqCommand | null {
+  const normalized = content
     .replace(/<@!?[^>]+>/g, '')
     .trim()
     .replace(/\s+/g, ' ')
-}
-
-export function qqCommand(content: string): QqCommand | null {
-  const normalized = normalizeQqCommand(content)
   const command = normalized.startsWith('/') ? normalized.slice(1) : normalized
   if (command === '签到') return { kind: 'check_in' }
   if (command === '签到排行') return { kind: 'leaderboard' }

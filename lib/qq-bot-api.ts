@@ -93,39 +93,54 @@ export function sendQqGroupMessage(
   })
 }
 
-export async function uploadQqGroupPng(config: QqBotApiConfig, group: string, image: ArrayBuffer) {
-  const upload = await qqBotApiRequest(
-    config,
-    `/groups/${encodeURIComponent(group)}/files`,
-    'POST',
-    {
-      file_type: 1,
-      file_name: 'cs2-today.png',
-      file_data: Buffer.from(image).toString('base64'),
-      srv_send_msg: false,
-    },
-  )
+function directSendDenied(error: unknown): error is QqBotApiError {
+  return error instanceof QqBotApiError && (error.code === 40034105 || error.code === 40034100)
+}
+
+export async function sendQqGroupPng(
+  config: QqBotApiConfig,
+  message: { groupOpenId: string; messageId: string },
+  image: ArrayBuffer,
+) {
+  const group = `/groups/${encodeURIComponent(message.groupOpenId)}`
+  const body = {
+    file_type: 1,
+    file_name: 'cs2-today.png',
+    file_data: Buffer.from(image).toString('base64'),
+  }
+  try {
+    await qqBotApiRequest(config, `${group}/files`, 'POST', { ...body, srv_send_msg: true })
+    return
+  } catch (error) {
+    if (!directSendDenied(error)) throw error
+    console.info('[qq-bot] direct group image denied; replying to command', { code: error.code })
+  }
+
+  const upload = await qqBotApiRequest(config, `${group}/files`, 'POST', {
+    ...body,
+    srv_send_msg: false,
+  })
   const { file_info } = (await upload.json()) as { file_info?: string }
   if (!file_info) throw new Error('QQ media upload did not return file_info')
-  return file_info
+  await qqBotApiRequest(config, `${group}/messages`, 'POST', {
+    msg_type: 7,
+    media: { file_info },
+    msg_id: message.messageId,
+    msg_seq: 1,
+  })
 }
 
 export async function sendQqGroupQuery(
   config: QqBotApiConfig,
   message: { groupOpenId: string; messageId: string },
-  result: string | { fileInfo: string },
+  content: string,
 ) {
   const path = `/groups/${encodeURIComponent(message.groupOpenId)}/messages`
-  const body =
-    typeof result === 'string'
-      ? { msg_type: 0, content: result }
-      : { msg_type: 7, content: ' ', media: { file_info: result.fileInfo } }
+  const body = { msg_type: 0, content }
   try {
     await qqBotApiRequest(config, path, 'POST', body)
   } catch (error) {
-    if (!(error instanceof QqBotApiError) || (error.code !== 40034105 && error.code !== 40034100)) {
-      throw error
-    }
+    if (!directSendDenied(error)) throw error
     console.info('[qq-bot] direct group query denied; replying to command', { code: error.code })
     await qqBotApiRequest(config, path, 'POST', { ...body, msg_id: message.messageId, msg_seq: 1 })
   }
