@@ -4,6 +4,7 @@ import { qqCommand } from '../lib/qq-bot.ts'
 import {
   qqScoreBoard,
   qqScorePickList,
+  readScorePick,
   recordQqScorePick,
   sendQqScoreResults,
 } from '../lib/qq-score-picks.ts'
@@ -81,11 +82,22 @@ try {
       database,
       { groupOpenId: group, accountId, messageId, matchId: 10, scoreA, scoreB },
       time,
-    )
+    ).then(result => result.message)
   assert.match(await qqScorePickList(database, now), /#10.*A vs B/)
   assert.match(await pick(playerA, 'invalid', 3, 1), /比分不符合/)
   assert.match(await pick(playerA, 'old', 2, 0), /已记录/)
-  assert.match(await pick(playerA, 'new', 2, 1), /已记录/)
+  const web = {
+    groupOpenId: group,
+    accountId: playerA,
+    messageId: 'web:uuid',
+    matchId: 10,
+    scoreA: 2,
+    scoreB: 1,
+  }
+  assert.equal((await recordQqScorePick(database, { ...web, teamA: 2, teamB: 1 }, now)).ok, false)
+  assert.equal((await recordQqScorePick(database, { ...web, teamA: 1, teamB: 2 }, now)).ok, true)
+  assert.equal((await readScorePick(database, group, 10, playerA, now)).scoreB, 1)
+  assert.equal((await readScorePick(database, group, 10, null, now)).scoreA, null)
   assert.match(await pick(playerA, 'old', 2, 0), /已记录/)
   assert.match(await pick(playerB, 'other', 2, 0), /已记录/)
   assert.match(await pick(playerB, 'closed', 1, 2, now + 3600000), /已截止/)
@@ -95,6 +107,9 @@ try {
   assert.equal(sqlite.prepare('SELECT count(*) AS n FROM qq_score_result_delivery').get().n, 0)
   sqlite.exec('UPDATE match SET score_a = 2, score_b = 1, winner_team_id = 1 WHERE id = 10')
   const board = await qqScoreBoard(database, group, null)
+  const closed = await readScorePick(database, group, 10, playerA, now)
+  assert.equal(closed.open, 0)
+  assert.equal(closed.scoreA, 2)
   assert.match(board, /Alpha fan · 3 分/)
   assert.match(board, /Bravo fan · 1 分/)
   assert.equal(await qqScoreBoard(database, 'another-group', 10), null)

@@ -5,6 +5,7 @@ import { Comments } from '@/components/community/Comments'
 import { SectionHead } from '@/components/domain/Sections'
 import { MapVeto } from '@/components/domain/MapVeto'
 import { MatchPrediction } from '@/components/domain/MatchPrediction'
+import { MatchScorePick } from '@/components/domain/MatchScorePick'
 import { Versus } from '@/components/domain/Versus'
 import { indexMatches, indexTeams, isByeMatch, resolveMatch } from '@/lib/bracket'
 import { formatSiteDateTime } from '@/lib/datetime'
@@ -125,6 +126,7 @@ export default async function MatchPage({
           }}
         />
 
+        {!bye && tournament.gameSlug === 'cs2' ? <MatchScorePick matchId={match.id} /> : null}
         {bye ? null : <MatchPrediction matchId={match.id} />}
 
         {bye ? null : (

@@ -3,6 +3,21 @@
   padding-block: 28px 64px;
 }
 
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.views a {
+  padding: 10px 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
 .calendar,
 .events,
 .eventGroup,
@@ -61,6 +76,7 @@
   font-size: 0.77rem;
 }
 
+.views a[aria-current],
 .dates a[aria-current],
 .eventLinks a[aria-current] {
   background: var(--accent-dim);
@@ -68,6 +84,7 @@
   color: var(--accent);
 }
 
+.views a:focus-visible,
 .dates a:focus-visible,
 .eventLinks a:focus-visible {
   outline: 2px solid var(--accent);
@@ -210,6 +227,22 @@
   grid-column: 2;
   grid-row: 1;
   font-weight: 700;
+  white-space: nowrap;
+}
+
+.score {
+  color: var(--ink);
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.live,
+.finished {
+  font-size: 0.8rem;
+}
+
+.live {
+  color: var(--accent);
 }
 
 .logo {

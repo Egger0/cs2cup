@@ -120,8 +120,9 @@ const worker = {
           token,
           (input, init) => fetch(input, init),
           controller.scheduledTime,
+          true,
         )
-        console.log('[pro-fixtures] scheduled sync', result)
+        if (result) console.log('[pro-fixtures] scheduled sync', result)
       }
       return
     }
@@ -148,6 +149,7 @@ const worker = {
       }
       return
     }
+    if (controller.cron !== '0 1 * * *') return
     if (!config || !groupOpenId || !environment.CS2CUP_DB) {
       console.error('[qq-bot] morning message skipped: bot is not configured')
       return
