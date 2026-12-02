@@ -8,6 +8,7 @@ const COMMAND_PANEL = {
     { type: 'command', name: '/签到', desc: '完成今天的社团打卡' },
     { type: 'command', name: '/签到排行', desc: '查看连续签到排名' },
     { type: 'command', name: '/最近赛事', desc: '查看当前赛事安排' },
+    { type: 'command', name: '/今日赛事', desc: '查看今日职业赛程图' },
     { type: 'command', name: '/我的赛程', desc: '查看绑定账号的下一场比赛' },
     { type: 'command', name: '/我的报名', desc: '查看绑定账号的报名状态' },
     { type: 'command', name: '/星尘', desc: '查看今日签到和星尘余额' },
