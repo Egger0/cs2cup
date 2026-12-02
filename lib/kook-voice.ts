@@ -10,6 +10,8 @@ type Room = { name: string; members: string[] }
 type Snapshot = { rooms: Room[]; total: number; readAt: number }
 type KookChannel = { id: string; name: string; type: number; is_category: boolean }
 type KookUser = { id: string; nickname?: string; username?: string; bot?: boolean }
+export type KookVoiceBatchBinding = { rosters(ids: string[]): Promise<KookUser[][]> }
+export const KOOK_VOICE_BATCH_SIZE = 32
 
 let cached: { until: number; snapshot: Snapshot } | undefined
 
@@ -17,33 +19,53 @@ function label(value: string) {
   return value.replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g, '').trim()
 }
 
-async function snapshotOf(token: string, now: number) {
-  if (cached && now < cached.until) return cached.snapshot
-  const signal = AbortSignal.timeout(8000)
-  let requests = 0
-  async function query<T>(path: string, params: Record<string, string>) {
-    const url = new URL(path, API)
-    url.search = new URLSearchParams(params).toString()
-    requests++
-    const response = await fetch(url, {
-      headers: { Authorization: `Bot ${token}` },
-      redirect: 'manual',
-      signal,
-    })
-    if (!response.ok) throw new Error(`KOOK API HTTP ${response.status}`)
-    const result = (await response.json()) as { code?: number; data?: T }
-    if (result.code !== 0 || result.data === undefined) {
-      throw new Error(`KOOK API code ${Number.isInteger(result.code) ? result.code : 'unknown'}`)
-    }
-    return result.data
+async function query<T>(
+  token: string,
+  path: string,
+  params: Record<string, string>,
+  signal: AbortSignal,
+) {
+  const url = new URL(path, API)
+  url.search = new URLSearchParams(params).toString()
+  const response = await fetch(url, {
+    headers: { Authorization: `Bot ${token}` },
+    redirect: 'manual',
+    signal,
+  })
+  if (!response.ok) throw new Error(`KOOK API HTTP ${response.status}`)
+  const result = (await response.json()) as { code?: number; data?: T }
+  if (result.code !== 0 || result.data === undefined) {
+    throw new Error(`KOOK API code ${Number.isInteger(result.code) ? result.code : 'unknown'}`)
   }
+  return result.data
+}
+
+export async function readKookRosters(token: string, ids: string[]) {
+  const signal = AbortSignal.timeout(6500)
+  const rosters = []
+  for (let i = 0; i < ids.length; i += 4) {
+    const group = ids.slice(i, i + 4)
+    rosters.push(
+      ...(await Promise.all(
+        group.map(id => query<KookUser[]>(token, 'channel/user-list', { channel_id: id }, signal)),
+      )),
+    )
+  }
+  return rosters
+}
+
+async function snapshotOf(token: string, now: number, batch?: KookVoiceBatchBinding) {
+  if (cached && now < cached.until) return cached.snapshot
+  const signal = AbortSignal.timeout(6500)
 
   const channels = new Map<string, string>()
   let pages = 1
   for (let page = 1; page <= pages; page++) {
     const result = await query<{ items: KookChannel[]; meta: { page_total: number } }>(
+      token,
       'channel/list',
       { guild_id: CLUB_KOOK_GUILD_ID, type: '2', page: String(page), page_size: '50' },
+      signal,
     )
     pages = result.meta?.page_total
     if (!Array.isArray(result.items) || !Number.isInteger(pages) || pages < 0 || pages > 10) {
@@ -59,14 +81,12 @@ async function snapshotOf(token: string, now: number) {
   const people = new Set<string>()
   const rooms: Room[] = []
   const entries = [...channels]
-  for (let i = 0; i < entries.length; i += 4) {
-    const results = await Promise.all(
-      entries.slice(i, i + 4).map(async ([id, name]) => ({
-        name,
-        users: await query<KookUser[]>('channel/user-list', { channel_id: id }),
-      })),
-    )
-    for (const { name, users } of results) {
+  for (let i = 0; i < entries.length; i += KOOK_VOICE_BATCH_SIZE) {
+    const group = entries.slice(i, i + KOOK_VOICE_BATCH_SIZE)
+    const ids = group.map(([id]) => id)
+    const rosters = batch ? await batch.rosters(ids) : await readKookRosters(token, ids)
+    for (const [position, [, name]] of group.entries()) {
+      const users = rosters[position]
       if (!Array.isArray(users)) throw new Error('Invalid KOOK voice roster')
       const members = []
       for (const user of users) {
@@ -79,7 +99,7 @@ async function snapshotOf(token: string, now: number) {
     }
   }
   const snapshot = { rooms, total: people.size, readAt: now }
-  cached = { snapshot, until: now + Math.max(20, requests + 1) * 1000 }
+  cached = { snapshot, until: now + Math.max(20, channels.size + pages + 1) * 1000 }
   return snapshot
 }
 
@@ -129,11 +149,12 @@ export async function sendKookVoice(
   token: string | undefined,
   browser: ProMatchScreenshotBrowser | undefined,
   now = Date.now(),
+  batch?: KookVoiceBatchBinding,
 ) {
   if (!token?.trim()) return sendQqGroupQuery(config, message, 'KOOK 语音查询尚未配置。')
   let snapshot: Snapshot
   try {
-    snapshot = await snapshotOf(token.trim(), now)
+    snapshot = await snapshotOf(token.trim(), now, batch)
   } catch (error) {
     console.warn('[qq-bot] KOOK voice unavailable', error instanceof Error ? error.message : '')
     return sendQqGroupQuery(config, message, '暂时查不到 KOOK 语音频道，请稍后再试。')

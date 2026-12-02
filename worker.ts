@@ -1,5 +1,7 @@
+import { WorkerEntrypoint } from 'cloudflare:workers'
 import nextWorker from './.open-next/worker.js'
 import type { IdentityDatabase } from './lib/identity/internal/contracts'
+import { KOOK_VOICE_BATCH_SIZE, readKookRosters } from './lib/kook-voice'
 import { syncOfficialLoadouts } from './lib/loadout-official-sync'
 import { sendQqMorning, type QqAutomationDatabase } from './lib/qq-automation'
 import type { QqBotApiConfig } from './lib/qq-bot-api'
@@ -204,3 +206,11 @@ const worker = {
 }
 
 export default worker
+
+export class KookVoiceBatch extends WorkerEntrypoint<{ KOOK_BOT_TOKEN?: string }> {
+  async rosters(ids: string[]) {
+    const token = this.env.KOOK_BOT_TOKEN?.trim()
+    if (!token || ids.length > KOOK_VOICE_BATCH_SIZE) throw new Error('Invalid KOOK voice batch')
+    return readKookRosters(token, ids)
+  }
+}

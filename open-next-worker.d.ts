@@ -4,3 +4,8 @@ declare module '*/.open-next/worker.js' {
   }
   export default generatedWorker
 }
+declare module 'cloudflare:workers' {
+  export class WorkerEntrypoint<Env> {
+    protected env: Env
+  }
+}
