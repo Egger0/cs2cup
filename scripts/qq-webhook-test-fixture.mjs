@@ -56,6 +56,8 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
   const tasks = []
   const replies = []
   const uploads = []
+  const attempts = []
+  let directError
   globalThis.qqFixture = { env, db, ctx: { waitUntil: task => tasks.push(task) } }
   globalThis.fetch = async (url, init) => {
     if (new URL(url).pathname.endsWith('/getAppAccessToken'))
@@ -67,6 +69,9 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
       return Response.json({ file_info: 'test-file-info' })
     }
     assert.equal(path, `/v2/groups/${group}/messages`)
+    attempts.push(payload)
+    if (directError && !payload.msg_id)
+      return Response.json({ err_code: directError }, { status: 400 })
     replies.push(payload)
     return Response.json({})
   }
@@ -221,6 +226,18 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
       })
     }
     assert.equal(renders, 1)
+    directError = 40034105
+    const directImage = { msg_type: 7, content: ' ', media: { file_info: 'test-file-info' } }
+    const quotedImage = { ...directImage, msg_id: 'daily-fixtures-denied', msg_seq: 1 }
+    assert.deepEqual(await send('/今日赛事', 'daily-fixtures-denied'), quotedImage)
+    assert.deepEqual(attempts.slice(-2), [directImage, quotedImage])
+    assert.equal(uploads.length, 1)
+    assert.equal(renders, 1)
+    directError = 40034100
+    const fallbackText = await send('/签到排行', 'leaderboard-limited')
+    const directText = { msg_type: 0, content: fallbackText.content }
+    assert.deepEqual(fallbackText, { ...directText, msg_id: 'leaderboard-limited', msg_seq: 1 })
+    assert.deepEqual(attempts.slice(-2), [directText, fallbackText])
   } finally {
     globalThis.fetch = originalFetch
     delete globalThis.qqFixture

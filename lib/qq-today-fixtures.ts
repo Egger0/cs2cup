@@ -2,12 +2,8 @@ import { formatSiteTime, siteDayKey } from './datetime.ts'
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import { proEventLabel, proStageLabel } from './pro-fixture-labels.ts'
 import { listProFixtures, proTeamLogoHref, type ProFixture, type ProTeam } from './pro-fixtures.ts'
-import {
-  sendQqGroupImage,
-  sendQqGroupMessage,
-  uploadQqGroupPng,
-  type QqBotApiConfig,
-} from './qq-bot-api.ts'
+import type { QqGroupMessage } from './qq-bot.ts'
+import { sendQqGroupQuery, uploadQqGroupPng, type QqBotApiConfig } from './qq-bot-api.ts'
 import { resolveSiteOrigin } from './site-config.ts'
 
 export interface ProMatchScreenshotBrowser {
@@ -100,7 +96,7 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#62635f;margin:1
 
 export async function sendTodayProMatches(
   config: QqBotApiConfig,
-  group: string,
+  message: QqGroupMessage,
   database: IdentityDatabase,
   browser: ProMatchScreenshotBrowser | undefined,
   assets: { fetch(request: Request): Promise<Response> } | undefined,
@@ -110,9 +106,9 @@ export async function sendTodayProMatches(
   const { fixtures, syncedAt } = await listProFixtures(database, now)
   const today = fixtures.filter(match => siteDayKey(match.scheduled_at) === day)
   if (syncedAt === null || !today.length) {
-    await sendQqGroupMessage(
+    await sendQqGroupQuery(
       config,
-      group,
+      message,
       syncedAt === null ? '职业赛程正在等待首次同步。' : `今天（${day}）暂无已确认的 S 级职业赛。`,
     )
     return
@@ -141,18 +137,18 @@ export async function sendTodayProMatches(
           throw new Error('Match screenshot exceeds QQ upload limit')
         latestScreenshot = { key, image }
       }
-      fileInfo = await uploadQqGroupPng(config, group, latestScreenshot.image)
+      fileInfo = await uploadQqGroupPng(config, message.groupOpenId, latestScreenshot.image)
     } catch (error) {
       console.warn('[qq-bot] daily match screenshot unavailable', error)
     }
   }
   if (fileInfo) {
-    await sendQqGroupImage(config, group, fileInfo)
+    await sendQqGroupQuery(config, message, { fileInfo })
     return
   }
-  await sendQqGroupMessage(
+  await sendQqGroupQuery(
     config,
-    group,
+    message,
     [
       `今日 S 级职业赛（北京时间） · ${today.length} 场`,
       ...today

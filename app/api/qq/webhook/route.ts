@@ -12,6 +12,7 @@ import {
 } from '@/lib/stardust'
 import { loadoutDigest } from '@/lib/loadout-reach'
 import { sendQqWelcome } from '@/lib/qq-automation'
+import { sendQqGroupQuery } from '@/lib/qq-bot-api'
 import { QQ_BINDING_HINT, qqProStardustReply } from '@/lib/qq-pro-stardust'
 import { claimQqStardustCode } from '@/lib/qq-stardust-binding'
 import { sendTodayProMatches } from '@/lib/qq-today-fixtures'
@@ -30,7 +31,6 @@ import {
   qqGroupMessage,
   qqWebhookVerification,
   replyToQqGroup,
-  sendQqGroupMessage,
   type QqCommand,
   verifyQqWebhookSignature,
 } from '@/lib/qq-bot'
@@ -223,12 +223,12 @@ async function processQqGroupMessage(
   if (message.groupOpenId !== config.allowedGroupOpenId) return
   if (command.kind === 'today_pro_matches') {
     const { BROWSER, ASSETS } = cloudflareEnvironment()
-    await sendTodayProMatches(config, message.groupOpenId, cloudflareBindings().db, BROWSER, ASSETS)
+    await sendTodayProMatches(config, message, cloudflareBindings().db, BROWSER, ASSETS)
     return
   }
   const content = await commandReply(command, message.groupOpenId, message.memberOpenId)
   if (PUBLIC_QUERIES.has(command.kind)) {
-    await sendQqGroupMessage(config, message.groupOpenId, content)
+    await sendQqGroupQuery(config, message, content)
   } else {
     await replyToQqGroup(config, message, content)
   }
