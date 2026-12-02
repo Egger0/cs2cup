@@ -1,5 +1,4 @@
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
-import { formatSiteCompactDateTime } from './datetime.ts'
 import { sendQqGroupMessage, type QqBotApiConfig } from './qq-bot-api.ts'
 
 const SERIES = `
@@ -22,34 +21,6 @@ function label(value: string) {
     .slice(0, 48)
 }
 
-export async function qqScorePickList(database: IdentityDatabase, now = Date.now()) {
-  const { results } = await database
-    .prepare(
-      `SELECT m.id, tournament.title, a.tag AS teamA, b.tag AS teamB,
-              m.best_of AS bestOf, m.scheduled_at AS scheduledAt
-       ${SERIES} WHERE ${OPEN}
-       ORDER BY unixepoch(m.scheduled_at), m.id LIMIT 5`,
-    )
-    .bind(Math.floor(now / 1000))
-    .all<{
-      id: number
-      title: string
-      teamA: string
-      teamB: string
-      bestOf: number
-      scheduledAt: string
-    }>()
-  if (!results.length) return '暂时没有开放比分竞猜的比赛。'
-  return [
-    '赛前比分竞猜（北京时间）',
-    ...results.map(
-      row =>
-        `#${row.id} ${formatSiteCompactDateTime(row.scheduledAt)} · ${label(row.title)} · ${label(row.teamA)} vs ${label(row.teamB)}（BO${row.bestOf}）`,
-    ),
-    '按上面的队伍顺序发送「/猜比分 场次 2:1」。开赛前可以修改。',
-  ].join('\n')
-}
-
 export async function recordQqScorePick(
   database: IdentityDatabase,
   input: {
@@ -67,7 +38,7 @@ export async function recordQqScorePick(
   const { groupOpenId, accountId, messageId, matchId, scoreA, scoreB, teamA, teamB } = input
   const rejected = {
     ok: false,
-    message: '这场比赛未开放、已截止，或者比分不符合赛制。发「/竞猜」查看可猜场次。',
+    message: '这场比赛未开放、已截止，或者比分不符合赛制。',
   }
   if (![scoreA, scoreB].every(score => Number.isSafeInteger(score) && score >= 0)) return rejected
   const existing = await database
@@ -106,7 +77,7 @@ export async function recordQqScorePick(
   if (!saved) return rejected
   return {
     ok: true,
-    message: `已记录 #${matchId} 的比分 ${scoreA}:${scoreB}，以「/竞猜」显示的队伍顺序为准。`,
+    message: `已记录 #${matchId} 的比分 ${scoreA}:${scoreB}。`,
   }
 }
 

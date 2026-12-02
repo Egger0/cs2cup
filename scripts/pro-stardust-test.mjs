@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
+import { assertUnboundWebhookReplies } from './qq-webhook-test-fixture.mjs'
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
@@ -110,23 +111,31 @@ try {
 
   await sync(now)
   assert.equal(await proStardustBoard(db, 243, null), null)
+  await assertUnboundWebhookReplies({ db, database, group, member: qq.member })
+  assert.equal(await place(qq, 'A', 11), 'unbound')
+  assert.equal(await place(qq, 'A', 1), 'unbound')
   database
     .prepare(
       'INSERT INTO qq_account_link (account_id, group_openid, member_openid, linked_at) VALUES (?, ?, ?, ?)',
     )
     .run(account[1], group, qq.member, now)
-  assert.equal(await place(qq, 'A', 11), 'duplicate_or_unbound')
-  const code = await startQqStardustBinding(db, account[1], now)
-  const receipt = await claimQqStardustCode(db, code, group, qq.member, now + 30)
-  assert.equal(await confirmQqStardustBinding(db, account[0], group, receipt, now + 50), false)
-  assert.equal(await confirmQqStardustBinding(db, account[1], group, receipt, now + 60), true)
-  assert.equal(await confirmQqStardustBinding(db, account[1], group, receipt, now + 70), false)
   assert.equal(await qqStardustBound(db, account[1], group), true)
+  assert.equal(await place(qq, 'A', 11), 'ok')
+  assert.equal(await place(qq, 'A', 11), 'duplicate')
+  const code = await startQqStardustBinding(db, account[2], now)
+  assert.deepEqual(qqCommand(`/绑定 ${code}`), { kind: 'pro_stardust_bind', code })
+  const existing = await claimQqStardustCode(db, code, group, qq.member, now + 29)
+  assert.equal(await confirmQqStardustBinding(db, account[2], group, existing, now + 31), false)
+  assert.ok(!(await qqStardustBound(db, account[2], group)))
+  const receipt = await claimQqStardustCode(db, code, group, 'new-qq', now + 40)
+  assert.equal(await confirmQqStardustBinding(db, account[0], group, receipt, now + 50), false)
+  assert.equal(await confirmQqStardustBinding(db, account[2], group, receipt, now + 60), true)
+  assert.equal(await confirmQqStardustBinding(db, account[2], group, receipt, now + 70), false)
+  assert.equal(await qqStardustBound(db, account[2], group), true)
 
   assert.equal(await place(web(0), 'A', 100), 'rejected')
   assert.equal(await place(web(0), 'A', 50), 'ok')
-  assert.equal(await place(qq, 'A', 11), 'ok')
-  assert.equal(await place(web(1), 'B', 50), 'duplicate_or_unbound')
+  assert.equal(await place(web(1), 'B', 50), 'duplicate')
   assert.equal(await place(web(2), 'B', 10), 'ok')
   assert.equal(await place(web(0), 'A', 10, 241), 'ok')
   assert.equal(await place(web(0), 'A', 10, 242), 'ok')
@@ -143,7 +152,7 @@ try {
   oldPick.run(account[0], 1, now + 300)
   oldPick.run(account[1], 0, now + 301)
   database.exec(guard)
-  assert.equal(await place(web(0), 'A', 10, 245), 'duplicate_or_unbound')
+  assert.equal(await place(web(0), 'A', 10, 245), 'duplicate')
   assert.equal(await stardustBalance(db, account[0]), 5)
 
   feed = [{ ...match, status: 'running', team1Score: 1, team2Score: 0 }]

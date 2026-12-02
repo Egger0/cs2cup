@@ -9,6 +9,10 @@ export const PRO_STARDUST_MULTIPLIER = '2.00'
 const MATCH_COLUMNS = `id, event, team_a AS teamA, team_b AS teamB, best_of AS bestOf,
   closes_at AS closesAt, settled_at AS settledAt, score_a AS scoreA, score_b AS scoreB`
 
+const QQ_VIEWER = `FROM qq_account_link AS viewer
+  JOIN identity_account AS account ON account.id = viewer.account_id AND account.status = 'active'
+  WHERE viewer.group_openid = ? AND viewer.member_openid = ?`
+
 export interface ProStardustMatch {
   id: number
   event: string
@@ -75,50 +79,52 @@ export async function placeProStardustPick(
   now = Date.now(),
 ) {
   const { matchId, stake, winnerSide } = input
-  if (
-    ![matchId, stake].every(Number.isSafeInteger) ||
-    matchId < 1 ||
-    stake < PRO_STARDUST_MIN ||
-    stake > PRO_STARDUST_MAX ||
-    (winnerSide !== 'A' && winnerSide !== 'B')
-  )
-    return 'invalid'
+  const valid =
+    [matchId, stake].every(Number.isSafeInteger) &&
+    matchId >= 1 &&
+    stake >= PRO_STARDUST_MIN &&
+    stake <= PRO_STARDUST_MAX &&
+    (winnerSide === 'A' || winnerSide === 'B')
   const qq = 'group' in input
-  try {
-    const inserted = await database
-      .prepare(
-        `INSERT INTO pro_stardust_pick (match_id, account_id, score_a, score_b, winner_side, stake, placed_at)
+  if (valid) {
+    try {
+      const inserted = await database
+        .prepare(
+          `INSERT INTO pro_stardust_pick (match_id, account_id, score_a, score_b, winner_side, stake, placed_at)
        SELECT ?, viewer.account_id, 0, 0, ?, ?, ?
-       ${
-         qq
-           ? 'FROM qq_account_link AS viewer WHERE group_openid = ? AND member_openid = ? AND stardust_verified_at IS NOT NULL'
-           : 'FROM (SELECT ? AS account_id) AS viewer WHERE 1'
-       }
+       ${qq ? QQ_VIEWER : 'FROM (SELECT ? AS account_id) AS viewer WHERE 1'}
        AND NOT EXISTS (
          SELECT 1 FROM pro_stardust_pick AS p WHERE p.match_id = ? AND p.account_id = viewer.account_id
        )
        RETURNING account_id`,
-      )
-      .bind(
-        matchId,
-        winnerSide,
-        stake,
-        now,
-        ...(qq ? [input.group, input.member] : [input.accountId]),
-        matchId,
-      )
-      .first()
-    return inserted ? 'ok' : 'duplicate_or_unbound'
-  } catch (error) {
-    if (/pro stardust pick rejected/.test(String(error))) return 'rejected'
-    throw error
+        )
+        .bind(
+          matchId,
+          winnerSide,
+          stake,
+          now,
+          ...(qq ? [input.group, input.member] : [input.accountId]),
+          matchId,
+        )
+        .first()
+      if (inserted) return 'ok'
+    } catch (error) {
+      if (/pro stardust pick rejected/.test(String(error))) return 'rejected'
+      throw error
+    }
   }
+  if (
+    qq &&
+    !(await database.prepare(`SELECT 1 ${QQ_VIEWER}`).bind(input.group, input.member).first())
+  )
+    return 'unbound'
+  return valid ? 'duplicate' : 'invalid'
 }
 
 export const PRO_PICK_MESSAGES = {
   ok: '胜方竞猜已记录。',
   invalid: '请选择 A 或 B，并填写 10–100 的整数星尘。',
-  duplicate_or_unbound: '每场只能提交一次。通过 QQ 参与前，请先在官网确认绑定。',
+  duplicate: '你已经参与过这场比赛的竞猜。',
   rejected: '竞猜已截止、成员资格未通过，或星尘不足。',
 } as const
 

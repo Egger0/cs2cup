@@ -1,16 +1,8 @@
 import 'server-only'
 
-import { evaluateUsernamePolicy } from './identity/internal/username-policy.ts'
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import { dailyCheckIn } from './stardust.ts'
 import { previousDate, shanghaiDate } from './qq-automation.ts'
-
-export type QqLinkResult =
-  | { ok: true }
-  | {
-      ok: false
-      reason: 'invalid_username' | 'username_not_found' | 'already_bound' | 'account_bound'
-    }
 
 export type QqUnlinkResult = { ok: true } | { ok: false; reason: 'not_bound' }
 
@@ -103,48 +95,6 @@ export async function qqAccountRegistrations(
     status: row.team_status,
     checkedInAt: row.checked_in_at,
   }))
-}
-
-export async function linkQqAccountByUsername(
-  database: IdentityDatabase,
-  input: { groupOpenId: string; memberOpenId: string; username: string },
-  now = Date.now(),
-): Promise<QqLinkResult> {
-  const { groupOpenId, memberOpenId } = input
-  const username = evaluateUsernamePolicy(input.username)
-  if (!validOpenId(groupOpenId) || !validOpenId(memberOpenId) || !username.ok)
-    return { ok: false, reason: 'invalid_username' }
-  if (await activeLink(database, groupOpenId, memberOpenId))
-    return { ok: false, reason: 'already_bound' }
-  const candidate = await database
-    .prepare(
-      `SELECT account.id AS account_id
-       FROM identity_password_credential AS credential
-       JOIN identity_account AS account ON account.id = credential.account_id
-       WHERE credential.username = ? AND account.status = 'active'
-       LIMIT 1`,
-    )
-    .bind(username.username)
-    .first<LinkRow>()
-  if (!candidate) return { ok: false, reason: 'username_not_found' }
-  const accountLinked = await database
-    .prepare('SELECT 1 AS present FROM qq_account_link WHERE account_id = ? LIMIT 1')
-    .bind(candidate.account_id)
-    .first<{ present: number }>()
-  if (accountLinked) return { ok: false, reason: 'account_bound' }
-
-  await database.batch([
-    database
-      .prepare(
-        `INSERT OR IGNORE INTO qq_account_link (account_id, group_openid, member_openid, linked_at)
-         VALUES (?, ?, ?, ?)`,
-      )
-      .bind(candidate.account_id, groupOpenId, memberOpenId, now),
-  ])
-  const linked = await activeLink(database, groupOpenId, memberOpenId)
-  return linked?.account_id === candidate.account_id
-    ? { ok: true }
-    : { ok: false, reason: 'already_bound' }
 }
 
 export async function unlinkQqAccount(

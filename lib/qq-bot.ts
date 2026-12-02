@@ -34,13 +34,9 @@ export type QqCommand =
   | { kind: 'my_registrations' }
   | { kind: 'stardust' }
   | { kind: 'schedule' }
-  | { kind: 'score_pick_list' }
-  | { kind: 'score_pick'; matchId: number; scoreA: number; scoreB: number }
-  | { kind: 'score_pick_help' }
-  | { kind: 'score_board'; matchId: number | null }
   | QqProStardustCommand
   | { kind: 'loadouts'; query: string }
-  | { kind: 'bind'; username: string }
+  | { kind: 'bind' }
   | { kind: 'unbind' }
 
 interface UnknownRecord {
@@ -206,23 +202,9 @@ export function qqCommand(content: string): QqCommand | null {
   const proStardust = qqProStardustCommand(command)
   if (proStardust) return proStardust
   if (command === '赛程') return { kind: 'schedule' }
-  if (command === '竞猜') return { kind: 'score_pick_list' }
-  const pick = /^猜比分 #?([1-9]\d{0,8}) (\d)[:：](\d)$/.exec(command)
-  if (pick) {
-    return {
-      kind: 'score_pick',
-      matchId: Number(pick[1]),
-      scoreA: Number(pick[2]),
-      scoreB: Number(pick[3]),
-    }
-  }
-  if (command === '猜比分' || command.startsWith('猜比分 ')) return { kind: 'score_pick_help' }
-  const board = /^榜单(?: #?([1-9]\d{0,8}))?$/.exec(command)
-  if (board) return { kind: 'score_board', matchId: board[1] ? Number(board[1]) : null }
   const loadouts = /^改枪码(?:\s+(.{1,20}))?$/.exec(command)
   if (loadouts) return { kind: 'loadouts', query: loadouts[1]?.trim() ?? '' }
-  const binding = /^\/绑定\s+(\S+)$/.exec(normalized)
-  if (binding?.[1]) return { kind: 'bind', username: binding[1] }
+  if (/^\/(?:星尘)?绑定(?: \S+)?$/.test(normalized)) return { kind: 'bind' }
   return normalized === '/解绑' ? { kind: 'unbind' } : null
 }
 

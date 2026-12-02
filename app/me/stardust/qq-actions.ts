@@ -3,7 +3,11 @@
 import { revalidatePath } from 'next/cache'
 import { cloudflareEnvironment } from '@/lib/cloudflare-bindings'
 import { getAuthContext } from '@/lib/identity/kernel'
-import { confirmQqStardustBinding, startQqStardustBinding } from '@/lib/qq-stardust-binding'
+import {
+  confirmQqStardustBinding,
+  qqStardustBound,
+  startQqStardustBinding,
+} from '@/lib/qq-stardust-binding'
 
 async function bindingContext() {
   const auth = await getAuthContext()
@@ -23,6 +27,7 @@ export async function qqStardustBindingAction(
   const context = await bindingContext()
   if (!context) return { message: '请重新登录，或等 QQ 机器人配置完成后再试。' }
   const { db, accountId, group } = context
+  if (await qqStardustBound(db, accountId, group)) return { bound: true }
   if (form.get('intent') === 'start') {
     return { code: await startQqStardustBinding(db, accountId) }
   }
@@ -32,7 +37,7 @@ export async function qqStardustBindingAction(
     (await confirmQqStardustBinding(db, accountId, group, receipt.trim()))
   ) {
     revalidatePath('/me')
-    return { bound: true, message: 'QQ 已确认绑定，可以在群内使用星尘。' }
+    return { bound: true }
   }
   return {
     code: previous.code,

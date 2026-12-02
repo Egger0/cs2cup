@@ -12,11 +12,10 @@ import {
 } from '@/lib/stardust'
 import { loadoutDigest } from '@/lib/loadout-reach'
 import { sendQqWelcome } from '@/lib/qq-automation'
-import { qqScoreBoard, qqScorePickList, recordQqScorePick } from '@/lib/qq-score-picks'
-import { qqProStardustReply } from '@/lib/qq-pro-stardust'
+import { QQ_BINDING_HINT, qqProStardustReply } from '@/lib/qq-pro-stardust'
+import { claimQqStardustCode } from '@/lib/qq-stardust-binding'
 import {
   checkInFromQq,
-  linkQqAccountByUsername,
   qqAccountRegistrations,
   qqCheckInLeaderboard,
   qqLinkedAccountId,
@@ -54,10 +53,6 @@ function tournamentTime(value: string | null) {
   }).format(date)
 }
 
-function bindHint() {
-  return '请先发送“/绑定 你的用户名”。'
-}
-
 function registrationStatus(status: 'pending' | 'approved' | 'rejected') {
   return status === 'approved' ? '已通过' : status === 'pending' ? '待审核' : '未通过'
 }
@@ -70,53 +65,26 @@ async function commandReply(
   command: NonNullable<ReturnType<typeof qqCommand>>,
   groupOpenId: string,
   memberOpenId: string,
-  messageId: string,
 ) {
   const database = cloudflareBindings().db
   const proStardust = await qqProStardustReply(database, command, groupOpenId, memberOpenId)
   if (proStardust) return proStardust
-  if (command.kind === 'score_pick_list') return qqScorePickList(database)
-  if (command.kind === 'score_board') {
-    return (
-      (await qqScoreBoard(database, groupOpenId, command.matchId)) ?? '还没有可公布的比分竞猜榜。'
-    )
-  }
-  if (command.kind === 'score_pick_help') return '用法：/猜比分 场次 2:1。发送 /竞猜 查看场次。'
-  if (command.kind === 'score_pick') {
+  if (command.kind === 'bind' || command.kind === 'pro_stardust_bind') {
     const accountId = await qqLinkedAccountId(database, groupOpenId, memberOpenId)
-    if (!accountId) return bindHint()
-    const pick = await recordQqScorePick(database, {
-      accountId,
-      groupOpenId,
-      messageId,
-      matchId: command.matchId,
-      scoreA: command.scoreA,
-      scoreB: command.scoreB,
-    })
-    return pick.message
-  }
-  if (command.kind === 'bind') {
-    const linked = await linkQqAccountByUsername(database, {
-      groupOpenId,
-      memberOpenId,
-      username: command.username,
-    })
-    if (linked.ok) return '绑定成功。现在可以发送“签到”参加社团每日打卡。'
-    if (linked.reason === 'already_bound') return '这个 QQ 已经绑定过网站账号，不能覆盖绑定。'
-    if (linked.reason === 'account_bound')
-      return '这个网站账号已经绑定过 QQ；如需换绑，请联系平台负责人。'
-    if (linked.reason === 'username_not_found') return '该用户名未注册，请前往官网创建账号。'
-    return '用户名格式不正确。请使用网站登录时的用户名。'
+    if (accountId) return '这个 QQ 已绑定，可以直接签到和竞猜。'
+    if (command.kind === 'pro_stardust_bind') {
+      const receipt = await claimQqStardustCode(database, command.code, groupOpenId, memberOpenId)
+      if (receipt) return `回执 ${receipt}\n请将这条回复的回执填写到官网「我的星尘」确认绑定。`
+    }
+    return `首次绑定请登录官网，在「我的星尘」生成绑定指令。\n${resolveSiteOrigin()}/me#qq-stardust-binding`
   }
   if (command.kind === 'unbind') {
     const unlinked = await unlinkQqAccount(database, { groupOpenId, memberOpenId })
-    return unlinked.ok ? '已解除当前 QQ 的网站账号绑定。' : '当前 QQ 没有可解除的绑定。'
+    return unlinked.ok ? '已解除当前 QQ 的网站账号绑定。' : QQ_BINDING_HINT
   }
   if (command.kind === 'check_in') {
     const result = await checkInFromQq(database, { groupOpenId, memberOpenId })
-    if (result.kind === 'unbound') {
-      return '请先发送“/绑定 你的用户名”。'
-    }
+    if (result.kind === 'unbound') return QQ_BINDING_HINT
     if (result.kind === 'already_checked_in') return `今天已经签到，当前连续 ${result.streak} 天。`
     const reward = result.reward
       ? `，获得 ${result.reward} 星尘。`
@@ -126,7 +94,7 @@ async function commandReply(
   const base = resolveSiteOrigin()
   if (command.kind === 'my_schedule') {
     const accountId = await qqLinkedAccountId(database, groupOpenId, memberOpenId)
-    if (!accountId) return bindHint()
+    if (!accountId) return QQ_BINDING_HINT
     const next = await accountNextMatchFromDatabase(database, accountId)
     if (!next) return `当前没有已安排的下一场比赛。\n${base}/me`
     const time = formatSiteCompactDateTime(next.match.scheduledAt ?? '') ?? '时间待定'
@@ -140,7 +108,7 @@ async function commandReply(
   }
   if (command.kind === 'my_registrations') {
     const accountId = await qqLinkedAccountId(database, groupOpenId, memberOpenId)
-    if (!accountId) return bindHint()
+    if (!accountId) return QQ_BINDING_HINT
     const registrations = await qqAccountRegistrations(database, accountId)
     if (!registrations.length) return `当前没有可查看的赛事报名。\n${base}/me`
     return [
@@ -154,7 +122,7 @@ async function commandReply(
   }
   if (command.kind === 'stardust') {
     const accountId = await qqLinkedAccountId(database, groupOpenId, memberOpenId)
-    if (!accountId) return bindHint()
+    if (!accountId) return QQ_BINDING_HINT
     const now = Date.now()
     const [balance, checkedIn, member] = await Promise.all([
       stardustBalance(database, accountId),
@@ -240,12 +208,7 @@ async function processQqGroupMessage(
     return
   }
   if (message.groupOpenId !== config.allowedGroupOpenId) return
-  const content = await commandReply(
-    command,
-    message.groupOpenId,
-    message.memberOpenId,
-    message.messageId,
-  )
+  const content = await commandReply(command, message.groupOpenId, message.memberOpenId)
   await replyToQqGroup(config, message, content)
 }
 
