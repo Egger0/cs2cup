@@ -31,8 +31,10 @@ registerHooks({
       )
         return localModule(`
           const unexpected = () => { throw new Error('Unexpected public query') }
-          export const buildScheduleEntries = unexpected, loadoutDigest = unexpected,
-            getMatches = unexpected, getPublicTeams = unexpected, getCurrentTournament = unexpected,
+          export const loadoutDigest = async () => '改枪码查询结果'
+          export const getCurrentTournament = async () => null
+          export const buildScheduleEntries = unexpected,
+            getMatches = unexpected, getPublicTeams = unexpected,
             accountNextMatchFromDatabase = unexpected
         `)
       if (specifier.startsWith('@/lib/'))
@@ -65,7 +67,7 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
       return Response.json({ file_info: 'test-file-info' })
     }
     assert.equal(path, `/v2/groups/${group}/messages`)
-    replies.push(payload.msg_type === 7 ? payload : payload.content)
+    replies.push(payload)
     return Response.json({})
   }
   async function send(content, messageId = 'test-message') {
@@ -110,14 +112,32 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
       '/绑定 Reviewer.User',
     ]) {
       const reply = await send(content)
-      if (content.startsWith('/绑定')) assert.match(reply, /首次绑定请登录官网/)
-      else assert.equal(reply, '请先发送“/绑定 你的用户名”。', content)
+      assert.equal(reply.msg_id, 'test-message', content)
+      assert.equal(reply.msg_seq, 1, content)
+      if (content.startsWith('/绑定')) assert.match(reply.content, /首次绑定请登录官网/)
+      else assert.equal(reply.content, '请先发送“/绑定 你的用户名”。', content)
     }
     assert.equal(
       database.prepare('SELECT 1 FROM qq_account_link WHERE member_openid = ?').get(member),
       undefined,
     )
-    assert.equal(await send('/今日赛事'), '职业赛程正在等待首次同步。')
+    for (const command of [
+      '/签到排行',
+      '/最近赛事',
+      '/赛程',
+      '/改枪码 m4',
+      '/星尘竞猜',
+      '/星尘榜 240',
+      '/星尘榜',
+    ]) {
+      const reply = await send(command)
+      assert.ok(reply.content, command)
+      assert.deepEqual(reply, { msg_type: 0, content: reply.content }, command)
+    }
+    assert.deepEqual(await send('/今日赛事'), {
+      msg_type: 0,
+      content: '职业赛程正在等待首次同步。',
+    })
     const now = Date.now()
     const day = siteDayKey(now)
     const midnight = Date.parse(`${day}T00:00:00+08:00`)
@@ -150,6 +170,13 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
           league: 'Previous day',
         },
         fixture,
+        {
+          ...fixture,
+          external_id: 76,
+          scheduled_at: new Date(midnight + 60_000).toISOString(),
+          status: 'running',
+          score: [1, 0],
+        },
       ],
     })
     const png =
@@ -168,7 +195,8 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
         assert.equal(options.screenshotOptions.fullPage, true)
         assert.ok(options.html.includes(day))
         assert.match(options.html, /data:font\/woff2;base64,dGVzdC1mb250/)
-        assert.match(options.html, /PGL 新加坡 Major 2026 · 淘汰赛/)
+        assert.equal(options.html.match(/<h2>PGL 新加坡 Major 2026 · 淘汰赛<\/h2>/g)?.length, 1)
+        assert.equal(options.html.match(/class="match"/g)?.length, 2)
         assert.match(options.html, /已完赛/)
         assert.match(options.html, /2 : 1/)
         assert.match(options.html, /A &amp; B/)
@@ -182,9 +210,8 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
     for (const id of ['daily-fixtures-first', 'daily-fixtures-repeat']) {
       assert.deepEqual(await send('/今日赛事', id), {
         msg_type: 7,
+        content: ' ',
         media: { file_info: 'test-file-info' },
-        msg_id: id,
-        msg_seq: 1,
       })
       assert.deepEqual(uploads.pop(), {
         file_type: 1,

@@ -231,26 +231,4 @@ export function replyToQqGroup(config: QqBotConfig, message: QqGroupMessage, con
   return postGroupReply(config, message, content)
 }
 
-export async function replyQqGroupWithPng(
-  config: QqBotConfig,
-  message: QqGroupMessage,
-  image: ArrayBuffer,
-) {
-  const groupPath = `/groups/${encodeURIComponent(message.groupOpenId)}`
-  const upload = await qqBotApiRequest(config, `${groupPath}/files`, 'POST', {
-    file_type: 1,
-    file_name: 'cs2-today.png',
-    file_data: Buffer.from(image).toString('base64'),
-    srv_send_msg: false,
-  })
-  const media = (await upload.json()) as { file_info?: string }
-  if (!media.file_info) throw new Error('QQ media upload did not return file_info')
-  await qqBotApiRequest(config, `${groupPath}/messages`, 'POST', {
-    msg_type: 7,
-    media: { file_info: media.file_info },
-    msg_id: message.messageId,
-    msg_seq: 1,
-  })
-}
-
 export { sendQqGroupMessage } from './qq-bot-api.ts'

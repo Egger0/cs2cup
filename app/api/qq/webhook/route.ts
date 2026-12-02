@@ -14,7 +14,7 @@ import { loadoutDigest } from '@/lib/loadout-reach'
 import { sendQqWelcome } from '@/lib/qq-automation'
 import { QQ_BINDING_HINT, qqProStardustReply } from '@/lib/qq-pro-stardust'
 import { claimQqStardustCode } from '@/lib/qq-stardust-binding'
-import { replyTodayProMatches } from '@/lib/qq-today-fixtures'
+import { sendTodayProMatches } from '@/lib/qq-today-fixtures'
 import {
   checkInFromQq,
   qqAccountRegistrations,
@@ -30,6 +30,8 @@ import {
   qqGroupMessage,
   qqWebhookVerification,
   replyToQqGroup,
+  sendQqGroupMessage,
+  type QqCommand,
   verifyQqWebhookSignature,
 } from '@/lib/qq-bot'
 import { getMatches, getPublicTeams } from '@/lib/queries/public/matches'
@@ -38,6 +40,16 @@ import { accountNextMatchFromDatabase } from '@/lib/queries/participant-next-mat
 import { resolveSiteOrigin } from '@/lib/site-config'
 
 export const dynamic = 'force-dynamic'
+
+const PUBLIC_QUERIES = new Set<QqCommand['kind']>([
+  'leaderboard',
+  'current_tournament',
+  'schedule',
+  'loadouts',
+  'pro_stardust_list',
+  'pro_stardust_board',
+  'pro_stardust_help',
+])
 
 function tournamentTime(value: string | null) {
   if (!value) return null
@@ -211,11 +223,15 @@ async function processQqGroupMessage(
   if (message.groupOpenId !== config.allowedGroupOpenId) return
   if (command.kind === 'today_pro_matches') {
     const { BROWSER, ASSETS } = cloudflareEnvironment()
-    await replyTodayProMatches(config, message, cloudflareBindings().db, BROWSER, ASSETS)
+    await sendTodayProMatches(config, message.groupOpenId, cloudflareBindings().db, BROWSER, ASSETS)
     return
   }
   const content = await commandReply(command, message.groupOpenId, message.memberOpenId)
-  await replyToQqGroup(config, message, content)
+  if (PUBLIC_QUERIES.has(command.kind)) {
+    await sendQqGroupMessage(config, message.groupOpenId, content)
+  } else {
+    await replyToQqGroup(config, message, content)
+  }
 }
 
 export async function POST(request: Request) {
