@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 import { assertPandaStardustCutover } from './pro-stardust-pandascore-fixture.mjs'
+import { assertStardustStakesMigration } from './pro-stardust-stakes-migration-fixture.mjs'
 import { assertUnboundWebhookReplies } from './qq-webhook-test-fixture.mjs'
 
 registerHooks({
@@ -37,7 +38,14 @@ assert.deepEqual(qqCommand('<@bot> /星尘竞猜 #240 a 50'), {
   winnerSide: 'A',
   stake: 50,
 })
+assert.deepEqual(qqCommand('/星尘竞猜 240 B 1201'), {
+  kind: 'pro_stardust_pick',
+  matchId: 240,
+  winnerSide: 'B',
+  stake: 1201,
+})
 assert.deepEqual(qqCommand('/星尘竞猜 240 2:1 10'), { kind: 'pro_stardust_help' })
+await assertStardustStakesMigration()
 
 const fixture = await createIdentityKernelFixture()
 const { database, db, now } = fixture
@@ -243,6 +251,7 @@ try {
     database,
     db,
     web,
+    qq,
     place,
     sync,
     account,

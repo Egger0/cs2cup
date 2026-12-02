@@ -35,7 +35,9 @@ export function WinnerForm({
       <button type="submit" disabled={pending}>
         {pending ? '正在提交…' : '确认投入'}
       </button>
-      <p className={styles.muted}>每个账号每场限提交一次。</p>
+      <p className={styles.muted}>
+        每场至少投入 10 星尘，最多可用当前余额。每个账号每场限提交一次。
+      </p>
       {message ? <p role="status">{message}</p> : null}
     </form>
   )

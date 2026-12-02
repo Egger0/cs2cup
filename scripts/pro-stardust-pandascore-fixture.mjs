@@ -12,6 +12,7 @@ export async function assertPandaStardustCutover({
   database,
   db,
   web,
+  qq,
   place,
   sync,
   account,
@@ -108,8 +109,15 @@ export async function assertPandaStardustCutover({
   )
   const [pandaWinner, pandaCanceled] = pandaIds.map(row => row.id)
   assert.notEqual(pandaWinner, 300)
-  assert.equal(await place(web(0), 'A', 20, pandaWinner, midnight), 'ok')
-  assert.equal(await place(web(0), 'A', 10, pandaCanceled, midnight), 'ok')
+  database
+    .prepare('INSERT INTO stardust_adjustment VALUES (?, ?, ?, ?, ?)')
+    .run('larger-qq-balance', account[1], 1100, 'Test stakes above old limit', midnight)
+  const webStake = 145
+  const qqStake = 1201
+  assert.equal(await place(web(0), 'A', 146, pandaWinner, midnight), 'rejected')
+  assert.equal(await place(web(0), 'A', webStake, pandaWinner, midnight), 'ok')
+  assert.equal(await place(web(0), 'A', 10, pandaCanceled, midnight), 'rejected')
+  assert.equal(await place(qq, 'A', qqStake, pandaCanceled, midnight), 'ok')
 
   upcoming = []
   const resolvedAt = midnight + 63 * 60_000
@@ -128,15 +136,15 @@ export async function assertPandaStardustCutover({
   await syncPanda(resolvedAt, true)
   assert.equal(pandaCalls, 9)
   assert.equal((await proStardustBoard(db, pandaWinner, account[0])).mine.payout, null)
-  assert.equal((await proStardustBoard(db, pandaCanceled, account[0])).mine.payout, 10)
+  assert.equal((await proStardustBoard(db, pandaCanceled, account[1])).mine.payout, qqStake)
   assert.equal(messages.length, initialMessages + 1)
   assert.match(messages[initialMessages], /全额退回/)
   terminal[0] = { ...finishPanda, winner_id: 17 }
   await syncPanda(resolvedAt + 60_000, true)
   assert.equal(pandaCalls, 12)
-  assert.equal((await proStardustBoard(db, pandaWinner, account[0])).mine.payout, 40)
+  assert.equal((await proStardustBoard(db, pandaWinner, account[0])).mine.payout, webStake * 2)
   assert.equal(messages.length, initialMessages + 2)
-  assert.match(messages[initialMessages + 1], /返还 40 星尘/)
+  assert.match(messages[initialMessages + 1], /返还 290 星尘/)
   await syncPanda(resolvedAt + 120_000)
   assert.equal(messages.length, initialMessages + 2)
   assert.deepEqual(await sync(resolvedAt + 120_000), { seen: 0, updated: 0 })

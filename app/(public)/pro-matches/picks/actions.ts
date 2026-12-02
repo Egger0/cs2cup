@@ -14,7 +14,7 @@ export async function placeProPickAction(matchId: number, _previous: string, for
   if (
     (winnerSide !== 'A' && winnerSide !== 'B') ||
     typeof stake !== 'string' ||
-    !/^\d{2,3}$/.test(stake)
+    !/^\d+$/.test(stake)
   )
     return PRO_PICK_MESSAGES.invalid
   const result = await placeProStardustPick(cloudflareBindings().db, {
