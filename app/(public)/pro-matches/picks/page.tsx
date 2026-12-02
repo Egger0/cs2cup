@@ -117,7 +117,7 @@ export default async function ProStardustPage({
                           matchId={match.id}
                           teamA={match.teamA}
                           teamB={match.teamB}
-                          maximum={Math.min(100, balance)}
+                          maximum={balance}
                         />
                       </>
                     ) : (

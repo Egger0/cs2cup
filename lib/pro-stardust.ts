@@ -4,7 +4,6 @@ import { sendQqGroupMessage, type QqBotApiConfig } from './qq-bot-api.ts'
 import { formatSiteCompactDateTime } from './datetime.ts'
 
 export const PRO_STARDUST_MIN = 10
-export const PRO_STARDUST_MAX = 100
 export const PRO_STARDUST_MULTIPLIER = '2.00'
 
 const MATCH_COLUMNS = `id, event, team_a AS teamA, team_b AS teamB, best_of AS bestOf,
@@ -86,7 +85,6 @@ export async function placeProStardustPick(
     [matchId, stake].every(Number.isSafeInteger) &&
     matchId >= 1 &&
     stake >= PRO_STARDUST_MIN &&
-    stake <= PRO_STARDUST_MAX &&
     (winnerSide === 'A' || winnerSide === 'B')
   const qq = 'group' in input
   if (valid) {
@@ -126,7 +124,7 @@ export async function placeProStardustPick(
 
 export const PRO_PICK_MESSAGES = {
   ok: '胜方竞猜已记录。',
-  invalid: '请选择 A 或 B，并填写 10–100 的整数星尘。',
+  invalid: '请选择 A 或 B，并填写不少于 10 的整数星尘。',
   duplicate: '你已经参与过这场比赛的竞猜。',
   rejected: '竞猜已截止、成员资格未通过，或星尘不足。',
 } as const

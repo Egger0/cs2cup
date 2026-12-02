@@ -12,7 +12,7 @@ export type QqProStardustCommand =
 
 export function qqProStardustCommand(command: string): QqProStardustCommand | null {
   if (command === '星尘竞猜') return { kind: 'pro_stardust_list' }
-  const pick = /^星尘竞猜 #?([1-9]\d{0,8}) ([AB]) ([1-9]\d{0,2})$/i.exec(command)
+  const pick = /^星尘竞猜 #?([1-9]\d{0,8}) ([AB]) ([1-9]\d*)$/i.exec(command)
   if (pick)
     return {
       kind: 'pro_stardust_pick',
@@ -38,7 +38,7 @@ export async function qqProStardustReply(
     return result === 'unbound' ? QQ_BINDING_HINT : PRO_PICK_MESSAGES[result]
   }
   if (command.kind === 'pro_stardust_help') {
-    return '发送「/星尘竞猜」看场次，发送「/星尘竞猜 场次 A 50」竞猜 A 队获胜，选 B 队就把 A 改为 B。'
+    return '发送「/星尘竞猜」看场次，发送「/星尘竞猜 场次 A 50」竞猜 A 队获胜，选 B 队就把 A 改为 B。每场至少投入 10 星尘，最多可用当前余额。'
   }
   return null
 }
