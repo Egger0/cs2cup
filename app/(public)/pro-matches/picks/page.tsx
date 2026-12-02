@@ -146,7 +146,9 @@ export default async function ProStardustPage({
           猜错会扣除投入的星尘。比赛作废或封盘后 48 小时仍未收到可确认赛果时全额退回。
         </p>
         <p className={styles.muted}>
-          竞猜赛程及赛果来源 <a href="https://citoapi.com/docs/api/cs2/matches/">Cito API</a>。
+          新场次赛程及赛果来源{' '}
+          <a href="https://developers.pandascore.co/docs/introduction">PandaScore</a>
+          。切换前已参与的场次继续由 Cito 提供赛果。
         </p>
       </div>
     </>

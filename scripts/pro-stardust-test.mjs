@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
+import { assertPandaStardustCutover } from './pro-stardust-pandascore-fixture.mjs'
 import { assertUnboundWebhookReplies } from './qq-webhook-test-fixture.mjs'
 
 registerHooks({
@@ -23,7 +24,8 @@ const { accountIds, createIdentityKernelFixture, credentialIds, passwordCredenti
 const { approveMembership } = await import('./membership-approval-fixture.mjs')
 const { startQqStardustBinding, claimQqStardustCode, confirmQqStardustBinding, qqStardustBound } =
   await import('../lib/qq-stardust-binding.ts')
-const { syncProStardust, expireProStardustMatches } = await import('../lib/pro-stardust-sync.ts')
+const { syncLegacyProStardust, expireProStardustMatches } =
+  await import('../lib/pro-stardust-sync.ts')
 const { placeProStardustPick, proStardustBoard, sendProStardustResults } =
   await import('../lib/pro-stardust.ts')
 const { qqCommand } = await import('../lib/qq-bot.ts')
@@ -59,30 +61,18 @@ const match = {
   team1Name: 'Alpha',
   team2Name: 'Bravo',
 }
-let feed = [
-  match,
-  { ...match, id: 'cs2-match-241' },
-  { ...match, id: 'cs2-match-242' },
-  { ...match, id: 'cs2-match-243', eventId: 'cs2-event-99' },
-  { ...match, id: 'cs2-match-244' },
-  { ...match, id: 'cs2-match-245' },
-]
+let feed = [match]
 const provider = async (url, options) => {
   assert.equal(options.headers['x-api-key'], 'local-cito-key')
   assert.equal(options.redirect, 'manual')
   assert.equal(new URL(url).hostname, 'api.citoapi.com')
-  const isCalendar = new URL(url).pathname.endsWith('/events/active')
+  assert.equal(new URL(url).pathname, '/api/v1/cs2/matches')
   return Response.json({
     success: true,
-    data: isCalendar
-      ? [
-          { id: event, tier: 'S' },
-          { id: 'cs2-event-99', tier: 'A' },
-        ]
-      : feed,
+    data: feed,
   })
 }
-const sync = at => syncProStardust(db, 'local-cito-key', at, provider)
+const sync = at => syncLegacyProStardust(db, 'local-cito-key', at, provider)
 const place = (viewer, winnerSide, stake, matchId = 240, at = now + 300) =>
   placeProStardustPick(db, { ...viewer, matchId, winnerSide, stake }, at)
 const web = i => ({ accountId: account[i] })
@@ -108,7 +98,24 @@ try {
     .run('old-adjustment', account[0], -5, 'Production compatibility', now)
   assert.equal(await stardustBalance(db, account[0]), 95)
 
-  await sync(now)
+  for (const id of [240, 241, 242, 244, 245]) {
+    database
+      .prepare(
+        'INSERT INTO pro_stardust_match (id, event_id, event, team_a_id, team_b_id, team_a, team_b, best_of, closes_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      )
+      .run(
+        id,
+        event,
+        match.eventName,
+        match.team1Id,
+        match.team2Id,
+        match.team1Name,
+        match.team2Name,
+        3,
+        Date.parse(start),
+      )
+  }
+  assert.deepEqual(await sync(now), { seen: 0, updated: 0 })
   assert.equal(await proStardustBoard(db, 243, null), null)
   await assertUnboundWebhookReplies({ db, database, group, member: qq.member })
   assert.equal(await place(qq, 'A', 11), 'unbound')
@@ -214,6 +221,7 @@ try {
   assert.equal(await stardustBalance(db, account[1]), 101)
   assert.equal(await stardustBalance(db, account[2]), 90)
   assert.equal(database.prepare('SELECT count(*) AS n FROM pro_stardust_delivery').get().n, 5)
+  assert.deepEqual(await sync(resultTime + 2 * 86400_000), { seen: 0, updated: 0 })
 
   const messages = []
   globalThis.fetch = async (url, options) => {
@@ -230,6 +238,18 @@ try {
   assert.match(messages[0], /最终比分 2:1/)
   assert.match(messages[0], /返还 100 星尘/)
   assert.match(messages[1], /全额退回/)
+
+  await assertPandaStardustCutover({
+    database,
+    db,
+    web,
+    place,
+    sync,
+    account,
+    messages,
+    bot,
+    group,
+  })
 } finally {
   globalThis.fetch = originalFetch
   database.close()

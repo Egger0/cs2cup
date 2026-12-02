@@ -1,4 +1,5 @@
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
+import { PANDA_STARDUST_START } from './pro-stardust-pandascore.ts'
 import { sendQqGroupMessage, type QqBotApiConfig } from './qq-bot-api.ts'
 import { formatSiteCompactDateTime } from './datetime.ts'
 
@@ -28,13 +29,15 @@ export interface ProStardustMatch {
 export async function proStardustMatches(database: IdentityDatabase, now = Date.now()) {
   const { results } = await database
     .prepare(
-      `SELECT ${MATCH_COLUMNS} FROM pro_stardust_match
-     WHERE closes_at >= ? OR (settled_at IS NULL AND closes_at < ?)
+      `SELECT ${MATCH_COLUMNS} FROM pro_stardust_match AS m
+     WHERE (closes_at >= ? OR (settled_at IS NULL AND closes_at < ?))
+       AND (pandascore_id IS NOT NULL OR settled_at IS NULL OR closes_at < ?
+         OR EXISTS (SELECT 1 FROM pro_stardust_pick WHERE match_id = m.id))
      ORDER BY CASE WHEN settled_at IS NULL AND closes_at > ? THEN 0 ELSE 1 END,
               CASE WHEN closes_at > ? THEN closes_at ELSE -closes_at END
      LIMIT 80`,
     )
-    .bind(now - 7 * 86400_000, now, now, now)
+    .bind(now - 7 * 86400_000, now, PANDA_STARDUST_START, now, now)
     .all<ProStardustMatch>()
   return results
 }
@@ -182,15 +185,20 @@ export async function sendProStardustResults(
   config: QqBotApiConfig,
   group: string,
   now = Date.now(),
+  matches?: number[],
 ) {
-  const { results } = await database
-    .prepare(
-      `SELECT match_id AS id FROM pro_stardust_delivery
-     WHERE next_attempt_at <= ? ORDER BY next_attempt_at LIMIT 5`,
-    )
-    .bind(now)
-    .all<{ id: number }>()
-  for (const { id } of results) {
+  const due =
+    matches ??
+    (
+      await database
+        .prepare(
+          `SELECT match_id AS id FROM pro_stardust_delivery
+         WHERE next_attempt_at <= ? ORDER BY next_attempt_at LIMIT 5`,
+        )
+        .bind(now)
+        .all<{ id: number }>()
+    ).results.map(row => row.id)
+  for (const id of due) {
     const claimed = await database
       .prepare(
         `UPDATE pro_stardust_delivery SET attempts = attempts + 1,

@@ -6,8 +6,11 @@ import {
   proTeamLogoVersion,
   readProFixtureSnapshot,
   saveProFixtureSnapshot,
-  type ProFixture,
 } from './pro-fixtures.ts'
+import {
+  hasStartingPandaStardustMatch,
+  type PandaStardustUpdate,
+} from './pro-stardust-pandascore.ts'
 
 const API = 'https://api.pandascore.co/csgo/matches'
 export const PRO_FIXTURE_CRON = '* * * * *'
@@ -32,9 +35,12 @@ interface VendorFixture {
   number_of_games: number
   scheduled_at: string | null
   status: string
+  end_at?: string | null
+  winner_id?: number | null
+  forfeit?: boolean
   league?: { name?: string }
   serie?: { full_name?: string }
-  tournament?: { tier?: string; name?: string }
+  tournament?: { id?: number; tier?: string; name?: string }
   opponents?: { type: string; opponent?: { id: number; name: string; image_url?: string } }[]
   results?: { team_id: number; score: number }[]
 }
@@ -56,7 +62,7 @@ async function fetchFixtures(
   request: typeof fetch,
 ) {
   const status = kind === 'past' ? 'finished' : kind
-  const fixtures = new Map<number, ProFixture>()
+  const updates = new Map<number, PandaStardustUpdate>()
   const isotime = (ms: number) => new Date(ms).toISOString()
   for (let page = 1; page <= 6; page++) {
     const query = new URLSearchParams({
@@ -68,12 +74,14 @@ async function fetchFixtures(
         'range[scheduled_at]',
         `${isotime(now - PRO_FIXTURE_DELAY_MS)},${isotime(now + PRO_FIXTURE_DAYS * DAY_MS)}`,
       )
-    if (kind === 'past')
+    if (kind === 'past') {
+      query.set('filter[status]', 'finished,canceled,postponed')
       query.set(
         'range[scheduled_at]',
-        `${isotime(now - PRO_FIXTURE_DAYS * DAY_MS)},${isotime(now)}`,
+        `${isotime(now - PRO_FIXTURE_DAYS * DAY_MS)},${isotime(now + DAY_MS)}`,
       )
-    const reply = await request(`${API}/${kind}?${query}`, {
+    }
+    const reply = await request(`${kind === 'past' ? API : `${API}/${kind}`}?${query}`, {
       headers: {
         Authorization: `Bearer ${token}`,
         'User-Agent': JOB_AGENT,
@@ -86,6 +94,16 @@ async function fetchFixtures(
     const rows = (await reply.json()) as VendorFixture[]
     if (!Array.isArray(rows) || rows.length > PAGE_SIZE) throw new Error('Invalid PandaScore page')
     for (const row of rows) {
+      if (kind === 'past' && Number.isSafeInteger(row.id) && row.id > 0) {
+        if (row.status === 'canceled') {
+          updates.set(row.id, { id: row.id, status: 'canceled' })
+          continue
+        }
+        if (row.status === 'postponed') {
+          updates.set(row.id, { id: row.id, status: 'postponed' })
+          continue
+        }
+      }
       if (
         row.tournament?.tier !== 's' ||
         row.match_type !== 'best_of' ||
@@ -123,9 +141,19 @@ async function fetchFixtures(
         now,
       )
       const item = fixture?.fixtures[0]
-      if (item) fixtures.set(row.id, item)
+      if (item) {
+        updates.set(row.id, {
+          id: row.id,
+          status: item.status,
+          fixture: item,
+          eventId: row.tournament?.id,
+          winnerId: row.winner_id,
+          forfeit: row.forfeit,
+          endsAt: Date.parse(row.end_at ?? ''),
+        })
+      }
     }
-    if (rows.length < PAGE_SIZE) return fixtures
+    if (rows.length < PAGE_SIZE) return updates
   }
   throw new Error('PandaScore fixture page limit exceeded')
 }
@@ -137,6 +165,7 @@ export async function syncProFixtures(
   request = fetch,
   now = Date.now(),
   scheduled = false,
+  onStardust?: (updates: PandaStardustUpdate[]) => Promise<void>,
 ) {
   const full = !scheduled || new Date(now).getUTCMinutes() % 30 === 0
   if (!full) {
@@ -147,18 +176,21 @@ export async function syncProFixtures(
         match =>
           match.status === 'running' ||
           (match.status === 'upcoming' && Date.parse(match.scheduled_at) <= now + 60_000),
-      )
+      ) &&
+      !(onStardust && (await hasStartingPandaStardustMatch(database, now)))
     )
       return null
   }
   const upcoming = await fetchFixtures('upcoming', token, now, request)
   const running = await fetchFixtures('running', token, now, request)
   const past = await fetchFixtures('past', token, now, request)
+  const updates = [...new Map([...upcoming, ...running, ...past]).values()]
   const snapshot = {
     syncedAt: now,
-    fixtures: [...new Map([...upcoming, ...running, ...past]).values()],
+    fixtures: updates.flatMap(update => ('fixture' in update ? [update.fixture] : [])),
   }
   await saveProFixtureSnapshot(database, snapshot)
+  await onStardust?.(updates)
 
   if (!full) return { matches: snapshot.fixtures.length, cached: 0, written: 0, failed: 0 }
   const logos = new Map<string, string>()
