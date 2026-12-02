@@ -221,6 +221,7 @@ async function processQqGroupMessage(
     return
   }
   if (message.groupOpenId !== config.allowedGroupOpenId) return
+  console.info('[qq-bot] handling group command', { kind: command.kind })
   const database = cloudflareBindings().db
   const receipt = await database
     .prepare(

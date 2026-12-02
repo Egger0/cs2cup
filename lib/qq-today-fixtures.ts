@@ -3,7 +3,7 @@ import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import { proEventLabel, proStageLabel } from './pro-fixture-labels.ts'
 import { listProFixtures, proTeamLogoHref, type ProFixture, type ProTeam } from './pro-fixtures.ts'
 import type { QqGroupMessage } from './qq-bot.ts'
-import { sendQqGroupQuery, uploadQqGroupPng, type QqBotApiConfig } from './qq-bot-api.ts'
+import { sendQqGroupPng, sendQqGroupQuery, type QqBotApiConfig } from './qq-bot-api.ts'
 import { resolveSiteOrigin } from './site-config.ts'
 
 export interface ProMatchScreenshotBrowser {
@@ -114,7 +114,7 @@ export async function sendTodayProMatches(
     return
   }
   const base = resolveSiteOrigin()
-  let fileInfo: string | undefined
+  let image: ArrayBuffer | undefined
   if (browser) {
     try {
       const key = `${day}:${syncedAt}`
@@ -132,18 +132,17 @@ export async function sendTodayProMatches(
         if (!screenshot.ok || !screenshot.headers.get('content-type')?.startsWith('image/png')) {
           throw new Error(`Browser screenshot failed with HTTP ${screenshot.status}`)
         }
-        const image = await screenshot.arrayBuffer()
-        if (image.byteLength > 3_500_000)
-          throw new Error('Match screenshot exceeds QQ upload limit')
-        latestScreenshot = { key, image }
+        const png = await screenshot.arrayBuffer()
+        if (png.byteLength > 3_500_000) throw new Error('Match screenshot exceeds QQ upload limit')
+        latestScreenshot = { key, image: png }
       }
-      fileInfo = await uploadQqGroupPng(config, message.groupOpenId, latestScreenshot.image)
+      image = latestScreenshot.image
     } catch (error) {
       console.warn('[qq-bot] daily match screenshot unavailable', error)
     }
   }
-  if (fileInfo) {
-    await sendQqGroupQuery(config, message, { fileInfo })
+  if (image) {
+    await sendQqGroupPng(config, message, image)
     return
   }
   await sendQqGroupQuery(
