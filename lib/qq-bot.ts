@@ -153,9 +153,17 @@ export function qqGroupMessage(payload: unknown): QqGroupMessage | null {
   const source = recordValue(payload)
   if (!source) return null
   const type = eventType(source)
-  if (type !== 'GROUP_AT_MESSAGE_CREATE') return null
+  if (type !== 'GROUP_AT_MESSAGE_CREATE' && type !== 'GROUP_MESSAGE_CREATE') return null
   const data = eventData(source)
   const author = data ? recordValue(data.author) : null
+  if (author?.bot === true) return null
+  if (type === 'GROUP_MESSAGE_CREATE') {
+    if (
+      !Array.isArray(data?.mentions) ||
+      !data.mentions.some(mention => recordValue(mention)?.is_you === true)
+    )
+      return null
+  }
   const eventId =
     stringValue(source.id) ?? stringValue(source.event_id) ?? stringValue(source.eventId)
   const messageId = data ? stringValue(data.id) : null

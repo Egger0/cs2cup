@@ -221,9 +221,18 @@ async function processQqGroupMessage(
     return
   }
   if (message.groupOpenId !== config.allowedGroupOpenId) return
+  const database = cloudflareBindings().db
+  const receipt = await database
+    .prepare(
+      `INSERT INTO qq_group_command_receipt (group_openid, message_id)
+       VALUES (?, ?) ON CONFLICT DO NOTHING RETURNING message_id`,
+    )
+    .bind(message.groupOpenId, message.messageId)
+    .first()
+  if (!receipt) return
   if (command.kind === 'today_pro_matches') {
     const { BROWSER, ASSETS } = cloudflareEnvironment()
-    await sendTodayProMatches(config, message, cloudflareBindings().db, BROWSER, ASSETS)
+    await sendTodayProMatches(config, message, database, BROWSER, ASSETS)
     return
   }
   const content = await commandReply(command, message.groupOpenId, message.memberOpenId)

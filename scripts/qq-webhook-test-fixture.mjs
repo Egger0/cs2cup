@@ -75,15 +75,21 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
     replies.push(payload)
     return Response.json({})
   }
-  async function send(content, messageId = 'test-message') {
+  let sequence = 0
+  async function send(
+    content,
+    messageId = `test-message-${++sequence}`,
+    { eventType = 'GROUP_AT_MESSAGE_CREATE', mentions } = {},
+  ) {
     const body = JSON.stringify({
       id: 'test-event',
-      t: 'GROUP_AT_MESSAGE_CREATE',
+      t: eventType,
       d: {
         id: messageId,
         group_openid: group,
         content,
         author: { member_openid: member },
+        mentions,
       },
     })
     const timestamp = String(Date.now())
@@ -116,8 +122,9 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
       '/解绑',
       '/绑定 Reviewer.User',
     ]) {
-      const reply = await send(content)
-      assert.equal(reply.msg_id, 'test-message', content)
+      const messageId = `personal-${++sequence}`
+      const reply = await send(content, messageId)
+      assert.equal(reply.msg_id, messageId, content)
       assert.equal(reply.msg_seq, 1, content)
       if (content.startsWith('/绑定')) assert.match(reply.content, /首次绑定请登录官网/)
       else assert.equal(reply.content, '请先发送“/绑定 你的用户名”。', content)
@@ -226,6 +233,20 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
       })
     }
     assert.equal(renders, 1)
+    const fullMode = { eventType: 'GROUP_MESSAGE_CREATE' }
+    assert.equal(await send('/今日赛事', 'ignored-ordinary-chat', fullMode), undefined)
+    const directlySent = await send('<@bot> /今日赛事', 'daily-fixtures-full', {
+      ...fullMode,
+      mentions: [{ member_openid: 'bot', is_you: true }],
+    })
+    assert.deepEqual(directlySent, {
+      msg_type: 7,
+      content: ' ',
+      media: { file_info: 'test-file-info' },
+    })
+    assert.equal(await send('/今日赛事', 'daily-fixtures-full'), undefined)
+    assert.equal(uploads.length, 1)
+    uploads.pop()
     directError = 40034105
     const directImage = { msg_type: 7, content: ' ', media: { file_info: 'test-file-info' } }
     const quotedImage = { ...directImage, msg_id: 'daily-fixtures-denied', msg_seq: 1 }
