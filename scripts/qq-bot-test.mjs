@@ -94,7 +94,8 @@ const fullGroupMessage = {
 }
 assert.equal(qqGroupMessage(fullGroupMessage)?.messageId, 'full-message')
 for (const changes of [
-  { mentions: [] },
+  { mentions: [], content: '今天的比赛有哪些' },
+  { mentions: [], content: '/未知指令' },
   { mentions: [{ member_openid: 'other-bot', is_you: false }] },
   { author: { ...fullGroupMessage.d.author, bot: true } },
 ]) {

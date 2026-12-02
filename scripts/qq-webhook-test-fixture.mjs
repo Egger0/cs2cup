@@ -82,7 +82,7 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
     { eventType = 'GROUP_AT_MESSAGE_CREATE', mentions } = {},
   ) {
     const body = JSON.stringify({
-      id: 'test-event',
+      id: eventType === 'GROUP_AT_MESSAGE_CREATE' ? 'test-event' : undefined,
       t: eventType,
       d: {
         id: messageId,
@@ -234,11 +234,8 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
     }
     assert.equal(renders, 1)
     const fullMode = { eventType: 'GROUP_MESSAGE_CREATE' }
-    assert.equal(await send('/今日赛事', 'ignored-ordinary-chat', fullMode), undefined)
-    const directlySent = await send('<@bot> /今日赛事', 'daily-fixtures-full', {
-      ...fullMode,
-      mentions: [{ member_openid: 'bot', is_you: true }],
-    })
+    assert.equal(await send('今日赛事', 'ignored-ordinary-chat', fullMode), undefined)
+    const directlySent = await send('<@bot> /今日赛事', 'daily-fixtures-full', fullMode)
     assert.deepEqual(directlySent, {
       msg_type: 7,
       content: ' ',

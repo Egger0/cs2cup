@@ -157,20 +157,30 @@ export function qqGroupMessage(payload: unknown): QqGroupMessage | null {
   const data = eventData(source)
   const author = data ? recordValue(data.author) : null
   if (author?.bot === true) return null
+  const content = data ? stringValue(data.content) : null
+  if (content === null) return null
   if (type === 'GROUP_MESSAGE_CREATE') {
-    if (
-      !Array.isArray(data?.mentions) ||
-      !data.mentions.some(mention => recordValue(mention)?.is_you === true)
-    )
-      return null
+    const mentions = Array.isArray(data?.mentions) ? data.mentions.map(recordValue) : []
+    const addressed = mentions.some(mention => mention?.is_you === true)
+    if (!addressed) {
+      const command = normalizeQqCommand(content)
+      if (
+        mentions.some(mention => mention?.is_you === false) ||
+        !command.startsWith('/') ||
+        !qqCommand(command)
+      )
+        return null
+    }
   }
-  const eventId =
-    stringValue(source.id) ?? stringValue(source.event_id) ?? stringValue(source.eventId)
   const messageId = data ? stringValue(data.id) : null
+  const eventId =
+    stringValue(source.id) ??
+    stringValue(source.event_id) ??
+    stringValue(source.eventId) ??
+    messageId
   const groupOpenId = data ? stringValue(data.group_openid) : null
   const memberOpenId = author ? stringValue(author.member_openid) : null
-  const content = data ? stringValue(data.content) : null
-  if (!eventId || !messageId || !groupOpenId || !memberOpenId || content === null) return null
+  if (!eventId || !messageId || !groupOpenId || !memberOpenId) return null
   return { eventId, messageId, groupOpenId, memberOpenId, content }
 }
 
@@ -196,11 +206,15 @@ export function qqGroupMemberAdd(payload: unknown): QqGroupMemberAdd | null {
   return { eventId, groupOpenId, memberOpenId }
 }
 
-export function qqCommand(content: string): QqCommand | null {
-  const normalized = content
+function normalizeQqCommand(content: string) {
+  return content
     .replace(/<@!?[^>]+>/g, '')
     .trim()
     .replace(/\s+/g, ' ')
+}
+
+export function qqCommand(content: string): QqCommand | null {
+  const normalized = normalizeQqCommand(content)
   const command = normalized.startsWith('/') ? normalized.slice(1) : normalized
   if (command === '签到') return { kind: 'check_in' }
   if (command === '签到排行') return { kind: 'leaderboard' }
