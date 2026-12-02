@@ -20,23 +20,10 @@ registerHooks({
           export const cloudflareEnvironment = () => globalThis.qqFixture.env
           export const cloudflareBindings = () => ({ db: globalThis.qqFixture.db })
         `)
-      if (
-        [
-          'schedule',
-          'loadout-reach',
-          'queries/public/matches',
-          'queries/public/tournaments',
-          'queries/participant-next-match',
-        ].includes(specifier.slice('@/lib/'.length))
-      )
-        return localModule(`
-          const unexpected = () => { throw new Error('Unexpected public query') }
-          export const loadoutDigest = async () => '改枪码查询结果'
-          export const getCurrentTournament = async () => null
-          export const buildScheduleEntries = unexpected,
-            getMatches = unexpected, getPublicTeams = unexpected,
-            accountNextMatchFromDatabase = unexpected
-        `)
+      if (specifier === '@/lib/loadout-reach')
+        return localModule("export const loadoutDigest = async () => '改枪码查询结果'")
+      if (specifier === '@/lib/queries/public/tournaments')
+        return localModule('export const getCurrentTournament = async () => null')
       if (specifier.startsWith('@/lib/'))
         return nextResolve(new URL(`../${specifier.slice(2)}.ts`, import.meta.url).href, context)
     }
@@ -118,10 +105,12 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
     return replies.pop()
   }
   try {
+    for (const content of ['/我的赛程', '/星尘榜', '/星尘榜 240', '/赛程', '/我的报名']) {
+      assert.equal(await send(`<@bot> ${content}`), undefined, content)
+      assert.equal(await send(content, undefined, { eventType: 'GROUP_MESSAGE_CREATE' }), undefined)
+    }
     for (const content of [
       '/签到',
-      '/我的赛程',
-      '/我的报名',
       '/星尘',
       '/星尘竞猜 240 A 11',
       '/解绑',
@@ -138,15 +127,7 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
       database.prepare('SELECT 1 FROM qq_account_link WHERE member_openid = ?').get(member),
       undefined,
     )
-    for (const command of [
-      '/签到排行',
-      '/最近赛事',
-      '/赛程',
-      '/改枪码 m4',
-      '/星尘竞猜',
-      '/星尘榜 240',
-      '/星尘榜',
-    ]) {
+    for (const command of ['/签到排行', '/最近赛事', '/改枪码 m4', '/星尘竞猜']) {
       const reply = await send(command)
       assert.ok(reply.content, command)
       assert.deepEqual(reply, { msg_type: 0, content: reply.content }, command)
