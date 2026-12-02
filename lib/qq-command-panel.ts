@@ -9,6 +9,7 @@ const COMMAND_PANEL = {
     { type: 'command', name: '/签到排行', desc: '查看连续签到排名' },
     { type: 'command', name: '/最近赛事', desc: '查看当前赛事安排' },
     { type: 'command', name: '/今日赛事', desc: '查看今日职业赛程图' },
+    { type: 'command', name: '/kook', desc: '查看电竞社 KOOK 语音频道人数' },
     { type: 'command', name: '/星尘', desc: '查看今日签到和星尘余额' },
     { type: 'command', name: '/星尘竞猜', desc: '参与职业赛胜负竞猜' },
     { type: 'command', name: '/改枪码 武器', desc: '查看三角洲热门改枪码' },

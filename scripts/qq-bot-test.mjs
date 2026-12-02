@@ -38,6 +38,7 @@ assert.deepEqual(qqCommand(' <@!robot> /签到 '), { kind: 'check_in' })
 assert.deepEqual(qqCommand('/签到排行'), { kind: 'leaderboard' })
 assert.deepEqual(qqCommand('/最近赛事'), { kind: 'current_tournament' })
 assert.deepEqual(qqCommand('<@!robot> /今日赛事'), { kind: 'today_pro_matches' })
+assert.deepEqual(qqCommand('/kook'), { kind: 'kook_voice' })
 assert.deepEqual(qqCommand('/星尘'), { kind: 'stardust' })
 assert.deepEqual(qqCommand('/改枪码'), { kind: 'loadouts', query: '' })
 assert.deepEqual(qqCommand(' <@!robot> 改枪码  m4 全面 '), { kind: 'loadouts', query: 'm4 全面' })
@@ -223,7 +224,7 @@ try {
   assert.equal(panelDetail.panel.remark, 'nbt-qq-group-commands')
   const names = panelDetail.panel.items.map(item => item.name)
   assert.ok(names.length <= 20)
-  for (const name of ['/签到', '/今日赛事', '/星尘竞猜', '/绑定 用户名', '/改枪码 武器']) {
+  for (const name of ['/签到', '/今日赛事', '/kook', '/星尘竞猜', '/绑定 用户名', '/改枪码 武器']) {
     assert.ok(names.includes(name))
   }
   for (const name of [

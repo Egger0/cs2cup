@@ -101,11 +101,12 @@ export async function sendQqGroupPng(
   config: QqBotApiConfig,
   message: { groupOpenId: string; messageId: string },
   image: ArrayBuffer,
+  fileName = 'cs2-today.png',
 ) {
   const group = `/groups/${encodeURIComponent(message.groupOpenId)}`
   const body = {
     file_type: 1,
-    file_name: 'cs2-today.png',
+    file_name: fileName,
     file_data: Buffer.from(image).toString('base64'),
   }
   try {

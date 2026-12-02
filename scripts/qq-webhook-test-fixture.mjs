@@ -45,9 +45,38 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
   const uploads = []
   const attempts = []
   let directError
+  let kook = 'occupied'
+  const originalNow = Date.now
   globalThis.qqFixture = { env, db, ctx: { waitUntil: task => tasks.push(task) } }
   globalThis.fetch = async (url, init) => {
-    if (new URL(url).pathname.endsWith('/getAppAccessToken'))
+    const target = new URL(url)
+    if (target.hostname === 'www.kookapp.cn') {
+      assert.equal(init.headers.Authorization, 'Bot test-kook-token')
+      if (kook === 'unavailable') return new Response(null, { status: 429 })
+      if (target.pathname.endsWith('/channel/list')) {
+        assert.equal(target.searchParams.get('guild_id'), '3715592670073195')
+        const id = target.searchParams.get('page')
+        return Response.json({
+          code: 0,
+          data: {
+            items: [{ id, name: id === '1' ? '训练 <A>' : '空房', type: 2, is_category: false }],
+            meta: { page_total: 2 },
+          },
+        })
+      }
+      assert.equal(target.pathname, '/api/v3/channel/user-list')
+      const present = kook === 'occupied' && target.searchParams.get('channel_id') === '1'
+      return Response.json({
+        code: 0,
+        data: present
+          ? [
+              { id: '1', nickname: '小明 & 队友' },
+              { id: '2', username: '小王' },
+            ]
+          : [],
+      })
+    }
+    if (target.pathname.endsWith('/getAppAccessToken'))
       return Response.json({ access_token: 'test-access-token', expires_in: 60 })
     const path = new URL(url).pathname
     const payload = JSON.parse(init.body)
@@ -238,7 +267,33 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
     const directText = { msg_type: 0, content: fallbackText.content }
     assert.deepEqual(fallbackText, { ...directText, msg_id: 'leaderboard-limited', msg_seq: 1 })
     assert.deepEqual(attempts.slice(-2), [directText, fallbackText])
+
+    directError = undefined
+    env.KOOK_BOT_TOKEN = 'test-kook-token'
+    env.BROWSER = {
+      quickAction(_, { html }) {
+        if (kook === 'occupied') {
+          assert.match(html, /2 人在线.*1 个活跃频道/)
+          assert.match(html, /训练 &lt;A&gt;/)
+          assert.match(html, /小明 &amp; 队友/)
+        } else {
+          assert.match(html, /当前没有人在语音频道/)
+        }
+        return new Response(Buffer.from(png, 'base64'), {
+          headers: { 'content-type': 'image/png' },
+        })
+      },
+    }
+    const kookImage = { ...directImage, file_name: 'kook-voice.png' }
+    assert.deepEqual(await send('/kook', 'kook-active', fullMode), kookImage)
+    kook = 'empty'
+    Date.now = () => originalNow() + 30_000
+    assert.deepEqual(await send('/kook', 'kook-empty'), kookImage)
+    kook = 'unavailable'
+    Date.now = () => originalNow() + 60_000
+    assert.match((await send('/kook', 'kook-outage')).content, /暂时查不到/)
   } finally {
+    Date.now = originalNow
     globalThis.fetch = originalFetch
     delete globalThis.qqFixture
   }
