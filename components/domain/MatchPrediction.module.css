@@ -297,3 +297,18 @@
     transition: none;
   }
 }
+.scoreSelect {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scoreSelect select {
+  min-height: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}

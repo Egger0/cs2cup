@@ -82,7 +82,7 @@ async function commandReply(
   if (command.kind === 'score_pick') {
     const accountId = await qqLinkedAccountId(database, groupOpenId, memberOpenId)
     if (!accountId) return bindHint()
-    return recordQqScorePick(database, {
+    const pick = await recordQqScorePick(database, {
       accountId,
       groupOpenId,
       messageId,
@@ -90,6 +90,7 @@ async function commandReply(
       scoreA: command.scoreA,
       scoreB: command.scoreB,
     })
+    return pick.message
   }
   if (command.kind === 'bind') {
     const linked = await linkQqAccountByUsername(database, {

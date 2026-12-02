@@ -16,9 +16,14 @@ export interface ProFixture {
   scheduled_at: string
   best_of: number
   teams: [ProTeam, ProTeam]
+  status: 'upcoming' | 'running' | 'finished'
+  score: [number, number] | null
 }
 
 const MAX_FIXTURES = 600
+const DAY_MS = 86_400_000
+export const PRO_FIXTURE_DAYS = 7
+export const PRO_FIXTURE_DELAY_MS = 6 * 60 * 60_000
 
 function record(input: unknown): Record<string, unknown> | null {
   return input !== null && typeof input === 'object' && !Array.isArray(input)
@@ -124,6 +129,8 @@ export function readProFixtureSnapshot(input: unknown, now = Date.now()) {
     const tournament = normalizedName(row.tournament)
     const a = team(row.teams[0])
     const b = team(row.teams[1])
+    const status = row.status ?? 'upcoming'
+    const need = Math.floor(Number(row.best_of) / 2) + 1
     if (
       !league ||
       !tournament ||
@@ -131,10 +138,26 @@ export function readProFixtureSnapshot(input: unknown, now = Date.now()) {
       !b ||
       a.id === b.id ||
       !Number.isFinite(scheduledAt) ||
-      scheduledAt <= syncedAt ||
-      scheduledAt > syncedAt + 7 * 86400000
+      (status !== 'upcoming' && status !== 'running' && status !== 'finished') ||
+      scheduledAt <
+        syncedAt - (status === 'upcoming' ? PRO_FIXTURE_DELAY_MS : PRO_FIXTURE_DAYS * DAY_MS) ||
+      scheduledAt > syncedAt + (status === 'upcoming' ? PRO_FIXTURE_DAYS * DAY_MS : 0)
     )
       return null
+    let score: [number, number] | null = null
+    if (status !== 'upcoming' && Array.isArray(row.score) && row.score.length === 2) {
+      const [left, right] = row.score
+      if (
+        Number.isInteger(left) &&
+        Number.isInteger(right) &&
+        left >= 0 &&
+        right >= 0 &&
+        (status === 'running'
+          ? Math.max(left, right) < need
+          : Math.max(left, right) === need && left !== right)
+      )
+        score = [left, right]
+    }
     seen.add(row.external_id)
     fixtures.push({
       external_id: row.external_id,
@@ -145,6 +168,8 @@ export function readProFixtureSnapshot(input: unknown, now = Date.now()) {
       scheduled_at: new Date(scheduledAt).toISOString(),
       best_of: row.best_of as number,
       teams: [a, b],
+      status,
+      score,
     })
   }
   return { syncedAt, fixtures }
@@ -159,7 +184,13 @@ export async function listProFixtures(database: IdentityDatabase, now = Date.now
     .first<{ syncedAt: number; fixtures: string }>()
   if (!snapshot) return { syncedAt: null, fixtures: [] as ProFixture[] }
   const fixtures = (JSON.parse(snapshot.fixtures) as ProFixture[])
-    .filter(match => match.tier === 's' && Date.parse(match.scheduled_at) > now)
+    .map(match => ({ ...match, status: match.status ?? 'upcoming', score: match.score ?? null }))
+    .filter(
+      match =>
+        match.tier === 's' &&
+        Date.parse(match.scheduled_at) >=
+          now - (match.status === 'upcoming' ? PRO_FIXTURE_DELAY_MS : PRO_FIXTURE_DAYS * DAY_MS),
+    )
     .sort((left, right) => left.scheduled_at.localeCompare(right.scheduled_at))
   return { syncedAt: snapshot.syncedAt, fixtures }
 }

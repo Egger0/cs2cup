@@ -59,23 +59,31 @@ export async function recordQqScorePick(
     matchId: number
     scoreA: number
     scoreB: number
+    teamA?: number
+    teamB?: number
   },
   now = Date.now(),
 ) {
-  const { groupOpenId, accountId, messageId, matchId, scoreA, scoreB } = input
+  const { groupOpenId, accountId, messageId, matchId, scoreA, scoreB, teamA, teamB } = input
+  const rejected = {
+    ok: false,
+    message: '这场比赛未开放、已截止，或者比分不符合赛制。发「/竞猜」查看可猜场次。',
+  }
+  if (![scoreA, scoreB].every(score => Number.isSafeInteger(score) && score >= 0)) return rejected
   const existing = await database
     .prepare(
       'SELECT id FROM qq_score_pick WHERE group_openid = ? AND message_id = ? AND account_id = ?',
     )
     .bind(groupOpenId, messageId, accountId)
     .first<{ id: number }>()
-  if (existing) return '这条竞猜已记录。'
+  if (existing) return { ok: true, message: '这条竞猜已记录。' }
   const saved = await database
     .prepare(
       `INSERT INTO qq_score_pick
          (match_id, group_openid, account_id, message_id, team_a_id, team_b_id, score_a, score_b)
        SELECT m.id, ?, ?, ?, a.id, b.id, ?, ?
        ${SERIES} WHERE m.id = ? AND ${OPEN}
+         AND a.id = COALESCE(?, a.id) AND b.id = COALESCE(?, b.id)
          AND max(?, ?) = (m.best_of / 2) + 1 AND ? <> ?
        ON CONFLICT(group_openid, message_id) DO NOTHING RETURNING id`,
     )
@@ -87,14 +95,50 @@ export async function recordQqScorePick(
       scoreB,
       matchId,
       Math.floor(now / 1000),
+      teamA ?? null,
+      teamB ?? null,
       scoreA,
       scoreB,
       scoreA,
       scoreB,
     )
     .first<{ id: number }>()
-  if (!saved) return '这场比赛未开放、已截止，或者比分不符合赛制。发「/竞猜」查看可猜场次。'
-  return `已记录 #${matchId} 的比分 ${scoreA}:${scoreB}，以「/竞猜」显示的队伍顺序为准。`
+  if (!saved) return rejected
+  return {
+    ok: true,
+    message: `已记录 #${matchId} 的比分 ${scoreA}:${scoreB}，以「/竞猜」显示的队伍顺序为准。`,
+  }
+}
+
+export async function readScorePick(
+  database: IdentityDatabase,
+  groupOpenId: string,
+  matchId: number,
+  accountId: string | null,
+  now = Date.now(),
+) {
+  return database
+    .prepare(
+      `SELECT (${OPEN}) AS open, m.best_of AS bestOf, a.id AS teamA, b.id AS teamB,
+            a.tag AS tagA, b.tag AS tagB, pick.score_a AS scoreA, pick.score_b AS scoreB
+     ${SERIES}
+     LEFT JOIN qq_score_pick AS pick ON pick.id = (
+       SELECT id FROM qq_score_pick WHERE match_id = m.id AND group_openid = ? AND account_id = ?
+         AND team_a_id = a.id AND team_b_id = b.id ORDER BY id DESC LIMIT 1
+     )
+     WHERE m.id = ? AND tournament.status <> 'draft' AND a.id <> b.id`,
+    )
+    .bind(Math.floor(now / 1000), groupOpenId, accountId, matchId)
+    .first<{
+      open: number | null
+      bestOf: number
+      teamA: number
+      teamB: number
+      tagA: string
+      tagB: string
+      scoreA: number | null
+      scoreB: number | null
+    }>()
 }
 
 export async function qqScoreBoard(

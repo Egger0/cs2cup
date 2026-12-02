@@ -5,6 +5,7 @@ import { cloudflareBindings } from '@/lib/cloudflare-bindings'
 import { formatSiteCompactDateTime, formatSiteTime, siteDayKey } from '@/lib/datetime'
 import { proEventLabel, proStageLabel } from '@/lib/pro-fixture-labels'
 import { listProFixtures, proTeamLogoHref, type ProFixture } from '@/lib/pro-fixtures'
+import RefreshScores from './RefreshScores'
 import TeamLogo from './TeamLogo'
 import styles from './pro-matches.module.css'
 
@@ -12,7 +13,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'CS2 职业赛程',
-  description: '查找未来一周的 Counter-Strike 2 职业赛事、对阵和北京时间。',
+  description: '查看 S 级 Counter-Strike 2 职业赛事的赛程、进行中的大比分和近期赛果。',
   alternates: { canonical: '/pro-matches' },
 }
 
@@ -28,10 +29,11 @@ function dayDate(day: string) {
   return new Date(day + 'T12:00:00+08:00')
 }
 
-function matchHref(day: string, event: string) {
+function matchHref(day: string, event: string, view: string) {
   const params = new URLSearchParams()
   if (day) params.set('date', day)
   if (event) params.set('event', event)
+  if (view !== 'schedule') params.set('view', view)
   return params.size ? `/pro-matches?${params}` : '/pro-matches'
 }
 
@@ -43,7 +45,13 @@ function FixtureRow({ match }: { match: ProFixture }) {
   return (
     <li className={styles.row}>
       <div className={styles.kickoff}>
-        <time dateTime={match.scheduled_at}>{formatSiteTime(match.scheduled_at)}</time>
+        {match.status === 'upcoming' ? (
+          <time dateTime={match.scheduled_at}>{formatSiteTime(match.scheduled_at)}</time>
+        ) : (
+          <strong className={match.status === 'running' ? styles.live : styles.finished}>
+            {match.status === 'running' ? '进行中' : '已完赛'}
+          </strong>
+        )}
         <small>BO{match.best_of}</small>
       </div>
       <div className={styles.matchup}>
@@ -53,7 +61,9 @@ function FixtureRow({ match }: { match: ProFixture }) {
             <span>{team.name}</span>
           </div>
         ))}
-        <span className={styles.versus}>vs</span>
+        <span className={match.score ? `${styles.versus} ${styles.score}` : styles.versus}>
+          {match.score ? match.score.join(' : ') : match.status === 'upcoming' ? 'vs' : '待更新'}
+        </span>
       </div>
       <span className={styles.stage}>{proStageLabel(match.tournament)}</span>
     </li>
@@ -63,12 +73,26 @@ function FixtureRow({ match }: { match: ProFixture }) {
 export default async function ProMatchesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ date?: string | string[]; event?: string | string[] }>
+  searchParams: Promise<{
+    date?: string | string[]
+    event?: string | string[]
+    view?: string | string[]
+  }>
 }) {
-  const [{ fixtures, syncedAt }, query] = await Promise.all([
+  const [{ fixtures: allFixtures, syncedAt }, query] = await Promise.all([
     listProFixtures(cloudflareBindings().db),
     searchParams,
   ])
+  const view = query.view === 'results' || query.view === 'live' ? query.view : 'schedule'
+  const liveCount = allFixtures.filter(match => match.status === 'running').length
+  const fixtures = allFixtures.filter(match =>
+    view === 'results'
+      ? match.status === 'finished'
+      : view === 'live'
+        ? match.status === 'running'
+        : match.status !== 'finished',
+  )
+  if (view === 'results') fixtures.reverse()
   const today = siteDayKey(new Date())
   const days = [
     ...new Set(fixtures.map(match => siteDayKey(match.scheduled_at) ?? '').filter(Boolean)),
@@ -99,21 +123,42 @@ export default async function ProMatchesPage({
     <>
       <PageMasthead
         title="CS2 职业赛程"
-        lede="未来 7 天的 S 级赛事与对阵，时间均为北京时间。"
+        lede="S 级赛事的赛程与大比分，时间均为北京时间。"
         density="compact"
       />
       <div className={`wrap ${styles.shell}`}>
+        <RefreshScores />
+        <nav className={styles.views} aria-label="按比赛状态查看">
+          <Link
+            href={matchHref('', '', 'schedule')}
+            aria-current={view === 'schedule' ? 'page' : undefined}
+          >
+            赛程
+          </Link>
+          <Link
+            href={matchHref('', '', 'live')}
+            aria-current={view === 'live' ? 'page' : undefined}
+          >
+            进行中{liveCount > 0 ? `（${liveCount}）` : ''}
+          </Link>
+          <Link
+            href={matchHref('', '', 'results')}
+            aria-current={view === 'results' ? 'page' : undefined}
+          >
+            近 7 天赛果
+          </Link>
+        </nav>
         {days.length > 0 ? (
           <section className={styles.calendar} aria-labelledby="fixture-calendar">
             <h2 id="fixture-calendar">赛程日历</h2>
             <nav className={styles.dates} aria-label="按比赛日期查看">
-              <Link href={matchHref('', selected)} aria-current={!date ? 'page' : undefined}>
+              <Link href={matchHref('', selected, view)} aria-current={!date ? 'page' : undefined}>
                 全部
               </Link>
               {days.map(day => (
                 <Link
                   key={day}
-                  href={matchHref(day, selected)}
+                  href={matchHref(day, selected, view)}
                   aria-current={day === date ? 'page' : undefined}
                 >
                   <strong>{day.slice(5).replace('-', '/')}</strong>
@@ -128,14 +173,17 @@ export default async function ProMatchesPage({
             <nav className={styles.events} aria-labelledby="fixture-events">
               <h2 id="fixture-events">近期赛事</h2>
               <div className={styles.eventLinks}>
-                <Link href={matchHref(date, '')} aria-current={!selected ? 'page' : undefined}>
+                <Link
+                  href={matchHref(date, '', view)}
+                  aria-current={!selected ? 'page' : undefined}
+                >
                   <span>全部赛事</span>
                   <small>{fixtures.length} 场</small>
                 </Link>
                 {[...eventList.entries()].map(([key, event]) => (
                   <Link
                     key={key}
-                    href={matchHref(date, key)}
+                    href={matchHref(date, key, view)}
                     aria-current={selected === key ? 'page' : undefined}
                   >
                     <span>{event.label}</span>
@@ -164,7 +212,11 @@ export default async function ProMatchesPage({
               ))
             ) : (
               <p className={styles.empty}>
-                {syncedAt ? '当前筛选条件下暂无已确认的对阵。' : '职业赛程正在等待首次同步。'}
+                {!syncedAt
+                  ? '职业赛程正在等待首次同步。'
+                  : view === 'live'
+                    ? '当前没有进行中的 S 级比赛。'
+                    : '当前筛选条件下暂无已确认的对阵。'}
               </p>
             )}
             <footer className={styles.source}>

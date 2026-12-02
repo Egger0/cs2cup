@@ -115,6 +115,7 @@ try {
     id: 17,
     scheduled_at: rawFixture.scheduled_at,
     match_type: 'best_of',
+    status: 'not_started',
     number_of_games: 3,
     league: { name: 'Example League' },
     serie: { full_name: '2026' },
@@ -124,6 +125,27 @@ try {
       { type: 'Team', opponent: rawFixture.teams[1] },
     ],
   }
+  const live = {
+    ...vendor,
+    id: 19,
+    scheduled_at: new Date(now - 1000).toISOString(),
+    status: 'running',
+    results: [
+      { team_id: 2, score: 0 },
+      { team_id: 1, score: 1 },
+    ],
+  }
+  const finished = {
+    ...live,
+    id: 20,
+    status: 'finished',
+    results: [
+      { team_id: 2, score: 2 },
+      { team_id: 1, score: 1 },
+    ],
+  }
+  let liveRows = [live]
+  let pastRows = [finished]
   const objects = new Map()
   const fixtureRequest = async (url, options) => {
     if (String(url) === teamLogo) {
@@ -131,8 +153,12 @@ try {
         headers: { 'content-type': 'image/png', 'content-length': '3' },
       })
     }
-    assert.match(String(url), /pandascore\.co\/csgo\/matches\/upcoming/)
+    const path = new URL(url).pathname
     assert.equal(options.headers.Authorization, 'Bearer fixture-test-token')
+    assert.equal(options.redirect, 'manual')
+    if (path.endsWith('/running')) return Response.json(liveRows)
+    if (path.endsWith('/past')) return Response.json(pastRows)
+    assert.equal(path, '/csgo/matches/upcoming')
     return Response.json([vendor, { ...vendor, id: 18, tournament: { name: 'A-tier', tier: 'a' } }])
   }
   const bucket = {
@@ -150,14 +176,37 @@ try {
     fixtureRequest,
     now + 2000,
   )
-  assert.deepEqual(output, { matches: 1, cached: 0, written: 1, failed: 0 })
+  assert.deepEqual(output, { matches: 3, cached: 0, written: 1, failed: 0 })
   assert.deepEqual(
     await syncProFixtures(database, bucket, 'fixture-test-token', fixtureRequest, now + 3000),
-    { matches: 1, cached: 1, written: 0, failed: 0 },
+    { matches: 3, cached: 1, written: 0, failed: 0 },
   )
   assert.deepEqual(
-    (await listProFixtures(database, now)).fixtures.map(row => row.external_id),
-    [17],
+    (await listProFixtures(database, now)).fixtures.map(row => [
+      row.external_id,
+      row.status,
+      row.score,
+    ]),
+    [
+      [19, 'running', [1, 0]],
+      [20, 'finished', [1, 2]],
+      [17, 'upcoming', null],
+    ],
+  )
+  liveRows = []
+  pastRows = [finished, { ...finished, id: live.id }]
+  await syncProFixtures(database, bucket, 'fixture-test-token', fixtureRequest, now + 60_000, true)
+  assert.equal((await listProFixtures(database, now)).fixtures[1].status, 'finished')
+  assert.equal(
+    await syncProFixtures(
+      database,
+      bucket,
+      'fixture-test-token',
+      fixtureRequest,
+      now + 120_000,
+      true,
+    ),
+    null,
   )
 } finally {
   sqlite.close()
