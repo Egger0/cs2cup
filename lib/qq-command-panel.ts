@@ -1,0 +1,95 @@
+import type { QqBotConfig } from './qq-bot.ts'
+import { qqBotApiRequest } from './qq-bot-api.ts'
+
+const COMMAND_PANEL_REMARK = 'nbt-qq-group-commands'
+
+const COMMAND_PANEL = {
+  items: [
+    { type: 'command', name: '/签到', desc: '完成今天的社团打卡' },
+    { type: 'command', name: '/签到排行', desc: '查看连续签到排名' },
+    { type: 'command', name: '/最近赛事', desc: '查看当前赛事安排' },
+    { type: 'command', name: '/我的赛程', desc: '查看绑定账号的下一场比赛' },
+    { type: 'command', name: '/我的报名', desc: '查看绑定账号的报名状态' },
+    { type: 'command', name: '/星尘', desc: '查看今日签到和星尘余额' },
+    { type: 'command', name: '/星尘竞猜', desc: '查看职业赛竞猜场次' },
+    { type: 'command', name: '/星尘榜', desc: '查看职业赛奖池和榜单' },
+    { type: 'command', name: '/星尘绑定', desc: '在官网确认 QQ 绑定' },
+    { type: 'command', name: '/竞猜', desc: '查看社内赛可猜场次' },
+    { type: 'command', name: '/猜比分', desc: '提交社内赛比分预测' },
+    { type: 'command', name: '/榜单', desc: '查看社内赛竞猜榜' },
+    { type: 'command', name: '/赛程', desc: '查看当前赛事近期赛程' },
+    { type: 'command', name: '/改枪码 武器', desc: '查看三角洲热门改枪码' },
+    { type: 'command', name: '/绑定 用户名', desc: '绑定网站用户名' },
+    { type: 'command', name: '/解绑', desc: '解除当前 QQ 绑定' },
+  ],
+  remark: COMMAND_PANEL_REMARK,
+}
+
+interface QqPanel {
+  panel_id?: string
+  target_type?: string
+  panel?: {
+    remark?: string
+    items?: { type?: string; name?: string; desc?: string }[]
+  }
+  group_openids?: string[]
+}
+
+export async function syncQqGroupCommandPanel(config: QqBotConfig) {
+  const group = config.allowedGroupOpenId
+  if (!group) throw new Error('QQ allowed group is not configured')
+
+  const listing = await qqBotApiRequest(config, '/panels?scope=group&limit=20', 'GET')
+  const { records } = (await listing.json()) as { records?: QqPanel[] }
+  if (!Array.isArray(records)) throw new Error('Unexpected QQ panel list')
+  const existing = records.find(record => record?.panel?.remark === COMMAND_PANEL_REMARK)
+  let panelId = existing?.panel_id
+  if (panelId) {
+    const path = `/panels/${encodeURIComponent(panelId)}`
+    const current = (await (await qqBotApiRequest(config, path, 'GET')).json()) as QqPanel
+    if (current.target_type !== 'specific' || !Array.isArray(current.group_openids)) {
+      throw new Error('QQ command panel does not have specific group targets')
+    }
+    await qqBotApiRequest(config, path, 'PUT', { panel: COMMAND_PANEL })
+    if (!current.group_openids.includes(group)) {
+      await qqBotApiRequest(config, `${path}/target`, 'PUT', { op: 'add', group_openids: [group] })
+    }
+    const previous = current.group_openids.filter(id => id !== group)
+    for (let i = 0; i < previous.length; i += 20) {
+      await qqBotApiRequest(config, `${path}/target`, 'PUT', {
+        op: 'del',
+        group_openids: previous.slice(i, i + 20),
+      })
+    }
+  } else {
+    if (existing) throw new Error('QQ panel record is missing its ID')
+    const created = await qqBotApiRequest(config, '/panels', 'POST', {
+      scope: 'group',
+      target_type: 'specific',
+      group_openids: [group],
+      panel: COMMAND_PANEL,
+    })
+    panelId = ((await created.json()) as QqPanel).panel_id
+    if (!panelId) throw new Error('QQ did not return the new panel ID')
+  }
+
+  const reply = await qqBotApiRequest(config, `/panels/${encodeURIComponent(panelId)}`, 'GET')
+  const confirmed = (await reply.json()) as QqPanel
+  const items = confirmed.panel?.items
+  if (
+    confirmed.target_type !== 'specific' ||
+    !Array.isArray(confirmed.group_openids) ||
+    confirmed.group_openids.length !== 1 ||
+    confirmed.group_openids[0] !== group ||
+    !Array.isArray(items) ||
+    items.length !== COMMAND_PANEL.items.length ||
+    !COMMAND_PANEL.items.every(
+      (item, index) =>
+        item.name === items[index]?.name &&
+        item.desc === items[index]?.desc &&
+        item.type === items[index]?.type,
+    )
+  )
+    throw new Error('QQ has not confirmed the new command panel')
+  return existing ? 'updated' : 'created'
+}

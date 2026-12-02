@@ -54,22 +54,6 @@ interface QqBotEnvironment {
 }
 
 const FIVE_MINUTES_MS = 5 * 60 * 1000
-const COMMAND_PANEL_REMARK = 'nbt-qq-group-commands'
-const COMMAND_PANEL = {
-  items: [
-    { type: 'command', name: '/签到', desc: '完成今天的社团打卡' },
-    { type: 'command', name: '/签到排行', desc: '查看连续签到排名' },
-    { type: 'command', name: '/最近赛事', desc: '查看当前赛事安排' },
-    { type: 'command', name: '/我的赛程', desc: '查看绑定账号的下一场比赛' },
-    { type: 'command', name: '/我的报名', desc: '查看绑定账号的报名状态' },
-    { type: 'command', name: '/星尘', desc: '查看今日签到和星尘余额' },
-    { type: 'command', name: '/赛程', desc: '查看当前赛事近期赛程' },
-    { type: 'command', name: '/改枪码 武器', desc: '查看三角洲热门改枪码，发“随机”抽一套' },
-    { type: 'command', name: '/绑定 用户名', desc: '绑定网站用户名' },
-    { type: 'command', name: '/解绑', desc: '解除当前 QQ 绑定' },
-  ],
-  remark: COMMAND_PANEL_REMARK,
-}
 function stringValue(value: unknown) {
   return typeof value === 'string' ? value : null
 }
@@ -263,65 +247,4 @@ export function replyToQqGroup(config: QqBotConfig, message: QqGroupMessage, con
   return postGroupReply(config, message, content)
 }
 
-interface QqCommandPanelRecord {
-  panel_id?: unknown
-  panel?: { remark?: unknown }
-}
-
-interface QqCommandPanelDetail {
-  group_openids?: unknown
-}
-
-async function panelRequest(
-  config: QqBotConfig,
-  path: string,
-  method: 'GET' | 'POST' | 'PUT',
-  body?: unknown,
-  retry = true,
-) {
-  return qqBotApiRequest(config, path, method, body, retry)
-}
-
 export { sendQqGroupMessage } from './qq-bot-api.ts'
-
-export async function syncQqGroupCommandPanel(config: QqBotConfig) {
-  if (!config.allowedGroupOpenId) throw new Error('QQ allowed group is not configured')
-  const response = await panelRequest(config, '/panels?scope=group&limit=20', 'GET')
-  const payload = (await response.json().catch(() => null)) as { records?: unknown } | null
-  const records = Array.isArray(payload?.records) ? (payload.records as QqCommandPanelRecord[]) : []
-  const existing = records.find(
-    record => typeof record.panel_id === 'string' && record.panel?.remark === COMMAND_PANEL_REMARK,
-  )
-  if (existing && typeof existing.panel_id === 'string') {
-    const panelId = encodeURIComponent(existing.panel_id)
-    const detailResponse = await panelRequest(config, `/panels/${panelId}`, 'GET')
-    const detail = (await detailResponse.json().catch(() => null)) as QqCommandPanelDetail | null
-    const groups = Array.isArray(detail?.group_openids)
-      ? detail.group_openids.filter((group): group is string => typeof group === 'string')
-      : []
-    await panelRequest(config, `/panels/${panelId}`, 'PUT', {
-      panel: COMMAND_PANEL,
-    })
-    if (!groups.includes(config.allowedGroupOpenId)) {
-      await panelRequest(config, `/panels/${panelId}/target`, 'PUT', {
-        op: 'add',
-        group_openids: [config.allowedGroupOpenId],
-      })
-    }
-    const previousGroups = groups.filter(group => group !== config.allowedGroupOpenId)
-    if (previousGroups.length) {
-      await panelRequest(config, `/panels/${panelId}/target`, 'PUT', {
-        op: 'del',
-        group_openids: previousGroups,
-      })
-    }
-    return 'updated'
-  }
-  await panelRequest(config, '/panels', 'POST', {
-    scope: 'group',
-    target_type: 'specific',
-    group_openids: [config.allowedGroupOpenId],
-    panel: COMMAND_PANEL,
-  })
-  return 'created'
-}
