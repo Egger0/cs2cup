@@ -21,10 +21,13 @@ export interface ProMatchScreenshotBrowser {
 }
 
 const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
-const escape = (value: string) => value.replace(/[&<>"]/g, character => entities[character]!)
+export const escapeCardText = (value: string) =>
+  value.replace(/[&<>"]/g, character => entities[character]!)
+const escape = escapeCardText
 const statusLabel = { upcoming: '未开赛', running: '进行中', finished: '已完赛' }
 const score = (match: ProFixture) => match.score?.join(' : ') ?? 'vs'
-const latestScreenshots = new Map<'today' | 'stardust', { key: string; image: ArrayBuffer }>()
+type ScreenshotKind = 'today' | 'stardust' | 'accuracy'
+const latestScreenshots = new Map<ScreenshotKind, { key: string; image: ArrayBuffer }>()
 
 function teamMarkup(
   team: { name: string; logo: string | null; odds?: number },
@@ -149,15 +152,15 @@ export function todayFixturesMarkup(
   )
 }
 
-type CardAssets = { fetch(request: Request): Promise<Response> }
+export type CardAssets = { fetch(request: Request): Promise<Response> }
 
-async function cardScreenshot(
+export async function cardScreenshot(
   browser: ProMatchScreenshotBrowser | undefined,
   assets: CardAssets | undefined,
   base: string,
-  kind: 'today' | 'stardust',
+  kind: ScreenshotKind,
   key: string,
-  markup: (font?: string) => string,
+  markup: (font?: string) => string | Promise<string>,
 ) {
   if (!browser) return
   const cached = latestScreenshots.get(kind)
@@ -166,7 +169,7 @@ async function cardScreenshot(
     const asset = await assets?.fetch(new Request(`${base}/fonts/noto-serif-sc-display.woff2`))
     const font = asset?.ok ? Buffer.from(await asset.arrayBuffer()).toString('base64') : undefined
     const screenshot = await browser.quickAction('screenshot', {
-      html: markup(font),
+      html: await markup(font),
       viewport: { width: 560, height: 320, deviceScaleFactor: 1.5 },
       screenshotOptions: { fullPage: true },
       gotoOptions: { waitUntil: 'networkidle0', timeout: 8000 },

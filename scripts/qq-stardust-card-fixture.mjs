@@ -96,12 +96,12 @@ export async function assertStardustPickCard({
     const image = { ...directImage, file_name: 'cs2-stardust-picks.png' }
     assert.deepEqual(await send('/星尘竞猜'), image)
     assert.deepEqual(await send('<@bot> /星尘竞猜'), image)
-    const club = accept =>
+    const club = (accept, content = '/星尘竞猜') =>
       clubPost(
         new Request('https://local.test/api/qq/club-service', {
           method: 'POST',
           headers: { accept },
-          body: JSON.stringify({ action: 'command', group, member, content: '/星尘竞猜' }),
+          body: JSON.stringify({ action: 'command', group, member, content }),
         }),
       )
     env.QQ_CLUB_SERVICE_CALL = true
@@ -111,6 +111,18 @@ export async function assertStardustPickCard({
     assert.equal(bridgeImage.headers.get('content-type'), 'image/png')
     assert.equal(Buffer.from(await bridgeImage.arrayBuffer()).toString('base64'), image.file_data)
     assert.equal(renders, 1)
+    env.BROWSER = {
+      quickAction(_, { html }) {
+        assert.match(html, /<h1>职业赛竞猜榜<\/h1>/)
+        assert.match(html, /暂无已结算的职业赛胜负竞猜/)
+        return new Response(Buffer.from(directImage.file_data, 'base64'), {
+          headers: { 'content-type': 'image/png' },
+        })
+      },
+    }
+    const accuracy = await club('image/png', '/竞猜榜')
+    assert.equal(accuracy.headers.get('content-type'), 'image/png')
+    assert.equal(Buffer.from(await accuracy.arrayBuffer()).toString('base64'), image.file_data)
   } finally {
     delete env.QQ_CLUB_SERVICE_CALL
     database.exec('ROLLBACK TO qq_stardust_card; RELEASE qq_stardust_card')
