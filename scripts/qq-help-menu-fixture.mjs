@@ -38,6 +38,7 @@ export async function assertQqHelpMenu({ send, dispatch, group, member, acks, re
   const data = buttons[1].action.data
   assert.equal(buttons[1].action.type, 1)
   const event = {
+    id: 'INTERACTION_CREATE:test-help-click',
     t: 'INTERACTION_CREATE',
     d: {
       id: 'test-help-click',
@@ -52,7 +53,7 @@ export async function assertQqHelpMenu({ send, dispatch, group, member, acks, re
   assert.deepEqual(acks, [
     { path: '/interactions/test-help-click', method: 'PUT', payload: { code: 0 } },
   ])
-  assert.equal(page.event_id, 'test-help-click')
+  assert.equal(page.event_id, 'INTERACTION_CREATE:test-help-click')
   assert.match(page.markdown.content, /## 职业赛事/)
   assert.ok(page.markdown.content.includes(encodeURIComponent('/今日赛事')))
   assert.equal(page.keyboard.content.rows[0].buttons[0].action.data, 'help:main')

@@ -230,12 +230,13 @@ export function qqGroupButton(payload: unknown) {
   const data = recordValue(event.data)
   if ((event.type ?? data?.type) !== 11 || (event.scene !== 'group' && event.chat_type !== 1))
     return null
-  const eventId = stringValue(event.id)?.replace(/^INTERACTION_CREATE:/, '')
+  const interactionId = stringValue(event.id)?.replace(/^INTERACTION_CREATE:/, '')
   const groupOpenId = stringValue(event.group_openid)
-  const memberOpenId = stringValue(event.group_member_openid)
   const buttonData = stringValue(recordValue(data?.resolved)?.button_data)
-  if (!eventId || !groupOpenId || !memberOpenId || !buttonData) return null
-  return { eventId, groupOpenId, buttonData }
+  if (!interactionId || !groupOpenId || !buttonData) return null
+  const eventId =
+    (source !== event ? stringValue(source.id) : null) || `INTERACTION_CREATE:${interactionId}`
+  return { eventId, interactionId, groupOpenId, buttonData }
 }
 
 export function deferQqWebhookEvent(
