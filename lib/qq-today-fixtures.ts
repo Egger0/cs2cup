@@ -243,7 +243,7 @@ export async function proStardustMatchCard(
       return {
         event: fixture ? fixtureEvent(fixture) : match.event,
         time: formatSiteCompactDateTime(match.closesAt),
-        status: '竞猜截止',
+        status: '可竞猜',
         teams: [
           { name: match.teamA, logo: logo(match.teamAId) },
           { name: match.teamB, logo: logo(match.teamBId) },
@@ -263,7 +263,7 @@ export async function proStardustMatchCard(
           rows,
           {
             title: '职业赛星尘竞猜',
-            dateLabel: '竞猜截止 · 北京时间',
+            dateLabel: '截止时间 · 北京时间',
             summary: hasMore ? '最近 5 场 · 更多见官网' : `可竞猜 · ${rows.length} 场`,
             footer: [example, payout],
             showPickOptions: true,

@@ -64,6 +64,8 @@ export async function assertStardustPickCard({
         assert.equal(action, 'screenshot')
         assert.equal(screenshotOptions.fullPage, true)
         assert.match(html, /<h1>职业赛星尘竞猜<\/h1>/)
+        assert.match(html, /截止时间 · 北京时间/)
+        assert.equal(html.match(/<span>可竞猜<\/span>/g)?.length, 5)
         assert.match(html, /PGL 新加坡 Major 2026 · 淘汰赛/)
         const first = html.match(/<div class="match pick">[\s\S]*?<\/section>/)?.[0]
         assert.match(
