@@ -35,7 +35,7 @@ export type QqCommand =
   | { kind: 'stardust' }
   | QqProStardustCommand
   | { kind: 'loadouts'; query: string }
-  | { kind: 'bind' }
+  | { kind: 'bind'; username: string }
   | { kind: 'unbind' }
 
 interface UnknownRecord {
@@ -216,7 +216,8 @@ export function qqCommand(content: string): QqCommand | null {
   if (proStardust) return proStardust
   const loadouts = /^改枪码(?:\s+(.{1,20}))?$/.exec(command)
   if (loadouts) return { kind: 'loadouts', query: loadouts[1]?.trim() ?? '' }
-  if (/^\/(?:星尘)?绑定(?: \S+)?$/.test(normalized)) return { kind: 'bind' }
+  const binding = /^\/绑定(?: (\S+))?$/.exec(normalized)
+  if (binding) return { kind: 'bind', username: binding[1] ?? '' }
   return normalized === '/解绑' ? { kind: 'unbind' } : null
 }
 

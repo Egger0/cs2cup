@@ -1,10 +1,18 @@
 import 'server-only'
 
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
+import { evaluateUsernamePolicy } from './identity/internal/username-policy.ts'
 import { dailyCheckIn } from './stardust.ts'
 import { previousDate, shanghaiDate } from './qq-automation.ts'
 
 export type QqUnlinkResult = { ok: true } | { ok: false; reason: 'not_bound' }
+
+type QqLinkResult =
+  | { ok: true }
+  | {
+      ok: false
+      reason: 'invalid_username' | 'username_not_found' | 'already_bound' | 'account_bound'
+    }
 
 export type QqCheckInResult =
   | { kind: 'unbound' }
@@ -45,6 +53,54 @@ export async function qqLinkedAccountId(
 ) {
   if (!validOpenId(groupOpenId) || !validOpenId(memberOpenId)) return null
   return (await activeLink(database, groupOpenId, memberOpenId))?.account_id ?? null
+}
+
+export async function qqAccountBound(
+  database: IdentityDatabase,
+  accountId: string,
+  groupOpenId: string,
+) {
+  return Boolean(
+    await database
+      .prepare('SELECT 1 FROM qq_account_link WHERE account_id = ? AND group_openid = ?')
+      .bind(accountId, groupOpenId)
+      .first(),
+  )
+}
+
+export async function linkQqAccountByUsername(
+  database: IdentityDatabase,
+  input: { groupOpenId: string; memberOpenId: string; username: string },
+  now = Date.now(),
+): Promise<QqLinkResult> {
+  const { groupOpenId, memberOpenId } = input
+  const username = evaluateUsernamePolicy(input.username)
+  if (!validOpenId(groupOpenId) || !validOpenId(memberOpenId) || !username.ok)
+    return { ok: false, reason: 'invalid_username' }
+  if (await activeLink(database, groupOpenId, memberOpenId))
+    return { ok: false, reason: 'already_bound' }
+  const candidate = await database
+    .prepare(
+      `SELECT account.id AS account_id
+       FROM identity_password_credential AS credential
+       JOIN identity_account AS account ON account.id = credential.account_id
+       WHERE credential.username = ? AND account.status = 'active'
+       LIMIT 1`,
+    )
+    .bind(username.username)
+    .first<LinkRow>()
+  if (!candidate) return { ok: false, reason: 'username_not_found' }
+
+  await database
+    .prepare(
+      `INSERT INTO qq_account_link (account_id, group_openid, member_openid, linked_at)
+       VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING`,
+    )
+    .bind(candidate.account_id, groupOpenId, memberOpenId, now)
+    .run()
+  const linked = await activeLink(database, groupOpenId, memberOpenId)
+  if (linked?.account_id === candidate.account_id) return { ok: true }
+  return { ok: false, reason: linked ? 'already_bound' : 'account_bound' }
 }
 
 export async function unlinkQqAccount(
