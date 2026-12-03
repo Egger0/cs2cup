@@ -14,6 +14,7 @@ export interface QqGroupMessage {
   groupOpenId: string
   memberOpenId: string
   content: string
+  avatar?: string
 }
 
 export interface QqGroupMemberAdd {
@@ -176,7 +177,8 @@ export function qqGroupMessage(payload: unknown): QqGroupMessage | null {
   const groupOpenId = data ? stringValue(data.group_openid) : null
   const memberOpenId = author ? stringValue(author.member_openid) : null
   if (!eventId || !messageId || !groupOpenId || !memberOpenId) return null
-  return { eventId, messageId, groupOpenId, memberOpenId, content }
+  const avatar = stringValue(author?.avatar)
+  return { eventId, messageId, groupOpenId, memberOpenId, content, ...(avatar ? { avatar } : {}) }
 }
 
 export function qqGroupMemberAdd(payload: unknown): QqGroupMemberAdd | null {

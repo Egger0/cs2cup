@@ -2,6 +2,7 @@ import { cloudflareBindings, cloudflareEnvironment } from '@/lib/cloudflare-bind
 import { claimQqWelcome, qqWelcomeMessage, releaseQqWelcome } from '@/lib/qq-automation'
 import { qqCommand } from '@/lib/qq-bot'
 import { claimQqGroupCommand, qqClubReply } from '@/lib/qq-club-commands'
+import { qqStardustAccuracyCard, rememberQqAvatar } from '@/lib/qq-stardust-accuracy'
 import { proStardustMatchCard, todayProMatchCard } from '@/lib/qq-today-fixtures'
 
 export const dynamic = 'force-dynamic'
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
 
   const data: unknown = await request.json().catch(() => null)
   if (!data || typeof data !== 'object') return new Response(null, { status: 400 })
-  const { action, group, id, member, content } = data as Record<string, unknown>
+  const { action, group, id, member, content, avatar } = data as Record<string, unknown>
   if (typeof group !== 'string' || !group || group !== env.QQ_BOT_ALLOWED_GROUP_OPEN_ID?.trim()) {
     return new Response(null, { status: 403 })
   }
@@ -29,9 +30,14 @@ export async function POST(request: Request) {
   }
   if (action === 'command' && typeof member === 'string' && member && typeof content === 'string') {
     const command = qqCommand(content)
-    if (command?.kind === 'pro_stardust_list') {
+    if (command?.kind === 'pro_stardust_list' || command?.kind === 'pro_stardust_accuracy') {
+      await rememberQqAvatar(db, group, member, avatar)
       const browser = request.headers.get('accept') === 'image/png' ? env.BROWSER : undefined
-      return cardResponse(await proStardustMatchCard(db, browser, env.ASSETS))
+      const card =
+        command.kind === 'pro_stardust_list'
+          ? await proStardustMatchCard(db, browser, env.ASSETS)
+          : await qqStardustAccuracyCard(db, group, browser, env.ASSETS)
+      return cardResponse(card)
     }
     if (
       command &&
@@ -39,7 +45,14 @@ export async function POST(request: Request) {
       command.kind !== 'kook_voice' &&
       command.kind !== 'today_pro_matches'
     ) {
-      return new Response(await qqClubReply(db, command, group, member))
+      const reply = await qqClubReply(db, command, group, member)
+      if (
+        command.kind === 'check_in' ||
+        command.kind === 'bind' ||
+        command.kind === 'pro_stardust_pick'
+      )
+        await rememberQqAvatar(db, group, member, avatar)
+      return new Response(reply)
     }
   }
   if (action === 'today') {

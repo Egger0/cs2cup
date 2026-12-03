@@ -29,6 +29,7 @@ const { syncLegacyProStardust, expireProStardustMatches } =
 const { placeProStardustPick, proStardustBoard, sendProStardustResults } =
   await import('../lib/pro-stardust.ts')
 const { qqCommand } = await import('../lib/qq-bot.ts')
+const { qqStardustAccuracyCard, rememberQqAvatar } = await import('../lib/qq-stardust-accuracy.ts')
 const { stardustBalance } = await import('../lib/stardust.ts')
 
 assert.deepEqual(qqCommand('<@bot> /星尘竞猜 #240 a 50'), {
@@ -44,6 +45,7 @@ assert.deepEqual(qqCommand('/星尘竞猜 240 B 1201'), {
   stake: 1201,
 })
 assert.deepEqual(qqCommand('/星尘竞猜 240 2:1 10'), { kind: 'pro_stardust_help' })
+assert.deepEqual(qqCommand('/竞猜榜'), { kind: 'pro_stardust_accuracy' })
 await assertStardustStakesMigration()
 
 const fixture = await createIdentityKernelFixture()
@@ -251,6 +253,54 @@ try {
     bot,
     group,
   })
+
+  await rememberQqAvatar(db, group, qq.member, 'http://thirdqq.qlogo.cn/qq-avatar')
+  await rememberQqAvatar(db, group, qq.member, 'https://untrusted.test/photo')
+  const name = accountId =>
+    database
+      .prepare(
+        `SELECT COALESCE(c.username, a.display_name) AS name FROM identity_account a
+       LEFT JOIN identity_password_credential c ON c.account_id = a.id WHERE a.id = ?`,
+      )
+      .get(accountId).name
+  let downloads = 0
+  globalThis.fetch = async (url, options) => {
+    downloads++
+    assert.equal(url, 'https://thirdqq.qlogo.cn/qq-avatar')
+    assert.equal(options.redirect, 'error')
+    return new Response(new Uint8Array([137, 80, 78, 71]), {
+      headers: { 'content-type': 'image/png' },
+    })
+  }
+  const screenshot = {
+    quickAction(action, { html }) {
+      assert.equal(action, 'screenshot')
+      const list = html.match(/<ol>([\s\S]*?)<\/ol>/)?.[1]
+      const entries = Array.from(
+        list.matchAll(
+          /class="name">([^<]*)<\/strong><span class="hits">([^<]*)<\/span>\s*<strong class="rate">([^<]*)/g,
+        ),
+      )
+      assert.deepEqual(
+        entries.map(entry => entry.slice(1)),
+        [
+          [name(account[1]), '1 / 1', '100%'],
+          [name(account[0]), '2 / 3', '66.7%'],
+          [name(account[2]), '0 / 1', '0%'],
+        ],
+      )
+      assert.equal(list.match(/<img /g)?.length, 1)
+      assert.match(list, /src="data:image\/png;base64,iVBORw=="/)
+      return new Response(new Uint8Array([137, 80, 78, 71]), {
+        headers: { 'content-type': 'image/png' },
+      })
+    },
+  }
+  assert.deepEqual(
+    new Uint8Array(await qqStardustAccuracyCard(db, group, screenshot)),
+    new Uint8Array([137, 80, 78, 71]),
+  )
+  assert.equal(downloads, 1)
 } finally {
   globalThis.fetch = originalFetch
   database.close()

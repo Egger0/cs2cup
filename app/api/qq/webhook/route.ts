@@ -5,8 +5,9 @@ import { cloudflareBindings, cloudflareEnvironment } from '@/lib/cloudflare-bind
 import { sendKookVoice, type KookVoiceBatchBinding } from '@/lib/kook-voice'
 import { claimQqGroupCommand, qqClubReply } from '@/lib/qq-club-commands'
 import { sendQqWelcome } from '@/lib/qq-automation'
-import { qqBotApiRequest, sendQqGroupQuery } from '@/lib/qq-bot-api'
+import { qqBotApiRequest, sendQqGroupPng, sendQqGroupQuery } from '@/lib/qq-bot-api'
 import { qqHelpPage, sendQqHelpMenu } from '@/lib/qq-help-menu'
+import { qqStardustAccuracyCard, rememberQqAvatar } from '@/lib/qq-stardust-accuracy'
 import { sendQqProMatchCard } from '@/lib/qq-today-fixtures'
 import {
   qqBotConfig,
@@ -64,13 +65,29 @@ async function processQqGroupMessage(
     await sendKookVoice(config, message, env.KOOK_BOT_TOKEN, env.BROWSER, Date.now(), batch)
     return
   }
+  if (command.kind === 'pro_stardust_accuracy') {
+    const { BROWSER, ASSETS } = cloudflareEnvironment()
+    await rememberQqAvatar(database, message.groupOpenId, message.memberOpenId, message.avatar)
+    const card = await qqStardustAccuracyCard(database, message.groupOpenId, BROWSER, ASSETS)
+    if (typeof card === 'string') await sendQqGroupQuery(config, message, card)
+    else await sendQqGroupPng(config, message, card, 'cs2-stardust-accuracy.png')
+    return
+  }
   if (command.kind === 'today_pro_matches' || command.kind === 'pro_stardust_list') {
     const { BROWSER, ASSETS } = cloudflareEnvironment()
     const kind = command.kind === 'today_pro_matches' ? 'today' : 'stardust'
+    if (kind === 'stardust')
+      await rememberQqAvatar(database, message.groupOpenId, message.memberOpenId, message.avatar)
     await sendQqProMatchCard(config, message, database, BROWSER, ASSETS, kind)
     return
   }
   const content = await qqClubReply(database, command, message.groupOpenId, message.memberOpenId)
+  if (
+    command.kind === 'check_in' ||
+    command.kind === 'bind' ||
+    command.kind === 'pro_stardust_pick'
+  )
+    await rememberQqAvatar(database, message.groupOpenId, message.memberOpenId, message.avatar)
   if (PUBLIC_QUERIES.has(command.kind)) {
     await sendQqGroupQuery(config, message, content)
   } else {
