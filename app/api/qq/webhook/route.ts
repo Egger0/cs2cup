@@ -237,13 +237,13 @@ export async function POST(request: Request) {
             !(await claimGroupCommand(
               cloudflareBindings().db,
               button.groupOpenId,
-              `interaction:${button.eventId}`,
+              `interaction:${button.interactionId}`,
             ))
           )
             return
           await qqBotApiRequest(
             config,
-            `/interactions/${encodeURIComponent(button.eventId)}`,
+            `/interactions/${encodeURIComponent(button.interactionId)}`,
             'PUT',
             { code: 0 },
           )
