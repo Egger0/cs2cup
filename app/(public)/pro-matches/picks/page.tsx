@@ -4,7 +4,7 @@ import { cloudflareBindings } from '@/lib/cloudflare-bindings'
 import { currentTimeMillis } from '@/lib/current-time'
 import { formatSiteCompactDateTime } from '@/lib/datetime'
 import { getAuthContext } from '@/lib/identity/kernel'
-import { proStardustBoard, proStardustMatches, PRO_STARDUST_MULTIPLIER } from '@/lib/pro-stardust'
+import { formatProOdds, proStardustBoard, proStardustMatches } from '@/lib/pro-stardust'
 import { approvedMember, stardustBalance } from '@/lib/stardust'
 import RefreshScores from '../RefreshScores'
 import { WinnerForm } from './WinnerForm'
@@ -32,7 +32,7 @@ export default async function ProStardustPage({
       ? Number(query.match)
       : matches[0]?.id
   const [board, eligible, balance] = await Promise.all([
-    id ? proStardustBoard(db, id, account) : null,
+    id ? proStardustBoard(db, id, account, now) : null,
     account ? approvedMember(db, account) : false,
     account ? stardustBalance(db, account) : 0,
   ])
@@ -44,7 +44,7 @@ export default async function ProStardustPage({
     <>
       <PageMasthead
         title="职业赛星尘竞猜"
-        lede="选择你看好的队伍，猜中返还 2.00 倍星尘（含本金）。"
+        lede="选择你看好的队伍，猜中按提交时锁定的赔率返还星尘（含本金）。"
         density="compact"
       />
       <div className={`wrap ${styles.shell}`}>
@@ -73,7 +73,9 @@ export default async function ProStardustPage({
                       ? '已结算'
                       : row.closesAt <= now
                         ? '已封盘'
-                        : formatSiteCompactDateTime(new Date(row.closesAt))}
+                        : row.oddsA === null
+                          ? '待赔率'
+                          : formatSiteCompactDateTime(new Date(row.closesAt))}
                   </small>
                 </Link>
               ))
@@ -98,17 +100,27 @@ export default async function ProStardustPage({
                     ? `封盘 ${formatSiteCompactDateTime(new Date(match.closesAt))}`
                     : '已封盘，等待最终赛果'}
               </p>
-              <p className={styles.muted}>胜方固定返还 {PRO_STARDUST_MULTIPLIER} 倍（含本金）。</p>
+              {open && match.oddsA !== null && match.oddsB !== null ? (
+                <p className={styles.muted}>
+                  Pinnacle 赛前赔率 · A {formatProOdds(match.oddsA)} 倍 · B{' '}
+                  {formatProOdds(match.oddsB)} 倍
+                </p>
+              ) : null}
               {board.mine ? (
                 <p>
                   {board.mine.winnerSide === null
                     ? `原比分竞猜 ${board.mine.scoreA}:${board.mine.scoreB}`
                     : `你的选择 ${board.mine.winnerSide === 'A' ? match.teamA : match.teamB}`}
                   {` · 投入 ${board.mine.stake} 星尘`}
+                  {board.mine.winnerSide === null
+                    ? ''
+                    : ` · 锁定 ${formatProOdds(board.mine.oddsMilli)} 倍`}
                   {board.mine.payout === null ? ' · 待结算' : ` · 返还 ${board.mine.payout} 星尘`}
                 </p>
               ) : open ? (
-                account ? (
+                match.oddsA === null || match.oddsB === null ? (
+                  <p>本场暂无 Pinnacle 赛前赔率，暂未开放竞猜。</p>
+                ) : account ? (
                   eligible ? (
                     balance >= 10 ? (
                       <>
@@ -136,14 +148,17 @@ export default async function ProStardustPage({
                   </p>
                 )
               ) : null}
-              <p className={styles.muted}>
-                QQ 指令「/星尘竞猜 {match.id} A 50」 · A {match.teamA} · B {match.teamB}
-              </p>
+              {open && match.oddsA !== null && match.oddsB !== null ? (
+                <p className={styles.muted}>
+                  QQ 指令「/星尘竞猜 {match.id} A 50」 · A {match.teamA} · B {match.teamB}
+                </p>
+              ) : null}
             </section>
           ) : null}
         </div>
         <p className={styles.muted}>
-          猜错会扣除投入的星尘。比赛作废或封盘后 48 小时仍未收到可确认赛果时全额退回。
+          返还取整数，舍去小数。猜错会扣除投入的星尘。比赛作废或封盘后 48
+          小时仍未收到可确认赛果时全额退回。
         </p>
         <p className={styles.muted}>
           新场次赛程及赛果来源{' '}

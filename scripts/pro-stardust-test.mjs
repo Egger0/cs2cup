@@ -121,6 +121,9 @@ try {
         3,
         Date.parse(start),
       )
+    database
+      .prepare('INSERT INTO pro_stardust_odds VALUES (?, 2000, 2000, ?, ?)')
+      .run(id, Date.parse(start), Date.parse(start))
   }
   assert.deepEqual(await sync(now), { seen: 0, updated: 0 })
   assert.equal(await proStardustBoard(db, 243, null), null)
@@ -133,17 +136,17 @@ try {
     )
     .run(account[1], group, qq.member, now)
   assert.equal(await qqAccountBound(db, account[1], group), true)
-  assert.equal(await place(qq, 'A', 11), 'ok')
+  assert.equal(await place(qq, 'A', 11), 2000)
   assert.equal(await place(qq, 'A', 11), 'duplicate')
 
   assert.equal(await place(web(0), 'A', 100), 'rejected')
-  assert.equal(await place(web(0), 'A', 50), 'ok')
+  assert.equal(await place(web(0), 'A', 50), 2000)
   assert.equal(await place(web(1), 'B', 50), 'duplicate')
-  assert.equal(await place(web(2), 'B', 10), 'ok')
-  assert.equal(await place(web(0), 'A', 10, 241), 'ok')
-  assert.equal(await place(web(0), 'A', 10, 242), 'ok')
+  assert.equal(await place(web(2), 'B', 10), 2000)
+  assert.equal(await place(web(0), 'A', 10, 241), 2000)
+  assert.equal(await place(web(0), 'A', 10, 242), 2000)
   assert.equal(await place(web(2), 'A', 10, 242, Date.parse(start)), 'rejected')
-  assert.equal(await place(web(0), 'A', 10, 244), 'ok')
+  assert.equal(await place(web(0), 'A', 10, 244), 2000)
 
   const guard = database
     .prepare("SELECT sql FROM sqlite_schema WHERE name = 'pro_stardust_pick_guard'")
@@ -253,6 +256,4 @@ try {
   database.close()
 }
 
-console.log(
-  'Professional Stardust fixed winner payout, legacy settlement, binding and delivery passed',
-)
+console.log('Professional Stardust locked odds, legacy settlement, binding and delivery passed')
