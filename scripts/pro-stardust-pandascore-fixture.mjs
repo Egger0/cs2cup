@@ -6,6 +6,7 @@ import {
   sendProStardustResults,
 } from '../lib/pro-stardust.ts'
 import { PANDA_STARDUST_START, syncPandaStardust } from '../lib/pro-stardust-pandascore.ts'
+import { syncPinnacleStardust } from '../lib/pro-stardust-pinnacle.ts'
 import { finishProStardustMatch } from '../lib/pro-stardust-sync.ts'
 
 export async function assertPandaStardustCutover({
@@ -39,7 +40,11 @@ export async function assertPandaStardustCutover({
   }
   let upcoming = [
     panda,
-    { ...panda, id: 301 },
+    {
+      ...panda,
+      id: 301,
+      scheduled_at: new Date(Date.parse(scheduledAt) + 3 * 60 * 60_000).toISOString(),
+    },
     { ...panda, id: 302, scheduled_at: new Date(midnight - 15_000).toISOString() },
   ]
   let terminal = []
@@ -83,7 +88,10 @@ export async function assertPandaStardustCutover({
     3,
     Date.parse(scheduledAt),
   )
-  assert.equal(await place(web(0), 'A', 10, 299, midnight - 90_000), 'ok')
+  database
+    .prepare('INSERT INTO pro_stardust_odds VALUES (299, 2000, 2000, ?, ?)')
+    .run(Date.parse(scheduledAt), Date.parse(scheduledAt))
+  assert.equal(await place(web(0), 'A', 10, 299, midnight - 90_000), 2000)
   await syncPanda(midnight - 60_000)
   assert.equal(pandaCalls, 3)
   assert.equal((await proStardustBoard(db, 299, account[0])).mine.payout, null)
@@ -114,10 +122,61 @@ export async function assertPandaStardustCutover({
     .run('larger-qq-balance', account[1], 1100, 'Test stakes above old limit', midnight)
   const webStake = 145
   const qqStake = 1201
+  assert.equal(await place(web(0), 'A', webStake, pandaWinner, midnight), 'odds')
+  const market = (start, price) => ({
+    kind: 'game',
+    start_time: start,
+    status: 'scheduled',
+    live: false,
+    participants: [
+      { id: 'b', name: 'Bravo Esports' },
+      { id: 'a', name: 'Team Alpha' },
+    ],
+    books: [
+      {
+        key: 'pinnacle',
+        markets: [
+          {
+            key: 'moneyline',
+            period: 'game',
+            main: true,
+            updated_at: new Date(midnight - 1000).toISOString(),
+            outcomes: [
+              { participant_id: 'a', price },
+              { participant_id: 'b', price: '2.250' },
+            ],
+          },
+        ],
+      },
+    ],
+  })
+  const refreshOdds = (price, at = midnight) =>
+    syncPinnacleStardust(db, 'local-key', at, async (url, { headers }) => {
+      assert.equal(url.searchParams.get('books'), 'pinnacle')
+      assert.equal(headers.Authorization, 'Bearer local-key')
+      return Response.json({
+        events: [market(scheduledAt, price), market(upcoming[1].scheduled_at, '1.755')],
+      })
+    })
+  assert.deepEqual(await refreshOdds('1.685'), { checked: 2, quoted: 2 })
+  assert.equal((await proStardustBoard(db, pandaWinner, null, midnight)).match.oddsB, 2250)
   assert.equal(await place(web(0), 'A', 146, pandaWinner, midnight), 'rejected')
-  assert.equal(await place(web(0), 'A', webStake, pandaWinner, midnight), 'ok')
+  assert.equal(await place(web(0), 'A', webStake, pandaWinner, midnight), 1685)
   assert.equal(await place(web(0), 'A', 10, pandaCanceled, midnight), 'rejected')
-  assert.equal(await place(qq, 'A', qqStake, pandaCanceled, midnight), 'ok')
+  assert.equal(await place(qq, 'A', qqStake, pandaCanceled, midnight), 1755)
+  assert.equal(await place(web(2), 'B', 10, pandaWinner, midnight + 20 * 60_000), 'odds')
+  await refreshOdds('1.875', midnight + 15 * 60_000)
+  assert.equal(
+    (await proStardustBoard(db, pandaWinner, account[0], midnight + 15 * 60_000)).mine.oddsMilli,
+    1685,
+  )
+  await syncPinnacleStardust(db, 'local-key', midnight + 16 * 60_000, async () =>
+    Response.json({ events: [] }),
+  )
+  assert.equal(
+    (await proStardustBoard(db, pandaWinner, null, midnight + 16 * 60_000)).match.oddsA,
+    null,
+  )
 
   upcoming = []
   const resolvedAt = midnight + 63 * 60_000
@@ -142,9 +201,9 @@ export async function assertPandaStardustCutover({
   terminal[0] = { ...finishPanda, winner_id: 17 }
   await syncPanda(resolvedAt + 60_000, true)
   assert.equal(pandaCalls, 12)
-  assert.equal((await proStardustBoard(db, pandaWinner, account[0])).mine.payout, webStake * 2)
+  assert.equal((await proStardustBoard(db, pandaWinner, account[0])).mine.payout, 244)
   assert.equal(messages.length, initialMessages + 2)
-  assert.match(messages[initialMessages + 1], /返还 290 星尘/)
+  assert.match(messages[initialMessages + 1], /返还 244 星尘/)
   await syncPanda(resolvedAt + 120_000)
   assert.equal(messages.length, initialMessages + 2)
   assert.deepEqual(await sync(resolvedAt + 120_000), { seen: 0, updated: 0 })

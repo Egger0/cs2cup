@@ -9,6 +9,7 @@ import { sendQqScoreResults } from './lib/qq-score-picks'
 import { sendProStardustResults } from './lib/pro-stardust'
 import { expireProStardustMatches, syncLegacyProStardust } from './lib/pro-stardust-sync'
 import { syncPandaStardust, type PandaStardustUpdate } from './lib/pro-stardust-pandascore'
+import { syncPinnacleStardust } from './lib/pro-stardust-pinnacle'
 import { validFixtureSignature } from './lib/pro-fixtures'
 import {
   PRO_FIXTURE_CRON,
@@ -28,6 +29,7 @@ interface WorkerEnvironment {
   CS2CUP_MEDIA?: ProFixtureLogoBucket
   PANDASCORE_TOKEN?: string
   CITO_API_KEY?: string
+  DINO_API_KEY?: string
   PRO_FIXTURES_PUBLIC_KEY?: string
   QQ_BOT_APP_ID?: string
   QQ_BOT_APP_SECRET?: string
@@ -224,6 +226,18 @@ const worker = {
           sendQqScoreResults(config, environment.CS2CUP_DB, groupOpenId, controller.scheduledTime),
           sendProStardustResults(environment.CS2CUP_DB, config, groupOpenId),
         ])
+      }
+      const dinoKey = environment.DINO_API_KEY?.trim()
+      if (dinoKey && environment.CS2CUP_DB && date.getUTCMinutes() % 15 === 0) {
+        try {
+          const result = await syncPinnacleStardust(environment.CS2CUP_DB, dinoKey)
+          if (result) console.log('[pro-stardust] Pinnacle sync', result)
+        } catch (error) {
+          console.error(
+            '[pro-stardust] Pinnacle sync failed',
+            (error instanceof Error ? error.message : 'unknown').replaceAll(dinoKey, '[redacted]'),
+          )
+        }
       }
       return
     }

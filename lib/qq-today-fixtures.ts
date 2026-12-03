@@ -3,7 +3,7 @@ import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import { proEventLabel, proStageLabel } from './pro-fixture-labels.ts'
 import { listProFixtures, proFixtureTeamLogos, proTeamLogoHref } from './pro-fixtures.ts'
 import type { ProFixture, ProTeam } from './pro-fixtures.ts'
-import { openQqProStardustMatches, PRO_STARDUST_MULTIPLIER } from './pro-stardust.ts'
+import { formatProOdds, openQqProStardustMatches } from './pro-stardust.ts'
 import type { QqGroupMessage } from './qq-bot.ts'
 import { sendQqGroupPng, sendQqGroupQuery, type QqBotApiConfig } from './qq-bot-api.ts'
 import { resolveSiteOrigin } from './site-config.ts'
@@ -27,12 +27,12 @@ const score = (match: ProFixture) => match.score?.join(' : ') ?? 'vs'
 const latestScreenshots = new Map<'today' | 'stardust', { key: string; image: ArrayBuffer }>()
 
 function teamMarkup(
-  team: { name: string; logo: string | null },
+  team: { name: string; logo: string | null; odds?: number },
   base: string,
   side: 'left' | 'right',
   option?: 'A' | 'B',
 ) {
-  return `<span class="team ${side}"><span class="logo">${team.logo ? `<img src="${base}${team.logo}" alt="" onerror="this.remove()">` : ''}</span><span class="team-name">${option ? `<small>${option} 队</small>` : ''}<strong>${escape(team.name)}</strong></span></span>`
+  return `<span class="team ${side}"><span class="logo">${team.logo ? `<img src="${base}${team.logo}" alt="" onerror="this.remove()">` : ''}</span><span class="team-name">${option ? `<small>${option} 队${team.odds === undefined ? '' : ` · ${formatProOdds(team.odds)} 倍`}</small>` : ''}<strong>${escape(team.name)}</strong></span></span>`
 }
 
 const cardTeam = (team: ProTeam) => ({ name: team.name, logo: proTeamLogoHref(team) })
@@ -44,7 +44,7 @@ interface FixtureCardRow {
   time: string | null
   status: string
   statusClass?: ProFixture['status']
-  teams: [ReturnType<typeof cardTeam>, ReturnType<typeof cardTeam>]
+  teams: [Parameters<typeof teamMarkup>[0], Parameters<typeof teamMarkup>[0]]
   label: string
   bestOf: number
 }
@@ -232,7 +232,7 @@ export async function proStardustMatchCard(
   const base = resolveSiteOrigin()
   const hasMore = openMatches.length > pageSize
   const example = `示例 /星尘竞猜 ${first.id} A 50`
-  const payout = `猜中返还 ${PRO_STARDUST_MULTIPLIER} 倍（含本金）`
+  const payout = 'Pinnacle 赛前赔率 · 提交时锁定'
   if (browser) {
     const { fixtures, syncedAt } = await listProFixtures(database, now)
     const byId = new Map(fixtures.map(fixture => [fixture.external_id, fixture]))
@@ -245,8 +245,8 @@ export async function proStardustMatchCard(
         time: formatSiteCompactDateTime(match.closesAt),
         status: '可竞猜',
         teams: [
-          { name: match.teamA, logo: logo(match.teamAId) },
-          { name: match.teamB, logo: logo(match.teamBId) },
+          { name: match.teamA, logo: logo(match.teamAId), odds: match.oddsA },
+          { name: match.teamB, logo: logo(match.teamBId), odds: match.oddsB },
         ],
         label: `#${match.id}`,
         bestOf: match.bestOf,
@@ -279,7 +279,7 @@ export async function proStardustMatchCard(
     '职业赛星尘竞猜 · 北京时间',
     ...matches.map(
       match =>
-        `#${match.id} A ${match.teamA} vs B ${match.teamB} · ${formatSiteCompactDateTime(match.closesAt)}`,
+        `#${match.id} A ${match.teamA} ${formatProOdds(match.oddsA)} 倍 vs B ${match.teamB} ${formatProOdds(match.oddsB)} 倍 · ${formatSiteCompactDateTime(match.closesAt)}`,
     ),
     `${example}。${payout}。`,
     ...(hasMore ? [`更多场次 ${base}/pro-matches/picks`] : []),

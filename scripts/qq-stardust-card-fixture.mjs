@@ -25,7 +25,11 @@ export async function assertStardustPickCard({
     `)
     const pandaIds = [fixture.external_id, fixture.external_id + 20, null, null, null, null]
     for (const [i, pandaId] of pandaIds.entries()) {
-      insert.run(9801 + i, now + (i + 1) * 60_000, pandaId)
+      const closesAt = now + (i + 1) * 60_000
+      insert.run(9801 + i, closesAt, pandaId)
+      database
+        .prepare('INSERT INTO pro_stardust_odds VALUES (?, 1685, 2250, ?, ?)')
+        .run(9801 + i, closesAt, closesAt)
     }
     await saveProFixtureSnapshot(db, {
       syncedAt: now + 1,
@@ -52,7 +56,7 @@ export async function assertStardustPickCard({
 
     env.BROWSER = { quickAction: () => new Response(null, { status: 503 }) }
     const fallback = await send('/星尘竞猜')
-    assert.match(fallback.content, /#9801 A Bravo vs B A & B/)
+    assert.match(fallback.content, /#9801 A Bravo 1\.685 倍 vs B A & B 2\.25 倍/)
     assert.match(fallback.content, /\/星尘竞猜 9801 A 50/)
     assert.match(fallback.content, /更多场次 https?:\/\/.*\/pro-matches\/picks/)
     assert.doesNotMatch(fallback.content, /#9806/)
@@ -70,17 +74,17 @@ export async function assertStardustPickCard({
         const first = html.match(/<div class="match pick">[\s\S]*?<\/section>/)?.[0]
         assert.match(
           first,
-          /\/api\/pro-fixtures\/logos\/2\/[a-f0-9]{16}[^\n]*<small>A 队<\/small><strong>Bravo<\/strong>/,
+          /\/api\/pro-fixtures\/logos\/2\/[a-f0-9]{16}[^\n]*<small>A 队 · 1\.685 倍<\/small><strong>Bravo<\/strong>/,
         )
         assert.match(
           first,
-          /\/api\/pro-fixtures\/logos\/1\/[a-f0-9]{16}[^\n]*<small>B 队<\/small><strong>A &amp; B<\/strong>/,
+          /\/api\/pro-fixtures\/logos\/1\/[a-f0-9]{16}[^\n]*<small>B 队 · 2\.25 倍<\/small><strong>A &amp; B<\/strong>/,
         )
         assert.match(first, /#9801/)
         assert.equal(html.match(/\/api\/pro-fixtures\/logos\/2\/[a-f0-9]{16}/g)?.length, 2)
         assert.equal(html.match(/\/api\/pro-fixtures\/logos\/1\/[a-f0-9]{16}/g)?.length, 2)
         assert.match(html, /\/星尘竞猜 9801 A 50/)
-        assert.match(html, /猜中返还 2\.00 倍/)
+        assert.match(html, /Pinnacle 赛前赔率 · 提交时锁定/)
         assert.match(html, /最近 5 场 · 更多见官网/)
         assert.equal(html.match(/class="match pick"/g)?.length, 5)
         assert.doesNotMatch(html, /#9806/)

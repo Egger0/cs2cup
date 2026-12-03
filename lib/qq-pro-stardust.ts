@@ -1,6 +1,6 @@
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import type { QqCommand } from './qq-bot.ts'
-import { placeProStardustPick, PRO_PICK_MESSAGES } from './pro-stardust.ts'
+import { placeProStardustPick, proPickConfirmation, PRO_PICK_MESSAGES } from './pro-stardust.ts'
 
 export const QQ_BINDING_HINT = '请先发送“/绑定 你的用户名”。'
 
@@ -31,6 +31,7 @@ export async function qqProStardustReply(
 ) {
   if (command.kind === 'pro_stardust_pick') {
     const result = await placeProStardustPick(database, { ...command, group, member })
+    if (typeof result === 'number') return proPickConfirmation(result, command.stake)
     return result === 'unbound' ? QQ_BINDING_HINT : PRO_PICK_MESSAGES[result]
   }
   if (command.kind === 'pro_stardust_help') {

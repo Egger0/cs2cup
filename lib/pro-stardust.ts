@@ -3,10 +3,17 @@ import { PANDA_STARDUST_START } from './pro-stardust-pandascore.ts'
 import { deliverQqGroupMessage, type QqGroupDelivery } from './qq-bot-api.ts'
 
 export const PRO_STARDUST_MIN = 10
-export const PRO_STARDUST_MULTIPLIER = '2.00'
+const MATCH_COLUMNS = `m.id, event, team_a AS teamA, team_b AS teamB, best_of AS bestOf,
+  min(m.closes_at, COALESCE(o.closes_at, m.closes_at)) AS closesAt,
+  settled_at AS settledAt, score_a AS scoreA, score_b AS scoreB,`
+const MATCH_ODDS = `CASE WHEN o.valid_until > ? THEN o.odds_a END AS oddsA,
+  CASE WHEN o.valid_until > ? THEN o.odds_b END AS oddsB`
+const MATCH_FROM =
+  'FROM pro_stardust_match AS m LEFT JOIN pro_stardust_odds AS o ON o.match_id = m.id'
 
-const MATCH_COLUMNS = `id, event, team_a AS teamA, team_b AS teamB, best_of AS bestOf,
-  closes_at AS closesAt, settled_at AS settledAt, score_a AS scoreA, score_b AS scoreB`
+export function formatProOdds(oddsMilli: number) {
+  return (oddsMilli / 1000).toFixed(3).replace(/0$/, '')
+}
 
 const QQ_VIEWER = `FROM qq_account_link AS viewer
   JOIN identity_account AS account ON account.id = viewer.account_id AND account.status = 'active'
@@ -22,20 +29,22 @@ export interface ProStardustMatch {
   settledAt: number | null
   scoreA: number | null
   scoreB: number | null
+  oddsA: number | null
+  oddsB: number | null
 }
 
 export async function proStardustMatches(database: IdentityDatabase, now = Date.now()) {
   const { results } = await database
     .prepare(
-      `SELECT ${MATCH_COLUMNS} FROM pro_stardust_match AS m
-     WHERE (closes_at >= ? OR (settled_at IS NULL AND closes_at < ?))
-       AND (pandascore_id IS NOT NULL OR settled_at IS NULL OR closes_at < ?
+      `SELECT ${MATCH_COLUMNS} ${MATCH_ODDS} ${MATCH_FROM}
+     WHERE (m.closes_at >= ? OR (settled_at IS NULL AND m.closes_at < ?))
+       AND (pandascore_id IS NOT NULL OR settled_at IS NULL OR m.closes_at < ?
          OR EXISTS (SELECT 1 FROM pro_stardust_pick WHERE match_id = m.id))
-     ORDER BY CASE WHEN settled_at IS NULL AND closes_at > ? THEN 0 ELSE 1 END,
-              CASE WHEN closes_at > ? THEN closes_at ELSE -closes_at END
+     ORDER BY CASE WHEN settled_at IS NULL AND closesAt > ? THEN 0 ELSE 1 END,
+              CASE WHEN closesAt > ? THEN closesAt ELSE -closesAt END
      LIMIT 80`,
     )
-    .bind(now - 7 * 86400_000, now, PANDA_STARDUST_START, now, now)
+    .bind(now, now, now - 7 * 86400_000, now, PANDA_STARDUST_START, now, now)
     .all<ProStardustMatch>()
   return results
 }
@@ -44,16 +53,18 @@ export async function proStardustBoard(
   database: IdentityDatabase,
   matchId: number,
   accountId: string | null,
+  now = Date.now(),
 ) {
   const [match, mine] = await Promise.all([
     database
-      .prepare(`SELECT ${MATCH_COLUMNS} FROM pro_stardust_match WHERE id = ?`)
-      .bind(matchId)
+      .prepare(`SELECT ${MATCH_COLUMNS} ${MATCH_ODDS} ${MATCH_FROM} WHERE m.id = ?`)
+      .bind(now, now, matchId)
       .first<ProStardustMatch>(),
     accountId
       ? database
           .prepare(
-            `SELECT winner_side AS winnerSide, score_a AS scoreA, score_b AS scoreB, stake, payout
+            `SELECT winner_side AS winnerSide, score_a AS scoreA, score_b AS scoreB, stake, payout,
+                    odds_milli AS oddsMilli
        FROM pro_stardust_pick WHERE match_id = ? AND account_id = ?`,
           )
           .bind(matchId, accountId)
@@ -63,6 +74,7 @@ export async function proStardustBoard(
             scoreB: number
             stake: number
             payout: number | null
+            oddsMilli: number
           }>()
       : null,
   ])
@@ -90,26 +102,34 @@ export async function placeProStardustPick(
     try {
       const inserted = await database
         .prepare(
-          `INSERT INTO pro_stardust_pick (match_id, account_id, score_a, score_b, winner_side, stake, placed_at)
-       SELECT ?, viewer.account_id, 0, 0, ?, ?, ?
+          `INSERT INTO pro_stardust_pick
+         (match_id, account_id, score_a, score_b, winner_side, stake, placed_at, odds_milli)
+       SELECT ?, viewer.account_id, 0, 0, ?, ?, ?,
+         COALESCE((SELECT CASE ? WHEN 'A' THEN odds_a ELSE odds_b END
+                   FROM pro_stardust_odds WHERE match_id = ? AND valid_until > ? AND closes_at > ?), 0)
        ${qq ? QQ_VIEWER : 'FROM (SELECT ? AS account_id) AS viewer WHERE 1'}
        AND NOT EXISTS (
          SELECT 1 FROM pro_stardust_pick AS p WHERE p.match_id = ? AND p.account_id = viewer.account_id
        )
-       RETURNING account_id`,
+       RETURNING odds_milli AS oddsMilli`,
         )
         .bind(
           matchId,
           winnerSide,
           stake,
           now,
+          winnerSide,
+          matchId,
+          now,
+          now,
           ...(qq ? [input.group, input.member] : [input.accountId]),
           matchId,
         )
-        .first()
-      if (inserted) return 'ok'
+        .first<{ oddsMilli: number }>()
+      if (inserted) return inserted.oddsMilli
     } catch (error) {
       if (/pro stardust pick rejected/.test(String(error))) return 'rejected'
+      if (/pro_stardust_pick_odds/.test(String(error))) return 'odds'
       throw error
     }
   }
@@ -122,11 +142,15 @@ export async function placeProStardustPick(
 }
 
 export const PRO_PICK_MESSAGES = {
-  ok: '胜方竞猜已记录。',
   invalid: '请选择 A 或 B，并填写不少于 10 的整数星尘。',
   duplicate: '你已经参与过这场比赛的竞猜。',
   rejected: '竞猜已截止、成员资格未通过，或星尘不足。',
+  odds: '本场暂无有效的 Pinnacle 赛前赔率，请稍后再试。',
 } as const
+
+export function proPickConfirmation(oddsMilli: number, stake: number) {
+  return `竞猜已记录，锁定 ${formatProOdds(oddsMilli)} 倍，猜中返还 ${Math.floor((stake * oddsMilli) / 1000)} 星尘（含本金）。`
+}
 
 export async function openQqProStardustMatches(
   database: IdentityDatabase,
@@ -135,15 +159,17 @@ export async function openQqProStardustMatches(
 ) {
   const { results } = await database
     .prepare(
-      `SELECT id, event, team_a AS teamA, team_b AS teamB, best_of AS bestOf,
-              closes_at AS closesAt, pandascore_id AS pandaId, team_a_id AS teamAId, team_b_id AS teamBId
-       FROM pro_stardust_match
-       WHERE settled_at IS NULL AND closes_at > ?
-       ORDER BY closes_at, id LIMIT ?`,
+      `SELECT ${MATCH_COLUMNS} o.odds_a AS oddsA, o.odds_b AS oddsB,
+              pandascore_id AS pandaId, team_a_id AS teamAId, team_b_id AS teamBId
+       ${MATCH_FROM}
+       WHERE settled_at IS NULL AND m.closes_at > ? AND o.closes_at > ? AND o.valid_until > ?
+       ORDER BY closesAt, m.id LIMIT ?`,
     )
-    .bind(now, limit)
+    .bind(now, now, now, limit)
     .all<
-      Pick<ProStardustMatch, 'id' | 'event' | 'teamA' | 'teamB' | 'bestOf' | 'closesAt'> & {
+      ProStardustMatch & {
+        oddsA: number
+        oddsB: number
         pandaId: number | null
         teamAId: string
         teamBId: string
@@ -158,7 +184,7 @@ export async function qqProStardustBoard(database: IdentityDatabase, matchId: nu
   const { match } = board
   const title = `职业赛星尘榜 #${matchId}\nA ${match.teamA} vs B ${match.teamB}`
   if (match.settledAt === null) {
-    return `${title}\n待结算 · 猜中胜方返还 ${PRO_STARDUST_MULTIPLIER} 倍（含本金）。`
+    return `${title}\n待结算 · 猜中按每笔锁定的赔率返还星尘（含本金）。`
   }
   if (match.scoreA === null || match.scoreB === null) return title + '\n比赛作废，星尘已全额退回。'
   const winnerSide = match.scoreA > match.scoreB ? 'A' : 'B'

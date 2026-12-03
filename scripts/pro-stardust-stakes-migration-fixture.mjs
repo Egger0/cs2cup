@@ -48,6 +48,12 @@ export async function assertStardustStakesMigration() {
     database.exec('COMMIT')
 
     assert.deepEqual([picks(), balances(), pending()], before)
+    database.exec(await readMigration('0067_pro_stardust_pinnacle.sql'))
+    assert.deepEqual(
+      picks().map(row => row.odds_milli),
+      [2000, 2000],
+    )
+    assert.deepEqual([balances(), pending()], before.slice(1))
     assert.deepEqual(database.prepare('PRAGMA foreign_key_check').all(), [])
     database.exec(
       'UPDATE pro_stardust_match SET settled_at = 3100, score_a = 2, score_b = 0 WHERE id = 501',
