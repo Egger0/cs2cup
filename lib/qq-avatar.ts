@@ -22,6 +22,7 @@ export async function rememberQqAvatar(
   group: string,
   member: string,
   value: unknown,
+  missingOnly = false,
 ) {
   const url = avatarAddress(value)
   if (!url) return
@@ -29,9 +30,9 @@ export async function rememberQqAvatar(
     await db
       .prepare(
         `UPDATE qq_account_link SET avatar_url = ? WHERE group_openid = ? AND member_openid = ?
-       AND avatar_url IS NOT ?`,
+       AND avatar_url IS NOT ? AND (? = 0 OR avatar_url IS NULL)`,
       )
-      .bind(url, group, member, url)
+      .bind(url, group, member, url, Number(missingOnly))
       .run()
   } catch {
     console.warn('[qq-bot] could not save member avatar')

@@ -26,6 +26,10 @@ export async function POST(request: Request) {
   }
 
   const { db } = cloudflareBindings()
+  if (action === 'fill-avatar' && typeof member === 'string' && member) {
+    await rememberQqAvatar(db, group, member, avatar, true)
+    return new Response(null, { status: 204 })
+  }
   if (action === 'claim' && typeof id === 'string' && id) {
     return new Response(null, { status: (await claimQqGroupCommand(db, group, id)) ? 204 : 409 })
   }
