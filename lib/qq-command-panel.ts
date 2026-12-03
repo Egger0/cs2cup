@@ -12,7 +12,7 @@ const COMMAND_PANEL = {
     { type: 'command', name: '/kook', desc: '查看电竞社 KOOK 语音频道人数' },
     { type: 'command', name: '/星尘', desc: '查看今日签到和星尘余额' },
     { type: 'command', name: '/星尘竞猜', desc: '参与职业赛胜负竞猜' },
-    { type: 'command', name: '/竞猜榜', desc: '查看职业赛竞猜命中率' },
+    { type: 'command', name: '/赛事竞猜榜', desc: '查看职业赛竞猜准确率' },
     { type: 'command', name: '/改枪码 武器', desc: '查看三角洲热门改枪码' },
     { type: 'command', name: '/绑定 用户名', desc: '首次关联网站账号' },
     { type: 'command', name: '/解绑', desc: '解除当前 QQ 绑定' },
