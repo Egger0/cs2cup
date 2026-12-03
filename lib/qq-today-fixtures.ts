@@ -1,24 +1,24 @@
+import {
+  cardScreenshot,
+  type CardAssets,
+  type ProMatchScreenshotBrowser,
+} from './qq-card-screenshot.ts'
 import { formatSiteCompactDateTime, formatSiteTime, siteDayKey } from './datetime.ts'
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import { proEventLabel, proStageLabel } from './pro-fixture-labels.ts'
 import { listProFixtures, proFixtureTeamLogos, proTeamLogoHref } from './pro-fixtures.ts'
 import type { ProFixture, ProTeam } from './pro-fixtures.ts'
 import { formatProOdds, openQqProStardustMatches } from './pro-stardust.ts'
+
 import type { QqGroupMessage } from './qq-bot.ts'
 import { sendQqGroupPng, sendQqGroupQuery, type QqBotApiConfig } from './qq-bot-api.ts'
+import {
+  listTodaySupporters,
+  todaySupporterMarkup,
+  todaySupporterStyles,
+  todaySupportKey,
+} from './qq-today-supporters.ts'
 import { resolveSiteOrigin } from './site-config.ts'
-
-export interface ProMatchScreenshotBrowser {
-  quickAction(
-    action: 'screenshot',
-    options: {
-      html: string
-      viewport: { width: number; height: number; deviceScaleFactor: number }
-      screenshotOptions: { fullPage: boolean }
-      gotoOptions: { waitUntil: 'networkidle0'; timeout: number }
-    },
-  ): Promise<Response>
-}
 
 const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
 export const escapeCardText = (value: string) =>
@@ -26,9 +26,6 @@ export const escapeCardText = (value: string) =>
 const escape = escapeCardText
 const statusLabel = { upcoming: '未开赛', running: '进行中', finished: '已完赛' }
 const score = (match: ProFixture) => match.score?.join(' : ') ?? 'vs'
-type ScreenshotKind = 'today' | 'stardust' | 'accuracy'
-const latestScreenshots = new Map<ScreenshotKind, { key: string; image: ArrayBuffer }>()
-
 function teamMarkup(
   team: { name: string; logo: string | null; odds?: number },
   base: string,
@@ -50,6 +47,7 @@ interface FixtureCardRow {
   teams: [Parameters<typeof teamMarkup>[0], Parameters<typeof teamMarkup>[0]]
   label: string
   bestOf: number
+  supporters?: [string, string]
 }
 
 function fixtureCardMarkup(
@@ -67,12 +65,15 @@ function fixtureCardMarkup(
   const groups = new Map<string, string[]>()
   for (const match of rows) {
     const [a, b] = match.teams
+    const [left, right] = match.supporters ?? ['', '']
     const section = groups.get(match.event) ?? []
-    section.push(`<div class="match${card.showPickOptions ? ' pick' : ''}">
+    section.push(`<div class="match${card.showPickOptions ? ' pick' : ''}${left || right ? ' has-supporters' : ''}">
       <div class="kickoff"><time>${escape(match.time ?? '')}</time><span${match.statusClass ? ` class="${match.statusClass}"` : ''}>${escape(match.status)}</span></div>
       ${teamMarkup(a, base, 'left', card.showPickOptions ? 'A' : undefined)}
       <div class="result"><b>${escape(match.label)}</b><small>BO${match.bestOf}</small></div>
       ${teamMarkup(b, base, 'right', card.showPickOptions ? 'B' : undefined)}
+      ${left ? `<div class="supporters left${a.logo ? ' with-logo' : ''}">${left}</div>` : ''}
+      ${right ? `<div class="supporters right${b.logo ? ' with-logo' : ''}">${right}</div>` : ''}
     </div>`)
     groups.set(match.event, section)
   }
@@ -97,6 +98,7 @@ section{background:#fffdf7;border:1px solid #dcd7cb;border-radius:12px;margin-to
 h2{margin:0;background:#eee7dc;border-bottom:1px solid #dcd7cb;padding:8px 12px;color:#633b31;font-weight:750;font-size:14px;overflow-wrap:anywhere}
 .match{display:grid;grid-template-columns:60px minmax(0,1fr) 56px minmax(0,1fr);gap:8px;align-items:center;min-height:60px;padding:8px 12px}
 .match.pick{grid-template-columns:74px minmax(0,1fr) 88px minmax(0,1fr)}
+${todaySupporterStyles}
 .match+.match{border-top:1px solid #e9e4da}
 .kickoff{display:grid;gap:3px;border-right:1px solid #e4dfd5;padding-right:7px}
 .kickoff time{font-weight:800;font-variant-numeric:tabular-nums}
@@ -130,6 +132,7 @@ export function todayFixturesMarkup(
   syncedAt: number,
   base: string,
   font?: string,
+  supporters?: Map<string, string>,
 ) {
   return fixtureCardMarkup(
     fixtures.map(match => ({
@@ -140,6 +143,12 @@ export function todayFixturesMarkup(
       teams: [cardTeam(match.teams[0]), cardTeam(match.teams[1])],
       label: score(match),
       bestOf: match.best_of,
+      supporters: [
+        supporters?.get(todaySupportKey(match.external_id, match.teams[0].id, match.teams[1].id)) ??
+          '',
+        supporters?.get(todaySupportKey(match.external_id, match.teams[1].id, match.teams[0].id)) ??
+          '',
+      ],
     })),
     {
       title: 'CS2 今日职业赛程',
@@ -152,43 +161,9 @@ export function todayFixturesMarkup(
   )
 }
 
-export type CardAssets = { fetch(request: Request): Promise<Response> }
-
-export async function cardScreenshot(
-  browser: ProMatchScreenshotBrowser | undefined,
-  assets: CardAssets | undefined,
-  base: string,
-  kind: ScreenshotKind,
-  key: string,
-  markup: (font?: string) => string | Promise<string>,
-) {
-  if (!browser) return
-  const cached = latestScreenshots.get(kind)
-  if (cached?.key === key) return cached.image
-  try {
-    const asset = await assets?.fetch(new Request(`${base}/fonts/noto-serif-sc-display.woff2`))
-    const font = asset?.ok ? Buffer.from(await asset.arrayBuffer()).toString('base64') : undefined
-    const screenshot = await browser.quickAction('screenshot', {
-      html: await markup(font),
-      viewport: { width: 560, height: 320, deviceScaleFactor: 1.5 },
-      screenshotOptions: { fullPage: true },
-      gotoOptions: { waitUntil: 'networkidle0', timeout: 8000 },
-    })
-    if (!screenshot.ok || !screenshot.headers.get('content-type')?.startsWith('image/png')) {
-      throw new Error(`Browser screenshot failed with HTTP ${screenshot.status}`)
-    }
-    const image = await screenshot.arrayBuffer()
-    if (image.byteLength > 3_500_000) throw new Error('Match screenshot exceeds QQ upload limit')
-    latestScreenshots.set(kind, { key, image })
-    return image
-  } catch (error) {
-    console.warn(`[qq-bot] ${kind} match screenshot unavailable`, error)
-    return undefined
-  }
-}
-
 export async function todayProMatchCard(
   database: IdentityDatabase,
+  group: string,
   browser: ProMatchScreenshotBrowser | undefined,
   assets: CardAssets | undefined,
   now = Date.now(),
@@ -202,9 +177,29 @@ export async function todayProMatchCard(
       : `今天（${day}）暂无已确认的 S 级职业赛。`
   }
   const base = resolveSiteOrigin()
-  const image = await cardScreenshot(browser, assets, base, 'today', `${day}:${syncedAt}`, font =>
-    todayFixturesMarkup(today, day, syncedAt, base, font),
-  )
+  let picks: Awaited<ReturnType<typeof listTodaySupporters>> = []
+  if (browser) {
+    try {
+      picks = await listTodaySupporters(
+        database,
+        group,
+        today.map(match => match.external_id),
+      )
+    } catch {
+      console.warn('[qq-bot] today supporter lookup unavailable')
+    }
+  }
+  const key = JSON.stringify([
+    group,
+    day,
+    syncedAt,
+    picks.length ? Math.floor(now / 600_000) : null,
+    picks,
+  ])
+  const image = await cardScreenshot(browser, assets, base, 'today', key, async font => {
+    const supporters = await todaySupporterMarkup(picks)
+    return todayFixturesMarkup(today, day, syncedAt, base, font, supporters)
+  })
   return (
     image ??
     [
@@ -297,8 +292,10 @@ export async function sendQqProMatchCard(
   assets: CardAssets | undefined,
   kind: 'today' | 'stardust',
 ) {
-  const buildCard = kind === 'today' ? todayProMatchCard : proStardustMatchCard
-  const card = await buildCard(database, browser, assets)
+  const card =
+    kind === 'today'
+      ? await todayProMatchCard(database, message.groupOpenId, browser, assets)
+      : await proStardustMatchCard(database, browser, assets)
   if (typeof card === 'string') return sendQqGroupQuery(config, message, card)
   return sendQqGroupPng(
     config,

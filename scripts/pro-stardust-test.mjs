@@ -29,7 +29,8 @@ const { syncLegacyProStardust, expireProStardustMatches } =
 const { placeProStardustPick, proStardustBoard, sendProStardustResults } =
   await import('../lib/pro-stardust.ts')
 const { qqCommand } = await import('../lib/qq-bot.ts')
-const { qqStardustAccuracyCard, rememberQqAvatar } = await import('../lib/qq-stardust-accuracy.ts')
+const { qqStardustAccuracyCard } = await import('../lib/qq-stardust-accuracy.ts')
+const { rememberQqAvatar } = await import('../lib/qq-avatar.ts')
 const { stardustBalance } = await import('../lib/stardust.ts')
 
 assert.deepEqual(qqCommand('<@bot> /星尘竞猜 #240 a 50'), {

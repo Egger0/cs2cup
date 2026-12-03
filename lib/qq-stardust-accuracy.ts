@@ -1,73 +1,12 @@
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
+import { qqAvatarImage } from './qq-avatar.ts'
 import {
   cardScreenshot,
-  escapeCardText,
   type CardAssets,
   type ProMatchScreenshotBrowser,
-} from './qq-today-fixtures.ts'
+} from './qq-card-screenshot.ts'
+import { escapeCardText } from './qq-today-fixtures.ts'
 import { resolveSiteOrigin } from './site-config.ts'
-
-function avatarAddress(value: unknown) {
-  if (typeof value !== 'string' || value.length > 2048) return null
-  const url = URL.parse(value)
-  if (
-    !url ||
-    !['http:', 'https:'].includes(url.protocol) ||
-    !url.hostname.endsWith('.qlogo.cn') ||
-    url.username ||
-    url.password ||
-    url.port
-  )
-    return null
-  url.protocol = 'https:'
-  url.hash = ''
-  return url.href
-}
-
-export async function rememberQqAvatar(
-  db: IdentityDatabase,
-  group: string,
-  member: string,
-  value: unknown,
-) {
-  const url = avatarAddress(value)
-  if (!url) return
-  try {
-    await db
-      .prepare(
-        `UPDATE qq_account_link SET avatar_url = ? WHERE group_openid = ? AND member_openid = ?
-       AND avatar_url IS NOT ?`,
-      )
-      .bind(url, group, member, url)
-      .run()
-  } catch {
-    console.warn('[qq-bot] could not save member avatar')
-  }
-}
-
-async function avatarImage(value: string | null) {
-  const url = avatarAddress(value)
-  if (!url) return ''
-  try {
-    const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(1800) })
-    const type = response.headers.get('content-type') ?? ''
-    const limit = 256 * 1024
-    if (
-      !response.ok ||
-      !/^image\/(png|jpeg|webp|gif)$/.test(type) ||
-      Number(response.headers.get('content-length')) > limit
-    ) {
-      await response.body?.cancel()
-      return ''
-    }
-    const bytes = await response.arrayBuffer()
-    return bytes.byteLength > 0 && bytes.byteLength <= limit
-      ? `<img src="data:${type};base64,${Buffer.from(bytes).toString('base64')}" alt="" onerror="this.remove()">`
-      : ''
-  } catch {
-    return ''
-  }
-}
 
 export async function qqStardustAccuracyCard(
   db: IdentityDatabase,
@@ -109,7 +48,7 @@ export async function qqStardustAccuracyCard(
           const initial = escapeCardText(Array.from(username)[0] ?? '?')
           const accuracy = ((100 * hits) / total).toFixed(1).replace(/\.0$/, '')
           return `<li><span class="rank">${index + 1}</span>
-          <span class="avatar">${initial}${await avatarImage(avatar)}</span>
+          <span class="avatar">${initial}${await qqAvatarImage(avatar)}</span>
           <strong class="name">${name}</strong><span class="hits">${hits} / ${total}</span>
           <strong class="rate">${accuracy}%</strong></li>`
         }),
