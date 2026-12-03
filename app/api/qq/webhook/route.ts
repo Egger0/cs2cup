@@ -11,7 +11,8 @@ import {
 } from '@/lib/stardust'
 import { loadoutDigest } from '@/lib/loadout-reach'
 import { sendQqWelcome } from '@/lib/qq-automation'
-import { sendQqGroupQuery } from '@/lib/qq-bot-api'
+import { qqBotApiRequest, sendQqGroupQuery } from '@/lib/qq-bot-api'
+import { qqHelpPage, sendQqHelpMenu } from '@/lib/qq-help-menu'
 import { QQ_BINDING_HINT, qqProStardustReply } from '@/lib/qq-pro-stardust'
 import { sendTodayProMatches } from '@/lib/qq-today-fixtures'
 import {
@@ -25,6 +26,7 @@ import {
   qqBotConfig,
   qqCommand,
   deferQqWebhookEvent,
+  qqGroupButton,
   qqGroupMemberAdd,
   qqGroupMessage,
   qqWebhookVerification,
@@ -165,14 +167,14 @@ async function processQqGroupMessage(
   if (message.groupOpenId !== config.allowedGroupOpenId) return
   console.info('[qq-bot] handling group command', { kind: command.kind })
   const database = cloudflareBindings().db
-  const receipt = await database
-    .prepare(
-      `INSERT INTO qq_group_command_receipt (group_openid, message_id)
-       VALUES (?, ?) ON CONFLICT DO NOTHING RETURNING message_id`,
-    )
-    .bind(message.groupOpenId, message.messageId)
-    .first()
-  if (!receipt) return
+  if (!(await claimGroupCommand(database, message.groupOpenId, message.messageId))) return
+  if (command.kind === 'help') {
+    await sendQqHelpMenu(config, message.groupOpenId, 'main', {
+      msg_id: message.messageId,
+      msg_seq: 1,
+    })
+    return
+  }
   if (command.kind === 'kook_voice') {
     const { env, ctx } = getCloudflareContext()
     const batch = (ctx as { exports?: { KookVoiceBatch?: KookVoiceBatchBinding } }).exports
@@ -193,6 +195,20 @@ async function processQqGroupMessage(
   }
 }
 
+function claimGroupCommand(
+  database: ReturnType<typeof cloudflareBindings>['db'],
+  groupOpenId: string,
+  requestId: string,
+) {
+  return database
+    .prepare(
+      `INSERT INTO qq_group_command_receipt (group_openid, message_id)
+       VALUES (?, ?) ON CONFLICT DO NOTHING RETURNING message_id`,
+    )
+    .bind(groupOpenId, requestId)
+    .first()
+}
+
 export async function POST(request: Request) {
   const config = qqBotConfig(cloudflareEnvironment())
   if (!config) return new NextResponse('QQ bot is not configured', { status: 503 })
@@ -209,6 +225,33 @@ export async function POST(request: Request) {
     return new NextResponse('Forbidden', { status: 403 })
   if (!verifyQqWebhookSignature(request.headers, body, config.appSecret)) {
     return new NextResponse('Forbidden', { status: 403 })
+  }
+  const button = qqGroupButton(payload)
+  if (button) {
+    const page = qqHelpPage(button.buttonData)
+    if (page && button.groupOpenId === config.allowedGroupOpenId) {
+      deferQqWebhookEvent(
+        getCloudflareContext().ctx,
+        (async () => {
+          if (
+            !(await claimGroupCommand(
+              cloudflareBindings().db,
+              button.groupOpenId,
+              `interaction:${button.eventId}`,
+            ))
+          )
+            return
+          await qqBotApiRequest(
+            config,
+            `/interactions/${encodeURIComponent(button.eventId)}`,
+            'PUT',
+            { code: 0 },
+          )
+          await sendQqHelpMenu(config, button.groupOpenId, page, { event_id: button.eventId })
+        })(),
+      )
+    }
+    return new NextResponse(null, { status: 204 })
   }
   const memberAdd = qqGroupMemberAdd(payload)
   if (memberAdd) {

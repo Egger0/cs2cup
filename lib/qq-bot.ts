@@ -31,6 +31,7 @@ export type QqCommand =
   | { kind: 'leaderboard' }
   | { kind: 'current_tournament' }
   | { kind: 'today_pro_matches' }
+  | { kind: 'help' }
   | { kind: 'kook_voice' }
   | { kind: 'stardust' }
   | QqProStardustCommand
@@ -210,6 +211,7 @@ export function qqCommand(content: string): QqCommand | null {
   if (command === '签到排行') return { kind: 'leaderboard' }
   if (command === '最近赛事') return { kind: 'current_tournament' }
   if (command === '今日赛事') return { kind: 'today_pro_matches' }
+  if (command === '帮助') return { kind: 'help' }
   if (command.toLowerCase() === 'kook') return { kind: 'kook_voice' }
   if (command === '星尘') return { kind: 'stardust' }
   const proStardust = qqProStardustCommand(command)
@@ -219,6 +221,21 @@ export function qqCommand(content: string): QqCommand | null {
   const binding = /^\/绑定(?: (\S+))?$/.exec(normalized)
   if (binding) return { kind: 'bind', username: binding[1] ?? '' }
   return normalized === '/解绑' ? { kind: 'unbind' } : null
+}
+
+export function qqGroupButton(payload: unknown) {
+  const source = recordValue(payload)
+  if (!source || eventType(source) !== 'INTERACTION_CREATE') return null
+  const event = eventData(source)
+  const data = recordValue(event.data)
+  if ((event.type ?? data?.type) !== 11 || (event.scene !== 'group' && event.chat_type !== 1))
+    return null
+  const eventId = stringValue(event.id)?.replace(/^INTERACTION_CREATE:/, '')
+  const groupOpenId = stringValue(event.group_openid)
+  const memberOpenId = stringValue(event.group_member_openid)
+  const buttonData = stringValue(recordValue(data?.resolved)?.button_data)
+  if (!eventId || !groupOpenId || !memberOpenId || !buttonData) return null
+  return { eventId, groupOpenId, buttonData }
 }
 
 export function deferQqWebhookEvent(

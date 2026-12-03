@@ -9,7 +9,7 @@ interface QqAccessToken {
 }
 
 const TOKEN_ENDPOINT = 'https://bots.qq.com/app/getAppAccessToken'
-const API_BASE = 'https://api.sgroup.qq.com/v2'
+const API_ORIGIN = 'https://api.sgroup.qq.com'
 const PANEL_API_BASE = 'https://api.bot.qq.com/v2'
 let cachedAccessToken: QqAccessToken | null = null
 
@@ -64,7 +64,11 @@ export async function qqBotApiRequest(
   retry = true,
 ) {
   const token = await accessToken(config, !retry)
-  const base = path.startsWith('/panels') ? PANEL_API_BASE : API_BASE
+  const base = path.startsWith('/panels')
+    ? PANEL_API_BASE
+    : path.startsWith('/interactions/')
+      ? API_ORIGIN
+      : `${API_ORIGIN}/v2`
   const response = await fetch(`${base}${path}`, {
     method,
     headers: {
