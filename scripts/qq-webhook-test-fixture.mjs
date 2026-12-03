@@ -4,6 +4,7 @@ import { siteDayKey } from '../lib/datetime.ts'
 import { saveProFixtureSnapshot } from '../lib/pro-fixtures.ts'
 import { assertQqHelpMenu, signedWebhookDispatch } from './qq-help-menu-fixture.mjs'
 import { assertStardustPickCard } from './qq-stardust-card-fixture.mjs'
+import { assertTodaySupporters } from './qq-today-supporters-fixture.mjs'
 
 export async function assertUnboundWebhookReplies({ db, database, group, member }) {
   const originalFetch = globalThis.fetch
@@ -244,6 +245,7 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
     assert.deepEqual(attempts.slice(-2), [directText, fallbackText])
 
     directError = undefined
+    await assertTodaySupporters({ database, env, group, now, png, send, clubPost })
     await assertStardustPickCard({
       send,
       env,

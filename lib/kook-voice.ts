@@ -1,7 +1,7 @@
 import { formatSiteCompactDateTime } from './datetime.ts'
 import type { QqGroupMessage } from './qq-bot.ts'
 import { sendQqGroupPng, sendQqGroupQuery, type QqBotApiConfig } from './qq-bot-api.ts'
-import type { ProMatchScreenshotBrowser } from './qq-today-fixtures.ts'
+import type { ProMatchScreenshotBrowser } from './qq-card-screenshot.ts'
 
 export const CLUB_KOOK_GUILD_ID = '3715592670073195'
 const API = 'https://www.kookapp.cn/api/v3/'

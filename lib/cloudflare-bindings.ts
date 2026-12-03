@@ -1,6 +1,6 @@
 import 'server-only'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
-import type { ProMatchScreenshotBrowser } from './qq-today-fixtures'
+import type { ProMatchScreenshotBrowser } from './qq-card-screenshot'
 import type { QqDeliveryBinding } from './qq-bot-api'
 
 export interface CloudflareD1Statement {

@@ -7,7 +7,8 @@ import { claimQqGroupCommand, qqClubReply } from '@/lib/qq-club-commands'
 import { sendQqWelcome } from '@/lib/qq-automation'
 import { qqBotApiRequest, sendQqGroupPng, sendQqGroupQuery } from '@/lib/qq-bot-api'
 import { qqHelpPage, sendQqHelpMenu } from '@/lib/qq-help-menu'
-import { qqStardustAccuracyCard, rememberQqAvatar } from '@/lib/qq-stardust-accuracy'
+import { rememberQqAvatar } from '@/lib/qq-avatar'
+import { qqStardustAccuracyCard } from '@/lib/qq-stardust-accuracy'
 import { sendQqProMatchCard } from '@/lib/qq-today-fixtures'
 import {
   qqBotConfig,

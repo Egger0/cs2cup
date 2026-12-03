@@ -1,8 +1,9 @@
 import { cloudflareBindings, cloudflareEnvironment } from '@/lib/cloudflare-bindings'
 import { claimQqWelcome, qqWelcomeMessage, releaseQqWelcome } from '@/lib/qq-automation'
+import { rememberQqAvatar } from '@/lib/qq-avatar'
 import { qqCommand } from '@/lib/qq-bot'
 import { claimQqGroupCommand, qqClubReply } from '@/lib/qq-club-commands'
-import { qqStardustAccuracyCard, rememberQqAvatar } from '@/lib/qq-stardust-accuracy'
+import { qqStardustAccuracyCard } from '@/lib/qq-stardust-accuracy'
 import { proStardustMatchCard, todayProMatchCard } from '@/lib/qq-today-fixtures'
 
 export const dynamic = 'force-dynamic'
@@ -56,7 +57,7 @@ export async function POST(request: Request) {
     }
   }
   if (action === 'today') {
-    return cardResponse(await todayProMatchCard(db, env.BROWSER, env.ASSETS))
+    return cardResponse(await todayProMatchCard(db, group, env.BROWSER, env.ASSETS))
   }
   if (typeof id === 'string' && id) {
     if (action === 'welcome' && typeof member === 'string' && /^[a-zA-Z0-9_-]+$/.test(member)) {
