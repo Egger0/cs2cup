@@ -151,9 +151,10 @@ export async function assertPandaStardustCutover({
     ],
   })
   const refreshOdds = (price, at = midnight) =>
-    syncPinnacleStardust(db, 'local-key', at, async (url, { headers }) => {
+    syncPinnacleStardust(db, 'local-key', at, async (url, { headers, redirect }) => {
       assert.equal(url.searchParams.get('books'), 'pinnacle')
       assert.equal(headers.Authorization, 'Bearer local-key')
+      assert.equal(redirect, 'manual')
       return Response.json({
         events: [market(scheduledAt, price), market(upcoming[1].scheduled_at, '1.755')],
       })

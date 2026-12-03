@@ -42,7 +42,7 @@ export async function qqAvatarImage(value: string | null) {
   const url = avatarAddress(value)
   if (!url) return ''
   try {
-    const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(1800) })
+    const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(1800) })
     const type = response.headers.get('content-type') ?? ''
     const limit = 256 * 1024
     if (

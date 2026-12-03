@@ -61,7 +61,7 @@ export async function syncPinnacleStardust(
   }).toString()
   const response = await request(url, {
     headers: { Authorization: `Bearer ${apiKey}` },
-    redirect: 'error',
+    redirect: 'manual',
     signal: AbortSignal.timeout(10_000),
   })
   if (!response.ok) throw new Error(`dino.markets HTTP ${response.status}`)
