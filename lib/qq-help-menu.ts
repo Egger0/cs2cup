@@ -28,6 +28,11 @@ const categories = {
   },
 } as const
 
+const menuLinks = [
+  { id: 'register', label: '前往官网注册', url: 'https://cn.nbtesportsclub.online/register' },
+  { id: 'kook', label: 'KOOK 频道', url: 'https://kook.vip/aifTYw' },
+]
+
 type Category = keyof typeof categories
 type HelpPage = 'main' | Category
 
@@ -79,6 +84,13 @@ export async function sendQqHelpMenu(
             button('loadouts', categories.loadouts.title),
           ],
         },
+        {
+          buttons: menuLinks.map(({ id, label, url }) => ({
+            id: `link:${id}`,
+            render_data: { label, visited_label: label, style: 0 },
+            action: { type: 0, permission: { type: 2 }, data: url, unsupport_tips: url },
+          })),
+        },
       ]
   const path = `/groups/${encodeURIComponent(groupOpenId)}/messages`
   try {
@@ -99,6 +111,7 @@ export async function sendQqHelpMenu(
       content: [
         heading,
         ...commands.map(([, command, detail]) => `${command.trim()} · ${detail}`),
+        ...(!view ? menuLinks.map(({ label, url }) => `${label} · ${url}`) : []),
       ].join('\n'),
     })
   }

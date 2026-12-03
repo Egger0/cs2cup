@@ -33,7 +33,15 @@ export async function assertQqHelpMenu({ send, dispatch, group, member, acks, re
   const buttons = menu.keyboard.content.rows.flatMap(row => row.buttons)
   assert.deepEqual(
     buttons.map(button => button.render_data.label),
-    ['签到与星尘', '职业赛事', 'KOOK 语音', '三角洲改枪码'],
+    ['签到与星尘', '职业赛事', 'KOOK 语音', '三角洲改枪码', '前往官网注册', 'KOOK 频道'],
+  )
+  const links = menu.keyboard.content.rows[2].buttons
+  assert.deepEqual(
+    links.map(({ action }) => [action.type, action.permission.type, action.data]),
+    [
+      [0, 2, 'https://cn.nbtesportsclub.online/register'],
+      [0, 2, 'https://kook.vip/aifTYw'],
+    ],
   )
   const data = buttons[1].action.data
   assert.equal(buttons[1].action.type, 1)
@@ -74,4 +82,5 @@ export async function assertQqHelpMenu({ send, dispatch, group, member, acks, re
   const fallback = await send('/帮助', 'keyboard-unavailable')
   assert.equal(fallback.msg_type, 0)
   assert.match(fallback.content, /\/今日赛事/)
+  for (const { action } of links) assert.ok(fallback.content.includes(action.data))
 }
