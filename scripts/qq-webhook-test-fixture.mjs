@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 import { siteDayKey } from '../lib/datetime.ts'
 import { saveProFixtureSnapshot } from '../lib/pro-fixtures.ts'
+import { assertQqHelpMenu, signedWebhookDispatch } from './qq-help-menu-fixture.mjs'
 
 const localModule = source => ({
   url: `data:text/javascript,${encodeURIComponent(source)}`,
@@ -44,9 +45,12 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
   const replies = []
   const uploads = []
   const attempts = []
+  const acks = []
+  let rejectKeyboard = false
   let directError
   let kook = 'occupied'
   const originalNow = Date.now
+  const dispatch = signedWebhookDispatch({ POST, env, qqWebhookVerification, tasks, replies })
   globalThis.qqFixture = { env, db, ctx: { waitUntil: task => tasks.push(task) } }
   globalThis.fetch = async (url, init) => {
     const target = new URL(url)
@@ -80,6 +84,10 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
       return Response.json({ access_token: 'test-access-token', expires_in: 60 })
     const path = new URL(url).pathname
     const payload = JSON.parse(init.body)
+    if (path.startsWith('/interactions/')) {
+      acks.push({ path, method: init.method, payload })
+      return Response.json({})
+    }
     if (path === `/v2/groups/${group}/files`) {
       uploads.push(payload)
       if (payload.srv_send_msg) {
@@ -91,6 +99,8 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
     }
     assert.equal(path, `/v2/groups/${group}/messages`)
     attempts.push(payload)
+    if (rejectKeyboard && payload.keyboard)
+      return Response.json({ err_code: 40034029 }, { status: 400 })
     if (directError && !payload.msg_id)
       return Response.json({ err_code: directError }, { status: 400 })
     replies.push(payload)
@@ -102,7 +112,7 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
     messageId = `test-message-${++sequence}`,
     { eventType = 'GROUP_AT_MESSAGE_CREATE', mentions } = {},
   ) {
-    const body = JSON.stringify({
+    return dispatch({
       id: eventType === 'GROUP_AT_MESSAGE_CREATE' ? 'test-event' : undefined,
       t: eventType,
       d: {
@@ -113,27 +123,17 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
         mentions,
       },
     })
-    const timestamp = String(Date.now())
-    const { signature } = qqWebhookVerification(
-      { d: { plain_token: body, event_ts: timestamp } },
-      env.QQ_BOT_APP_SECRET,
-    )
-    const response = await POST(
-      new Request('https://local.test/api/qq/webhook', {
-        method: 'POST',
-        body,
-        headers: {
-          'x-bot-appid': env.QQ_BOT_APP_ID,
-          'x-signature-timestamp': timestamp,
-          'x-signature-ed25519': signature,
-        },
-      }),
-    )
-    assert.equal(response.status, 204)
-    await tasks.pop()
-    return replies.pop()
   }
   try {
+    await assertQqHelpMenu({
+      send,
+      dispatch,
+      group,
+      member,
+      acks,
+      reject: () => (rejectKeyboard = true),
+    })
+    rejectKeyboard = false
     for (const content of ['/我的赛程', '/星尘榜', '/星尘榜 240', '/赛程', '/我的报名']) {
       assert.equal(await send(`<@bot> ${content}`), undefined, content)
       assert.equal(await send(content, undefined, { eventType: 'GROUP_MESSAGE_CREATE' }), undefined)
