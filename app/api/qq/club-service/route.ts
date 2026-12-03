@@ -2,9 +2,15 @@ import { cloudflareBindings, cloudflareEnvironment } from '@/lib/cloudflare-bind
 import { claimQqWelcome, qqWelcomeMessage, releaseQqWelcome } from '@/lib/qq-automation'
 import { qqCommand } from '@/lib/qq-bot'
 import { claimQqGroupCommand, qqClubReply } from '@/lib/qq-club-commands'
-import { todayProMatchCard } from '@/lib/qq-today-fixtures'
+import { proStardustMatchCard, todayProMatchCard } from '@/lib/qq-today-fixtures'
 
 export const dynamic = 'force-dynamic'
+
+function cardResponse(card: string | ArrayBuffer) {
+  return typeof card === 'string'
+    ? new Response(card)
+    : new Response(card, { headers: { 'content-type': 'image/png' } })
+}
 
 export async function POST(request: Request) {
   const env = cloudflareEnvironment()
@@ -23,6 +29,10 @@ export async function POST(request: Request) {
   }
   if (action === 'command' && typeof member === 'string' && member && typeof content === 'string') {
     const command = qqCommand(content)
+    if (command?.kind === 'pro_stardust_list') {
+      const browser = request.headers.get('accept') === 'image/png' ? env.BROWSER : undefined
+      return cardResponse(await proStardustMatchCard(db, browser, env.ASSETS))
+    }
     if (
       command &&
       command.kind !== 'help' &&
@@ -33,10 +43,7 @@ export async function POST(request: Request) {
     }
   }
   if (action === 'today') {
-    const card = await todayProMatchCard(db, env.BROWSER, env.ASSETS)
-    return typeof card === 'string'
-      ? new Response(card)
-      : new Response(card, { headers: { 'content-type': 'image/png' } })
+    return cardResponse(await todayProMatchCard(db, env.BROWSER, env.ASSETS))
   }
   if (typeof id === 'string' && id) {
     if (action === 'welcome' && typeof member === 'string' && /^[a-zA-Z0-9_-]+$/.test(member)) {

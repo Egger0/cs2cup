@@ -20,7 +20,7 @@ import {
 
 export type QqClubCommand = Exclude<
   QqCommand,
-  { kind: 'help' | 'kook_voice' | 'today_pro_matches' }
+  { kind: 'help' | 'kook_voice' | 'today_pro_matches' | 'pro_stardust_list' }
 >
 
 function tournamentTime(value: string | null) {

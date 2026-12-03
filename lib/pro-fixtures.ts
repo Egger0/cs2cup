@@ -70,6 +70,17 @@ export function proTeamLogoHref(team: ProTeam) {
     : null
 }
 
+export function proFixtureTeamLogos(fixtures: ProFixture[]) {
+  const logos = new Map<string, string>()
+  for (const fixture of fixtures) {
+    for (const team of fixture.teams) {
+      const href = proTeamLogoHref(team)
+      if (href) logos.set(String(team.id), href)
+    }
+  }
+  return logos
+}
+
 function team(input: unknown): ProTeam | null {
   const value = record(input)
   const name = normalizedName(value?.name)
