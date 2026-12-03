@@ -23,8 +23,7 @@ registerHooks({
 const { accountIds, createIdentityKernelFixture, credentialIds, passwordCredentialIds } =
   await import('./identity-kernel-test-fixture.mjs')
 const { approveMembership } = await import('./membership-approval-fixture.mjs')
-const { startQqStardustBinding, claimQqStardustCode, confirmQqStardustBinding, qqStardustBound } =
-  await import('../lib/qq-stardust-binding.ts')
+const { qqAccountBound } = await import('../lib/qq-daily-check-in.ts')
 const { syncLegacyProStardust, expireProStardustMatches } =
   await import('../lib/pro-stardust-sync.ts')
 const { placeProStardustPick, proStardustBoard, sendProStardustResults } =
@@ -133,19 +132,9 @@ try {
       'INSERT INTO qq_account_link (account_id, group_openid, member_openid, linked_at) VALUES (?, ?, ?, ?)',
     )
     .run(account[1], group, qq.member, now)
-  assert.equal(await qqStardustBound(db, account[1], group), true)
+  assert.equal(await qqAccountBound(db, account[1], group), true)
   assert.equal(await place(qq, 'A', 11), 'ok')
   assert.equal(await place(qq, 'A', 11), 'duplicate')
-  const code = await startQqStardustBinding(db, account[2], now)
-  assert.deepEqual(qqCommand(`/绑定 ${code}`), { kind: 'pro_stardust_bind', code })
-  const existing = await claimQqStardustCode(db, code, group, qq.member, now + 29)
-  assert.equal(await confirmQqStardustBinding(db, account[2], group, existing, now + 31), false)
-  assert.ok(!(await qqStardustBound(db, account[2], group)))
-  const receipt = await claimQqStardustCode(db, code, group, 'new-qq', now + 40)
-  assert.equal(await confirmQqStardustBinding(db, account[0], group, receipt, now + 50), false)
-  assert.equal(await confirmQqStardustBinding(db, account[2], group, receipt, now + 60), true)
-  assert.equal(await confirmQqStardustBinding(db, account[2], group, receipt, now + 70), false)
-  assert.equal(await qqStardustBound(db, account[2], group), true)
 
   assert.equal(await place(web(0), 'A', 100), 'rejected')
   assert.equal(await place(web(0), 'A', 50), 'ok')

@@ -43,10 +43,10 @@ assert.deepEqual(qqCommand('/星尘'), { kind: 'stardust' })
 assert.deepEqual(qqCommand('/改枪码'), { kind: 'loadouts', query: '' })
 assert.deepEqual(qqCommand(' <@!robot> 改枪码  m4 全面 '), { kind: 'loadouts', query: 'm4 全面' })
 assert.equal(qqCommand('改枪码大全'), null)
-assert.deepEqual(qqCommand('/绑定 Reviewer.User'), { kind: 'bind' })
+assert.deepEqual(qqCommand('/绑定 Reviewer.User'), { kind: 'bind', username: 'Reviewer.User' })
 assert.deepEqual(qqCommand('/解绑'), { kind: 'unbind' })
 assert.equal(qqCommand('绑定 reviewer.user'), null)
-assert.deepEqual(qqCommand('/绑定'), { kind: 'bind' })
+assert.deepEqual(qqCommand('/绑定'), { kind: 'bind', username: '' })
 assert.equal(qqCommand('签到啊'), null)
 const background = []
 const failures = []

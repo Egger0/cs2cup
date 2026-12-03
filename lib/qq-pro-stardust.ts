@@ -7,7 +7,6 @@ export const QQ_BINDING_HINT = '请先发送“/绑定 你的用户名”。'
 export type QqProStardustCommand =
   | { kind: 'pro_stardust_list' }
   | { kind: 'pro_stardust_pick'; matchId: number; winnerSide: 'A' | 'B'; stake: number }
-  | { kind: 'pro_stardust_bind'; code: string }
   | { kind: 'pro_stardust_help' }
 
 export function qqProStardustCommand(command: string): QqProStardustCommand | null {
@@ -20,8 +19,6 @@ export function qqProStardustCommand(command: string): QqProStardustCommand | nu
       winnerSide: pick[2]?.toUpperCase() === 'A' ? 'A' : 'B',
       stake: Number(pick[3]),
     }
-  const code = /^(?:星尘)?绑定 ([a-f0-9]{24})$/i.exec(command)?.[1]
-  if (code) return { kind: 'pro_stardust_bind', code }
   if (command.startsWith('星尘竞猜 ')) return { kind: 'pro_stardust_help' }
   return null
 }

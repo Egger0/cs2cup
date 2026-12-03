@@ -138,24 +138,27 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
       assert.equal(await send(`<@bot> ${content}`), undefined, content)
       assert.equal(await send(content, undefined, { eventType: 'GROUP_MESSAGE_CREATE' }), undefined)
     }
-    for (const content of [
-      '/签到',
-      '/星尘',
-      '/星尘竞猜 240 A 11',
-      '/解绑',
-      '/绑定 Reviewer.User',
-    ]) {
+    for (const content of ['/签到', '/星尘', '/星尘竞猜 240 A 11', '/解绑']) {
       const messageId = `personal-${++sequence}`
       const reply = await send(content, messageId)
       assert.equal(reply.msg_id, messageId, content)
       assert.equal(reply.msg_seq, 1, content)
-      if (content.startsWith('/绑定')) assert.match(reply.content, /首次绑定请登录官网/)
-      else assert.equal(reply.content, '请先发送“/绑定 你的用户名”。', content)
+      assert.equal(reply.content, '请先发送“/绑定 你的用户名”。', content)
     }
     assert.equal(
       database.prepare('SELECT 1 FROM qq_account_link WHERE member_openid = ?').get(member),
       undefined,
     )
+    assert.match((await send('/绑定 no-such-username')).content, /该用户名未注册/)
+    assert.match(
+      (await send('/绑定 Reviewer.User', undefined, { eventType: 'GROUP_MESSAGE_CREATE' })).content,
+      /绑定成功/,
+    )
+    assert.match((await send('/绑定 Reviewer.User')).content, /这个 QQ 已绑定/)
+    assert.match((await send('/签到')).content, /签到成功/)
+    assert.match((await send('/星尘')).content, /我的星尘/)
+    assert.notEqual((await send('/星尘竞猜 240 A 11')).content, '请先发送“/绑定 你的用户名”。')
+    assert.match((await send('/解绑')).content, /已解除当前 QQ 的网站账号绑定/)
     for (const command of ['/签到排行', '/最近赛事', '/改枪码 m4', '/星尘竞猜']) {
       const reply = await send(command)
       assert.ok(reply.content, command)

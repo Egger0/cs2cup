@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { cloudflareEnvironment } from '@/lib/cloudflare-bindings'
-import { qqStardustBound } from '@/lib/qq-stardust-binding'
+import { qqAccountBound } from '@/lib/qq-daily-check-in'
 import type { StardustWallet as Wallet } from '@/lib/stardust'
 import { STARDUST_REWARDS } from '@/lib/stardust'
 import { StardustBalance } from './StardustBalance'
@@ -19,7 +19,7 @@ export async function StardustWallet({ wallet, accountId }: { wallet: Wallet; ac
   const group = env.QQ_BOT_ALLOWED_GROUP_OPEN_ID?.trim()
   const binding =
     env.CS2CUP_DB && group ? (
-      <QqStardustBinding bound={await qqStardustBound(env.CS2CUP_DB, accountId, group)} />
+      <QqStardustBinding bound={await qqAccountBound(env.CS2CUP_DB, accountId, group)} />
     ) : null
   return (
     <section id="stardust-wallet" className={styles.wallet} aria-labelledby="stardust-wallet-title">

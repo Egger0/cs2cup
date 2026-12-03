@@ -13,10 +13,10 @@ import { loadoutDigest } from '@/lib/loadout-reach'
 import { sendQqWelcome } from '@/lib/qq-automation'
 import { sendQqGroupQuery } from '@/lib/qq-bot-api'
 import { QQ_BINDING_HINT, qqProStardustReply } from '@/lib/qq-pro-stardust'
-import { claimQqStardustCode } from '@/lib/qq-stardust-binding'
 import { sendTodayProMatches } from '@/lib/qq-today-fixtures'
 import {
   checkInFromQq,
+  linkQqAccountByUsername,
   qqCheckInLeaderboard,
   qqLinkedAccountId,
   unlinkQqAccount,
@@ -68,14 +68,19 @@ async function commandReply(
   const database = cloudflareBindings().db
   const proStardust = await qqProStardustReply(database, command, groupOpenId, memberOpenId)
   if (proStardust) return proStardust
-  if (command.kind === 'bind' || command.kind === 'pro_stardust_bind') {
-    const accountId = await qqLinkedAccountId(database, groupOpenId, memberOpenId)
-    if (accountId) return '这个 QQ 已绑定，可以直接签到和竞猜。'
-    if (command.kind === 'pro_stardust_bind') {
-      const receipt = await claimQqStardustCode(database, command.code, groupOpenId, memberOpenId)
-      if (receipt) return `回执 ${receipt}\n请将这条回复的回执填写到官网「我的星尘」确认绑定。`
-    }
-    return `首次绑定请登录官网，在「我的星尘」生成绑定指令。\n${resolveSiteOrigin()}/me#qq-stardust-binding`
+  if (command.kind === 'bind') {
+    if (!command.username) return QQ_BINDING_HINT
+    const linked = await linkQqAccountByUsername(database, {
+      groupOpenId,
+      memberOpenId,
+      username: command.username,
+    })
+    if (linked.ok) return '绑定成功。现在可以在群里签到和参与星尘竞猜。'
+    if (linked.reason === 'already_bound') return '这个 QQ 已绑定，可以直接签到和竞猜。'
+    if (linked.reason === 'account_bound')
+      return '这个网站账号已经绑定过 QQ，如需换绑请联系平台负责人。'
+    if (linked.reason === 'username_not_found') return '该用户名未注册，请前往官网创建账号。'
+    return '用户名格式不正确。请使用网站登录时的用户名。'
   }
   if (command.kind === 'unbind') {
     const unlinked = await unlinkQqAccount(database, { groupOpenId, memberOpenId })
