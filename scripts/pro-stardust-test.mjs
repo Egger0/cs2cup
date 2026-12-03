@@ -269,7 +269,7 @@ try {
   globalThis.fetch = async (url, options) => {
     downloads++
     assert.equal(url, 'https://thirdqq.qlogo.cn/qq-avatar')
-    assert.equal(options.redirect, 'error')
+    assert.equal(options.redirect, 'manual')
     return new Response(new Uint8Array([137, 80, 78, 71]), {
       headers: { 'content-type': 'image/png' },
     })

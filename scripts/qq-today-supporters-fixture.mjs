@@ -81,6 +81,12 @@ export async function assertTodaySupporters({ database, env, group, now, png, se
     assert.equal(Buffer.from(await bridge.arrayBuffer()).toString('base64'), png)
     assert.equal(rendered, 2)
     assert.equal(avatarRequests, 2)
+    const { qqAvatarImage } = await import('../lib/qq-avatar.ts')
+    globalThis.fetch = async (_url, { redirect }) => {
+      assert.equal(redirect, 'manual')
+      return Response.redirect('https://untrusted.test/photo')
+    }
+    assert.equal(await qqAvatarImage('https://thirdqq.qlogo.cn/home-avatar'), '')
   } finally {
     env.BROWSER = restoreBrowser
     delete env.QQ_CLUB_SERVICE_CALL
