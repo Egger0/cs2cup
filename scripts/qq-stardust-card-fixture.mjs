@@ -113,14 +113,14 @@ export async function assertStardustPickCard({
     assert.equal(renders, 1)
     env.BROWSER = {
       quickAction(_, { html }) {
-        assert.match(html, /<h1>职业赛竞猜榜<\/h1>/)
+        assert.match(html, /<h1>赛事竞猜榜<\/h1>/)
         assert.match(html, /暂无已结算的职业赛胜负竞猜/)
         return new Response(Buffer.from(directImage.file_data, 'base64'), {
           headers: { 'content-type': 'image/png' },
         })
       },
     }
-    const accuracy = await club('image/png', '/竞猜榜')
+    const accuracy = await club('image/png', '/赛事竞猜榜')
     assert.equal(accuracy.headers.get('content-type'), 'image/png')
     assert.equal(Buffer.from(await accuracy.arrayBuffer()).toString('base64'), image.file_data)
   } finally {

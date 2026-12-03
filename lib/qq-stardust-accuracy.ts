@@ -115,7 +115,7 @@ export async function qqStardustAccuracyCard(
         }),
       )
       return `<!doctype html><html lang="zh-CN"><meta charset="utf-8">
-      <meta name="viewport" content="width=device-width,initial-scale=1"><title>职业赛竞猜榜</title>
+      <meta name="viewport" content="width=device-width,initial-scale=1"><title>赛事竞猜榜</title>
       <style>
       ${font ? `@font-face{font-family:Club;src:url("data:font/woff2;base64,${font}") format("woff2");font-weight:800}` : ''}
       *{box-sizing:border-box}body{margin:0;padding:20px;background:#f1efe8;color:#171918;font:15px/1.4 system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif}
@@ -129,10 +129,10 @@ export async function qqStardustAccuracyCard(
       .avatar{width:34px;height:34px;display:grid;place-items:center;position:relative;border-radius:50%;overflow:hidden;background:#ede4d5;color:#633b31;font-weight:750}
       .avatar img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
       .empty{margin:0;padding:22px;text-align:center;color:#585650}footer{margin:10px 2px 0;color:#585650;font-size:12px}
-      </style><main><header><small>宁波理工电竞社</small><h1>职业赛竞猜榜</h1></header>
-      <section>${rows.length ? `<div class="columns"><span>排名</span><span>网站用户名</span><span class="hits">猜中 / 总场次</span><span class="rate">命中率</span></div><ol>${rows.join('')}</ol>` : '<p class="empty">暂无已结算的职业赛胜负竞猜。</p>'}</section>
-      <footer>仅统计已结算的胜负竞猜 · 同命中率时参与场次多者优先</footer></main></html>`
+      </style><main><header><small>宁波理工电竞社</small><h1>赛事竞猜榜</h1></header>
+      <section>${rows.length ? `<div class="columns"><span>排名</span><span>网站用户名</span><span class="hits">猜中 / 总场次</span><span class="rate">准确率</span></div><ol>${rows.join('')}</ol>` : '<p class="empty">暂无已结算的职业赛胜负竞猜。</p>'}</section>
+      <footer>仅统计已结算的胜负竞猜 · 同准确率时参与场次多者优先</footer></main></html>`
     },
   )
-  return image ?? '竞猜榜图片暂时无法生成，请稍后再试。'
+  return image ?? '赛事竞猜榜图片暂时无法生成，请稍后再试。'
 }

@@ -12,7 +12,7 @@ export type QqProStardustCommand =
 
 export function qqProStardustCommand(command: string): QqProStardustCommand | null {
   if (command === '星尘竞猜') return { kind: 'pro_stardust_list' }
-  if (command === '竞猜榜') return { kind: 'pro_stardust_accuracy' }
+  if (command === '赛事竞猜榜' || command === '竞猜榜') return { kind: 'pro_stardust_accuracy' }
   const pick = /^星尘竞猜 #?([1-9]\d{0,8}) ([AB]) ([1-9]\d*)$/i.exec(command)
   if (pick)
     return {

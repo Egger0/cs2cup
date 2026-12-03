@@ -46,6 +46,7 @@ assert.deepEqual(qqCommand('/星尘竞猜 240 B 1201'), {
 })
 assert.deepEqual(qqCommand('/星尘竞猜 240 2:1 10'), { kind: 'pro_stardust_help' })
 assert.deepEqual(qqCommand('/竞猜榜'), { kind: 'pro_stardust_accuracy' })
+assert.deepEqual(qqCommand('/赛事竞猜榜'), { kind: 'pro_stardust_accuracy' })
 await assertStardustStakesMigration()
 
 const fixture = await createIdentityKernelFixture()
@@ -275,6 +276,7 @@ try {
   const screenshot = {
     quickAction(action, { html }) {
       assert.equal(action, 'screenshot')
+      assert.match(html, /<span class="rate">准确率<\/span>/)
       const list = html.match(/<ol>([\s\S]*?)<\/ol>/)?.[1]
       const entries = Array.from(
         list.matchAll(
