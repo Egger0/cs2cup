@@ -3,6 +3,12 @@ export interface QqBotApiConfig {
   appSecret: string
 }
 
+export interface QqDeliveryBinding {
+  fetch(request: Request): Promise<Response>
+  sendGroupMessage(group: string, content: string): Promise<void>
+  syncCommandPanel(): Promise<{ ok: true } | { ok: false; error: string }>
+}
+
 interface QqAccessToken {
   value: string
   expiresAt: number
@@ -95,6 +101,17 @@ export function sendQqGroupMessage(
     msg_type: 0,
     ...(eventId ? { event_id: eventId } : {}),
   })
+}
+
+export type QqGroupDelivery = QqBotApiConfig | Pick<QqDeliveryBinding, 'sendGroupMessage'>
+
+export async function deliverQqGroupMessage(
+  delivery: QqGroupDelivery,
+  group: string,
+  content: string,
+) {
+  if ('sendGroupMessage' in delivery) await delivery.sendGroupMessage(group, content)
+  else await sendQqGroupMessage(delivery, group, content)
 }
 
 function directSendDenied(error: unknown): error is QqBotApiError {

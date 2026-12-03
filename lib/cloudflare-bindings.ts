@@ -1,6 +1,7 @@
 import 'server-only'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
 import type { ProMatchScreenshotBrowser } from './qq-today-fixtures'
+import type { QqDeliveryBinding } from './qq-bot-api'
 
 export interface CloudflareD1Statement {
   all<T>(): Promise<{ results: T[] }>
@@ -31,6 +32,8 @@ declare global {
     QQ_BOT_APP_SECRET?: string
     QQ_BOT_ALLOWED_GROUP_OPEN_ID?: string
     KOOK_BOT_TOKEN?: string
+    QQ_CLUB_SERVICE_CALL?: true
+    QQ_DELIVERY?: QqDeliveryBinding
     BROWSER?: ProMatchScreenshotBrowser
     ASSETS?: { fetch(request: Request): Promise<Response> }
   }

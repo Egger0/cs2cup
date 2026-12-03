@@ -94,9 +94,7 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#62635f;margin:1
 </html>`
 }
 
-export async function sendTodayProMatches(
-  config: QqBotApiConfig,
-  message: QqGroupMessage,
+export async function todayProMatchCard(
   database: IdentityDatabase,
   browser: ProMatchScreenshotBrowser | undefined,
   assets: { fetch(request: Request): Promise<Response> } | undefined,
@@ -106,12 +104,9 @@ export async function sendTodayProMatches(
   const { fixtures, syncedAt } = await listProFixtures(database, now)
   const today = fixtures.filter(match => siteDayKey(match.scheduled_at) === day)
   if (syncedAt === null || !today.length) {
-    await sendQqGroupQuery(
-      config,
-      message,
-      syncedAt === null ? '职业赛程正在等待首次同步。' : `今天（${day}）暂无已确认的 S 级职业赛。`,
-    )
-    return
+    return syncedAt === null
+      ? '职业赛程正在等待首次同步。'
+      : `今天（${day}）暂无已确认的 S 级职业赛。`
   }
   const base = resolveSiteOrigin()
   let image: ArrayBuffer | undefined
@@ -141,13 +136,8 @@ export async function sendTodayProMatches(
       console.warn('[qq-bot] daily match screenshot unavailable', error)
     }
   }
-  if (image) {
-    await sendQqGroupPng(config, message, image)
-    return
-  }
-  await sendQqGroupQuery(
-    config,
-    message,
+  return (
+    image ??
     [
       `今日 S 级职业赛（北京时间） · ${today.length} 场`,
       ...today
@@ -157,6 +147,18 @@ export async function sendTodayProMatches(
             `${formatSiteTime(match.scheduled_at)} ${match.teams[0].name} ${score(match)} ${match.teams[1].name} · ${statusLabel[match.status]}`,
         ),
       ...(today.length > 8 ? [`${base}/pro-matches?date=${day}`] : []),
-    ].join('\n'),
+    ].join('\n')
   )
+}
+
+export async function sendTodayProMatches(
+  config: QqBotApiConfig,
+  message: QqGroupMessage,
+  database: IdentityDatabase,
+  browser: ProMatchScreenshotBrowser | undefined,
+  assets: { fetch(request: Request): Promise<Response> } | undefined,
+) {
+  const result = await todayProMatchCard(database, browser, assets)
+  if (typeof result === 'string') return sendQqGroupQuery(config, message, result)
+  return sendQqGroupPng(config, message, result)
 }

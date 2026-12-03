@@ -1,6 +1,6 @@
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import { PANDA_STARDUST_START } from './pro-stardust-pandascore.ts'
-import { sendQqGroupMessage, type QqBotApiConfig } from './qq-bot-api.ts'
+import { deliverQqGroupMessage, type QqGroupDelivery } from './qq-bot-api.ts'
 import { formatSiteCompactDateTime } from './datetime.ts'
 
 export const PRO_STARDUST_MIN = 10
@@ -180,7 +180,7 @@ export async function qqProStardustBoard(database: IdentityDatabase, matchId: nu
 
 export async function sendProStardustResults(
   database: IdentityDatabase,
-  config: QqBotApiConfig,
+  config: QqGroupDelivery,
   group: string,
   now = Date.now(),
   matches?: number[],
@@ -207,7 +207,7 @@ export async function sendProStardustResults(
       .first()
     if (!claimed) continue
     try {
-      await sendQqGroupMessage(config, group, await qqProStardustBoard(database, id))
+      await deliverQqGroupMessage(config, group, await qqProStardustBoard(database, id))
       await database.prepare('DELETE FROM pro_stardust_delivery WHERE match_id = ?').bind(id).run()
     } catch (error) {
       console.error('[pro-stardust] QQ result delivery failed', { id, error })
