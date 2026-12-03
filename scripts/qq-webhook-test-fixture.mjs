@@ -1,41 +1,14 @@
 import assert from 'node:assert/strict'
-import { registerHooks } from 'node:module'
+import { assertQqClubService } from './qq-club-service-fixture.mjs'
 import { siteDayKey } from '../lib/datetime.ts'
 import { saveProFixtureSnapshot } from '../lib/pro-fixtures.ts'
 import { assertQqHelpMenu, signedWebhookDispatch } from './qq-help-menu-fixture.mjs'
-
-const localModule = source => ({
-  url: `data:text/javascript,${encodeURIComponent(source)}`,
-  shortCircuit: true,
-})
-
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (context.parentURL?.endsWith('/app/api/qq/webhook/route.ts')) {
-      if (specifier === 'next/server')
-        return localModule('export class NextResponse extends Response {}')
-      if (specifier === '@opennextjs/cloudflare')
-        return localModule('export const getCloudflareContext = () => globalThis.qqFixture')
-      if (specifier === '@/lib/cloudflare-bindings')
-        return localModule(`
-          export const cloudflareEnvironment = () => globalThis.qqFixture.env
-          export const cloudflareBindings = () => ({ db: globalThis.qqFixture.db })
-        `)
-      if (specifier === '@/lib/loadout-reach')
-        return localModule("export const loadoutDigest = async () => '改枪码查询结果'")
-      if (specifier === '@/lib/queries/public/tournaments')
-        return localModule('export const getCurrentTournament = async () => null')
-      if (specifier.startsWith('@/lib/'))
-        return nextResolve(new URL(`../${specifier.slice(2)}.ts`, import.meta.url).href, context)
-    }
-    return nextResolve(specifier, context)
-  },
-})
 
 export async function assertUnboundWebhookReplies({ db, database, group, member }) {
   const originalFetch = globalThis.fetch
   const { qqWebhookVerification } = await import('../lib/qq-bot.ts')
   const { POST } = await import('../app/api/qq/webhook/route.ts')
+  const { POST: clubPost } = await import('../app/api/qq/club-service/route.ts')
   const env = {
     QQ_BOT_APP_ID: 'test-app',
     QQ_BOT_APP_SECRET: 'test-webhook-secret',
@@ -125,6 +98,8 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
     })
   }
   try {
+    await assertQqClubService({ clubPost, env, group, member })
+
     await assertQqHelpMenu({
       send,
       dispatch,

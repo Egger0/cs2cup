@@ -1,0 +1,53 @@
+import { cloudflareBindings, cloudflareEnvironment } from '@/lib/cloudflare-bindings'
+import { claimQqWelcome, qqWelcomeMessage, releaseQqWelcome } from '@/lib/qq-automation'
+import { qqCommand } from '@/lib/qq-bot'
+import { claimQqGroupCommand, qqClubReply } from '@/lib/qq-club-commands'
+import { todayProMatchCard } from '@/lib/qq-today-fixtures'
+
+export const dynamic = 'force-dynamic'
+
+export async function POST(request: Request) {
+  const env = cloudflareEnvironment()
+  if (env.QQ_CLUB_SERVICE_CALL !== true) return new Response(null, { status: 404 })
+
+  const data: unknown = await request.json().catch(() => null)
+  if (!data || typeof data !== 'object') return new Response(null, { status: 400 })
+  const { action, group, id, member, content } = data as Record<string, unknown>
+  if (typeof group !== 'string' || !group || group !== env.QQ_BOT_ALLOWED_GROUP_OPEN_ID?.trim()) {
+    return new Response(null, { status: 403 })
+  }
+
+  const { db } = cloudflareBindings()
+  if (action === 'claim' && typeof id === 'string' && id) {
+    return new Response(null, { status: (await claimQqGroupCommand(db, group, id)) ? 204 : 409 })
+  }
+  if (action === 'command' && typeof member === 'string' && member && typeof content === 'string') {
+    const command = qqCommand(content)
+    if (
+      command &&
+      command.kind !== 'help' &&
+      command.kind !== 'kook_voice' &&
+      command.kind !== 'today_pro_matches'
+    ) {
+      return new Response(await qqClubReply(db, command, group, member))
+    }
+  }
+  if (action === 'today') {
+    const card = await todayProMatchCard(db, env.BROWSER, env.ASSETS)
+    return typeof card === 'string'
+      ? new Response(card)
+      : new Response(card, { headers: { 'content-type': 'image/png' } })
+  }
+  if (typeof id === 'string' && id) {
+    if (action === 'welcome' && typeof member === 'string' && /^[a-zA-Z0-9_-]+$/.test(member)) {
+      return (await claimQqWelcome(db, group, id))
+        ? new Response(qqWelcomeMessage(member))
+        : new Response(null, { status: 409 })
+    }
+    if (action === 'release-welcome') {
+      await releaseQqWelcome(db, group, id)
+      return new Response(null, { status: 204 })
+    }
+  }
+  return new Response(null, { status: 400 })
+}

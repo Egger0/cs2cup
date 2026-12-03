@@ -23,7 +23,16 @@ export async function updateSiteSetting(form: FormData) {
 
 export async function syncQqCommandPanel() {
   await requireAdmin()
-  const config = qqBotConfig(cloudflareEnvironment())
+  const env = cloudflareEnvironment()
+  if (env.QQ_DELIVERY) {
+    try {
+      return await env.QQ_DELIVERY.syncCommandPanel()
+    } catch (error) {
+      console.error('[qq-bot] command panel service unavailable', error)
+      return { ok: false, error: 'QQ 指令面板同步失败。' }
+    }
+  }
+  const config = qqBotConfig(env)
   if (!config?.allowedGroupOpenId) return { ok: false, error: 'QQ 机器人或目标群尚未配置。' }
   try {
     await syncQqGroupCommandPanel(config)

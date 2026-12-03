@@ -1,4 +1,9 @@
-import { sendQqGroupMarkdown, sendQqGroupMessage, type QqBotApiConfig } from './qq-bot-api.ts'
+import {
+  deliverQqGroupMessage,
+  sendQqGroupMarkdown,
+  type QqBotApiConfig,
+  type QqGroupDelivery,
+} from './qq-bot-api.ts'
 
 export interface QqAutomationStatement {
   first<T>(): Promise<T | null>
@@ -58,6 +63,27 @@ async function releaseDelivery(database: QqAutomationDatabase, key: string) {
   await database.prepare('DELETE FROM qq_bot_delivery_log WHERE delivery_key = ?').bind(key).run()
 }
 
+export function claimQqWelcome(
+  database: QqAutomationDatabase,
+  groupOpenId: string,
+  eventId: string,
+) {
+  return claimDelivery(
+    database,
+    deliveryKey('welcome', groupOpenId, eventId),
+    'welcome',
+    groupOpenId,
+  )
+}
+
+export function releaseQqWelcome(
+  database: QqAutomationDatabase,
+  groupOpenId: string,
+  eventId: string,
+) {
+  return releaseDelivery(database, deliveryKey('welcome', groupOpenId, eventId))
+}
+
 export async function sendQqWelcome(
   config: QqBotApiConfig,
   database: QqAutomationDatabase,
@@ -65,19 +91,18 @@ export async function sendQqWelcome(
   eventId: string,
   memberOpenId: string,
 ) {
-  const key = deliveryKey('welcome', groupOpenId, eventId)
-  if (!(await claimDelivery(database, key, 'welcome', groupOpenId))) return false
+  if (!(await claimQqWelcome(database, groupOpenId, eventId))) return false
   try {
     await sendQqGroupMarkdown(config, groupOpenId, qqWelcomeMessage(memberOpenId), eventId)
     return true
   } catch (error) {
-    await releaseDelivery(database, key)
+    await releaseQqWelcome(database, groupOpenId, eventId)
     throw error
   }
 }
 
 export async function sendQqMorning(
-  config: QqBotApiConfig,
+  config: QqGroupDelivery,
   database: QqAutomationDatabase,
   groupOpenId: string,
   now = Date.now(),
@@ -86,7 +111,7 @@ export async function sendQqMorning(
   const key = deliveryKey('morning', groupOpenId, date)
   if (!(await claimDelivery(database, key, 'morning', groupOpenId))) return false
   try {
-    await sendQqGroupMessage(config, groupOpenId, QQ_MORNING_MESSAGE)
+    await deliverQqGroupMessage(config, groupOpenId, QQ_MORNING_MESSAGE)
     return true
   } catch (error) {
     await releaseDelivery(database, key)

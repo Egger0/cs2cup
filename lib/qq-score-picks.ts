@@ -1,5 +1,5 @@
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
-import { sendQqGroupMessage, type QqBotApiConfig } from './qq-bot-api.ts'
+import { deliverQqGroupMessage, type QqGroupDelivery } from './qq-bot-api.ts'
 
 const SERIES = `
   FROM match AS m
@@ -178,7 +178,7 @@ export async function qqScoreBoard(
 }
 
 export async function sendQqScoreResults(
-  config: QqBotApiConfig,
+  config: QqGroupDelivery,
   database: IdentityDatabase,
   groupOpenId: string,
   now = Date.now(),
@@ -206,7 +206,7 @@ export async function sendQqScoreResults(
     const board = await qqScoreBoard(database, groupOpenId, row.matchId, row.revision)
     try {
       if (board)
-        await sendQqGroupMessage(config, groupOpenId, row.sent ? `赛果更正\n${board}` : board)
+        await deliverQqGroupMessage(config, groupOpenId, row.sent ? `赛果更正\n${board}` : board)
       await database
         .prepare(
           'UPDATE qq_score_result_delivery SET delivered_revision = revision WHERE match_id = ? AND revision = ?',

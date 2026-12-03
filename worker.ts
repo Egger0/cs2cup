@@ -4,7 +4,7 @@ import type { IdentityDatabase } from './lib/identity/internal/contracts'
 import { KOOK_VOICE_BATCH_SIZE, readKookRosters } from './lib/kook-voice'
 import { syncOfficialLoadouts } from './lib/loadout-official-sync'
 import { sendQqMorning, type QqAutomationDatabase } from './lib/qq-automation'
-import type { QqBotApiConfig } from './lib/qq-bot-api'
+import type { QqDeliveryBinding, QqGroupDelivery } from './lib/qq-bot-api'
 import { sendQqScoreResults } from './lib/qq-score-picks'
 import { sendProStardustResults } from './lib/pro-stardust'
 import { expireProStardustMatches, syncLegacyProStardust } from './lib/pro-stardust-sync'
@@ -34,6 +34,8 @@ interface WorkerEnvironment {
   QQ_BOT_ALLOWED_GROUP_OPEN_ID?: string
   CF_VERSION_METADATA?: { id: string }
   CRAWL_LIMIT?: { limit(options: { key: string }): Promise<{ success: boolean }> }
+  QQ_CLUB_SERVICE_CALL?: true
+  QQ_DELIVERY?: QqDeliveryBinding
 }
 
 const THROTTLED_PATH = /^\/(?:games\/[^/]+\/loadouts|sitemap\.xml|feed\.xml)(?:\/|$)/
@@ -45,7 +47,8 @@ async function throttled(request: Request, environment: WorkerEnvironment) {
   return !(await environment.CRAWL_LIMIT.limit({ key })).success
 }
 
-function botConfig(environment: WorkerEnvironment): QqBotApiConfig | null {
+function botConfig(environment: WorkerEnvironment): QqGroupDelivery | null {
+  if (environment.QQ_DELIVERY) return environment.QQ_DELIVERY
   const appId = environment.QQ_BOT_APP_ID?.trim()
   const appSecret = environment.QQ_BOT_APP_SECRET?.trim()
   return appId && appSecret ? { appId, appSecret } : null
@@ -132,6 +135,13 @@ const worker = {
   async fetch(request: Request, environment: WorkerEnvironment, context: WorkerExecutionContext) {
     const redirect = httpsRedirect(request, environment.NEXT_PUBLIC_SITE_URL)
     if (redirect) return redirect
+    if (
+      environment.QQ_DELIVERY &&
+      request.method === 'POST' &&
+      new URL(request.url).pathname === '/api/qq/webhook'
+    ) {
+      return environment.QQ_DELIVERY.fetch(request)
+    }
     const refreshTime = request.headers.get('x-fixture-refresh-time')
     if (
       refreshTime &&
@@ -227,6 +237,13 @@ const worker = {
 }
 
 export default worker
+
+export class QqClub extends WorkerEntrypoint<WorkerEnvironment> {
+  fetch(request: Request) {
+    const internal = new Request('https://nbt.internal/api/qq/club-service', request)
+    return nextWorker.fetch(internal, { ...this.env, QQ_CLUB_SERVICE_CALL: true }, this.ctx)
+  }
+}
 
 export class KookVoiceBatch extends WorkerEntrypoint<{ KOOK_BOT_TOKEN?: string }> {
   async rosters(ids: string[]) {
