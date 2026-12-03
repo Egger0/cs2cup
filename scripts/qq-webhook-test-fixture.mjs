@@ -3,6 +3,7 @@ import { assertQqClubService } from './qq-club-service-fixture.mjs'
 import { siteDayKey } from '../lib/datetime.ts'
 import { saveProFixtureSnapshot } from '../lib/pro-fixtures.ts'
 import { assertQqHelpMenu, signedWebhookDispatch } from './qq-help-menu-fixture.mjs'
+import { assertStardustPickCard } from './qq-stardust-card-fixture.mjs'
 
 export async function assertUnboundWebhookReplies({ db, database, group, member }) {
   const originalFetch = globalThis.fetch
@@ -98,8 +99,8 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
     })
   }
   try {
+    const fullMode = { eventType: 'GROUP_MESSAGE_CREATE' }
     await assertQqClubService({ clubPost, env, group, member })
-
     await assertQqHelpMenu({
       send,
       dispatch,
@@ -111,7 +112,7 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
     rejectKeyboard = false
     for (const content of ['/我的赛程', '/星尘榜', '/星尘榜 240', '/赛程', '/我的报名']) {
       assert.equal(await send(`<@bot> ${content}`), undefined, content)
-      assert.equal(await send(content, undefined, { eventType: 'GROUP_MESSAGE_CREATE' }), undefined)
+      assert.equal(await send(content, undefined, fullMode), undefined)
     }
     for (const content of ['/签到', '/星尘', '/星尘竞猜 240 A 11', '/解绑']) {
       const messageId = `personal-${++sequence}`
@@ -125,10 +126,7 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
       undefined,
     )
     assert.match((await send('/绑定 no-such-username')).content, /该用户名未注册/)
-    assert.match(
-      (await send('/绑定 Reviewer.User', undefined, { eventType: 'GROUP_MESSAGE_CREATE' })).content,
-      /绑定成功/,
-    )
+    assert.match((await send('/绑定 Reviewer.User', undefined, fullMode)).content, /绑定成功/)
     assert.match((await send('/绑定 Reviewer.User')).content, /这个 QQ 已绑定/)
     assert.match((await send('/签到')).content, /签到成功/)
     assert.match((await send('/星尘')).content, /我的星尘/)
@@ -218,7 +216,6 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
       file_data: png,
       srv_send_msg: true,
     }
-    const fullMode = { eventType: 'GROUP_MESSAGE_CREATE' }
     assert.equal(await send('今日赛事', 'ignored-ordinary-chat', fullMode), undefined)
     const bareLegacy = await send('/签到排行', 'bare-leaderboard', fullMode)
     assert.ok(bareLegacy?.content)
@@ -247,6 +244,18 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
     assert.deepEqual(attempts.slice(-2), [directText, fallbackText])
 
     directError = undefined
+    await assertStardustPickCard({
+      send,
+      env,
+      db,
+      database,
+      fixture,
+      now,
+      directImage,
+      clubPost,
+      group,
+      member,
+    })
     env.KOOK_BOT_TOKEN = 'test-kook-token'
     env.BROWSER = {
       quickAction(_, { html }) {

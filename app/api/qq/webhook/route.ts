@@ -7,7 +7,7 @@ import { claimQqGroupCommand, qqClubReply } from '@/lib/qq-club-commands'
 import { sendQqWelcome } from '@/lib/qq-automation'
 import { qqBotApiRequest, sendQqGroupQuery } from '@/lib/qq-bot-api'
 import { qqHelpPage, sendQqHelpMenu } from '@/lib/qq-help-menu'
-import { sendTodayProMatches } from '@/lib/qq-today-fixtures'
+import { sendQqProMatchCard } from '@/lib/qq-today-fixtures'
 import {
   qqBotConfig,
   qqCommand,
@@ -27,7 +27,6 @@ const PUBLIC_QUERIES = new Set<QqCommand['kind']>([
   'leaderboard',
   'current_tournament',
   'loadouts',
-  'pro_stardust_list',
   'pro_stardust_help',
 ])
 
@@ -65,9 +64,10 @@ async function processQqGroupMessage(
     await sendKookVoice(config, message, env.KOOK_BOT_TOKEN, env.BROWSER, Date.now(), batch)
     return
   }
-  if (command.kind === 'today_pro_matches') {
+  if (command.kind === 'today_pro_matches' || command.kind === 'pro_stardust_list') {
     const { BROWSER, ASSETS } = cloudflareEnvironment()
-    await sendTodayProMatches(config, message, database, BROWSER, ASSETS)
+    const kind = command.kind === 'today_pro_matches' ? 'today' : 'stardust'
+    await sendQqProMatchCard(config, message, database, BROWSER, ASSETS, kind)
     return
   }
   const content = await qqClubReply(database, command, message.groupOpenId, message.memberOpenId)

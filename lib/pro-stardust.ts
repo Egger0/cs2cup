@@ -1,7 +1,6 @@
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import { PANDA_STARDUST_START } from './pro-stardust-pandascore.ts'
 import { deliverQqGroupMessage, type QqGroupDelivery } from './qq-bot-api.ts'
-import { formatSiteCompactDateTime } from './datetime.ts'
 
 export const PRO_STARDUST_MIN = 10
 export const PRO_STARDUST_MULTIPLIER = '2.00'
@@ -129,19 +128,28 @@ export const PRO_PICK_MESSAGES = {
   rejected: '竞猜已截止、成员资格未通过，或星尘不足。',
 } as const
 
-export async function qqProStardustList(database: IdentityDatabase, now = Date.now()) {
-  const rows = (await proStardustMatches(database, now))
-    .filter(match => match.settledAt === null && match.closesAt > now)
-    .slice(0, 5)
-  if (!rows.length) return '暂时没有开放星尘竞猜的职业赛。'
-  return [
-    '职业赛星尘竞猜 · 北京时间',
-    ...rows.map(
-      match =>
-        `#${match.id} A ${match.teamA} vs B ${match.teamB} · ${formatSiteCompactDateTime(new Date(match.closesAt))}`,
-    ),
-    `发送「/星尘竞猜 场次 A 50」。猜中返还 ${PRO_STARDUST_MULTIPLIER} 倍，含本金。`,
-  ].join('\n')
+export async function openQqProStardustMatches(
+  database: IdentityDatabase,
+  now: number,
+  limit: number,
+) {
+  const { results } = await database
+    .prepare(
+      `SELECT id, event, team_a AS teamA, team_b AS teamB, best_of AS bestOf,
+              closes_at AS closesAt, pandascore_id AS pandaId, team_a_id AS teamAId, team_b_id AS teamBId
+       FROM pro_stardust_match
+       WHERE settled_at IS NULL AND closes_at > ?
+       ORDER BY closes_at, id LIMIT ?`,
+    )
+    .bind(now, limit)
+    .all<
+      Pick<ProStardustMatch, 'id' | 'event' | 'teamA' | 'teamB' | 'bestOf' | 'closesAt'> & {
+        pandaId: number | null
+        teamAId: string
+        teamBId: string
+      }
+    >()
+  return results
 }
 
 export async function qqProStardustBoard(database: IdentityDatabase, matchId: number) {
