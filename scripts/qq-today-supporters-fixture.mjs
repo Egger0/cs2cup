@@ -29,8 +29,30 @@ export async function assertTodaySupporters({ database, env, group, now, png, se
       `INSERT INTO qq_account_link (account_id, group_openid, member_openid, linked_at, avatar_url)
        VALUES (?, ?, ?, ?, ?)`,
     )
-    avatar.run(keeper, group, 'home-member', now, 'https://thirdqq.qlogo.cn/home-avatar')
+    avatar.run(keeper, group, 'home-member', now, null)
     avatar.run(rival, 'other-group', 'away-member', now, 'https://thirdqq.qlogo.cn/away-avatar')
+    const savedAvatar = database.prepare(
+      'SELECT avatar_url FROM qq_account_link WHERE member_openid = ?',
+    )
+    const homeAvatar = 'https://thirdqq.qlogo.cn/home-avatar'
+    const fillAvatar = (member, avatar, eventGroup = group) =>
+      clubPost(
+        new Request('https://local.test/api/qq/club-service', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'fill-avatar', group: eventGroup, member, avatar }),
+        }),
+      )
+    assert.equal((await fillAvatar('home-member', homeAvatar)).status, 404)
+    env.QQ_CLUB_SERVICE_CALL = true
+    assert.equal((await fillAvatar('home-member', homeAvatar, 'other-group')).status, 403)
+    assert.equal((await fillAvatar('home-member', 'https://untrusted.test/image')).status, 204)
+    assert.equal(savedAvatar.get('home-member').avatar_url, null)
+    assert.equal((await fillAvatar('unbound-member', homeAvatar)).status, 204)
+    assert.equal(savedAvatar.get('unbound-member'), undefined)
+    assert.equal((await fillAvatar('home-member', homeAvatar)).status, 204)
+    assert.equal((await fillAvatar('home-member', 'https://thirdqq.qlogo.cn/other')).status, 204)
+    assert.equal(savedAvatar.get('home-member').avatar_url, homeAvatar)
+    delete env.QQ_CLUB_SERVICE_CALL
     const pngResponse = () =>
       new Response(Buffer.from(png, 'base64'), {
         headers: { 'content-type': 'image/png' },
