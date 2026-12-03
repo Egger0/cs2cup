@@ -2,6 +2,7 @@ import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import { qqAvatarImage } from './qq-avatar.ts'
 
 const TODAY_AVATAR_LIMIT = 3
+const MAX_AVATAR_REQUESTS_PER_CARD = 24
 
 export function todaySupportKey(match: number, team: number, opponent: number) {
   return `${match}:${team}:${opponent}`
@@ -54,8 +55,7 @@ export async function todaySupporterMarkup(picks: Awaited<ReturnType<typeof list
     const side = sides.get(key) ?? { total: pick.total, avatars: [] }
     const initial = pick.name.codePointAt(0) ?? 63
     let photo = pick.avatar ? images.get(pick.avatar) : undefined
-    // Bound and deduplicate CDN requests when one image has many matches.
-    if (pick.avatar && !photo && images.size < 24) {
+    if (pick.avatar && !photo && images.size < MAX_AVATAR_REQUESTS_PER_CARD) {
       photo = qqAvatarImage(pick.avatar)
       images.set(pick.avatar, photo)
     }
