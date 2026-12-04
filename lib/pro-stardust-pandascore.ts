@@ -5,6 +5,7 @@ import { finishProStardustMatch } from './pro-stardust-sync.ts'
 const DAY = 86_400_000
 export const PANDA_STARDUST_START = Date.parse('2026-12-03T00:00:00+08:00')
 const UNBET_FIXTURE = `pro_stardust_match.score_a IS NULL
+  AND pro_stardust_match.pandascore_started_at IS NULL
   AND NOT EXISTS (SELECT 1 FROM pro_stardust_pick WHERE match_id = pro_stardust_match.id)
   AND NOT EXISTS (SELECT 1 FROM pro_stardust_delivery WHERE match_id = pro_stardust_match.id)`
 
@@ -28,6 +29,7 @@ interface OpenMatch {
   teamB: string
   bestOf: number
   closesAt: number
+  startedAt: number | null
 }
 
 export function hasStartingPandaStardustMatch(database: IdentityDatabase, now: number) {
@@ -47,7 +49,8 @@ export async function syncPandaStardust(
   const { results: pending } = await database
     .prepare(
       `SELECT id, pandascore_id AS pandaId, event_id AS eventId, team_a_id AS teamA,
-              team_b_id AS teamB, best_of AS bestOf, closes_at AS closesAt
+              team_b_id AS teamB, best_of AS bestOf, closes_at AS closesAt,
+              pandascore_started_at AS startedAt
        FROM pro_stardust_match WHERE pandascore_id IS NOT NULL AND settled_at IS NULL`,
     )
     .bind()
@@ -63,6 +66,7 @@ export async function syncPandaStardust(
       .bind(now, PANDA_STARDUST_START),
   ]
   const settled: number[] = []
+  let rescheduled = false
   const schedules: IdentityStatement[] = []
   for (const update of updates) {
     const old = open.get(update.id)
@@ -87,13 +91,40 @@ export async function syncPandaStardust(
       ? old.eventId !== tournament || old.bestOf !== fixture.best_of || (!forward && !reverse)
       : true
     if (
+      old &&
+      !changed &&
+      !forfeit &&
+      old.startedAt === null &&
+      update.status === 'upcoming' &&
+      startsAt > now &&
+      startsAt !== old.closesAt
+    ) {
+      const sameSchedule = `id = ? AND closes_at = ? AND settled_at IS NULL
+        AND pandascore_started_at IS NULL
+        AND (SELECT synced_at FROM pro_fixture_snapshot WHERE id = 1) = ?`
+      writes.push(
+        database
+          .prepare(
+            `DELETE FROM pro_stardust_odds WHERE match_id IN (
+               SELECT id FROM pro_stardust_match WHERE ${sameSchedule}
+             )`,
+          )
+          .bind(old.id, old.closesAt, now),
+        database
+          .prepare(`UPDATE pro_stardust_match SET closes_at = ? WHERE ${sameSchedule}`)
+          .bind(startsAt, old.id, old.closesAt, now),
+      )
+      rescheduled = true
+      continue
+    }
+    if (
       update.status === 'upcoming' &&
       !forfeit &&
       startsAt >= PANDA_STARDUST_START &&
       startsAt > now &&
       startsAt <= now + DAY &&
       [1, 3, 5].includes(fixture.best_of) &&
-      (changed || old?.closesAt !== startsAt)
+      changed
     ) {
       writes.push(
         database
@@ -163,17 +194,25 @@ export async function syncPandaStardust(
       update.status === 'running' ||
       (update.status === 'upcoming' && startsAt < old.closesAt)
     ) {
-      writes.push(closeMatch(database, old.id, update.status === 'running' ? now : startsAt))
+      const running = update.status === 'running'
+      writes.push(closeMatch(database, old.id, running ? now : startsAt, running ? now : null))
     }
   }
   await database.batch([...writes, ...schedules])
-  return settled
+  return { settled, rescheduled }
 }
 
-function closeMatch(database: IdentityDatabase, id: number, now: number) {
+function closeMatch(
+  database: IdentityDatabase,
+  id: number,
+  cutoff: number,
+  startedAt: number | null = null,
+) {
   return database
     .prepare(
-      'UPDATE pro_stardust_match SET closes_at = min(closes_at, ?) WHERE id = ? AND settled_at IS NULL',
+      `UPDATE pro_stardust_match SET closes_at = min(closes_at, ?),
+         pandascore_started_at = COALESCE(pandascore_started_at, ?)
+       WHERE id = ? AND settled_at IS NULL`,
     )
-    .bind(now, id)
+    .bind(cutoff, startedAt, id)
 }

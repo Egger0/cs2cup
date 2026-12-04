@@ -136,14 +136,19 @@ export async function syncPinnacleStardust(
     )
   })
 
+  const currentMatch = `SELECT 1 FROM pro_stardust_match WHERE id = ? AND closes_at = ?
+    AND team_a = ? AND team_b = ? AND settled_at IS NULL AND pandascore_started_at IS NULL`
   const writes = matches.map((match, index) => {
     const [quote, competingQuote] = matching[index] ?? []
+    const matchVersion = [match.id, match.closesAt, match.teamA, match.teamB]
     if (
       !quote ||
       competingQuote ||
       matching.some((other, i) => i !== index && other.includes(quote))
     )
-      return database.prepare('DELETE FROM pro_stardust_odds WHERE match_id = ?').bind(match.id)
+      return database
+        .prepare(`DELETE FROM pro_stardust_odds WHERE match_id = ? AND EXISTS (${currentMatch})`)
+        .bind(match.id, ...matchVersion)
 
     const [oddsA, oddsB] =
       quote.names[0] === teamKey(match.teamA) ? quote.prices : [...quote.prices].reverse()
@@ -151,11 +156,18 @@ export async function syncPinnacleStardust(
     return database
       .prepare(
         `INSERT INTO pro_stardust_odds (match_id, odds_a, odds_b, closes_at, valid_until)
-       VALUES (?, ?, ?, ?, ?)
+       SELECT ?, ?, ?, ?, ? WHERE EXISTS (${currentMatch})
        ON CONFLICT(match_id) DO UPDATE SET odds_a = excluded.odds_a, odds_b = excluded.odds_b,
          closes_at = excluded.closes_at, valid_until = excluded.valid_until`,
       )
-      .bind(match.id, oddsA, oddsB, closesAt, Math.min(closesAt, now + quoteLifetime))
+      .bind(
+        match.id,
+        oddsA,
+        oddsB,
+        closesAt,
+        Math.min(closesAt, now + quoteLifetime),
+        ...matchVersion,
+      )
   })
   await database.batch(writes)
   return {

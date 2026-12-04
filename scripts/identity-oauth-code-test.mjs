@@ -164,7 +164,7 @@ await assert.rejects(
 )
 
 const db = new DatabaseSync(':memory:')
-const migrationName = '0070_oauth_accounts.sql'
+const migrationName = '0071_oauth_accounts.sql'
 const migrations = new URL('../cloudflare/d1/', import.meta.url)
 try {
   db.exec('PRAGMA foreign_keys = ON')

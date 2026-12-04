@@ -123,7 +123,7 @@ production. Discord requests `identify email`. GitHub requests
 `read:user user:email`. The site uses the provider tokens to read identity information during
 the callback and issues its own session.
 
-Migration `0070_oauth_accounts.sql` copies existing Google bindings into `identity_oauth_account`.
+Migration `0071_oauth_accounts.sql` copies existing Google bindings into `identity_oauth_account`.
 The old Google column supports the deployment transition. Existing account and session IDs stay
 the same. Discord and GitHub accounts can sign up without email. Auto-linking uses an existing
 account's verified email and a verified address from the provider.

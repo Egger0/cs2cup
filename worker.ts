@@ -62,11 +62,25 @@ function settleSyncedFixtures(
   now: number,
 ) {
   return async (updates: PandaStardustUpdate[]) => {
-    const settled = await syncPandaStardust(database, updates, now)
+    const { settled, rescheduled } = await syncPandaStardust(database, updates, now)
+    if (rescheduled) await refreshPinnacleOdds(database, environment.DINO_API_KEY?.trim())
     if (!settled.length) return
     const config = botConfig(environment)
     const group = environment.QQ_BOT_ALLOWED_GROUP_OPEN_ID?.trim()
     if (config && group) await sendProStardustResults(database, config, group, Date.now(), settled)
+  }
+}
+
+async function refreshPinnacleOdds(database: IdentityDatabase, key: string | undefined) {
+  if (!key) return
+  try {
+    const result = await syncPinnacleStardust(database, key)
+    if (result) console.log('[pro-stardust] Pinnacle sync', result)
+  } catch (error) {
+    console.error(
+      '[pro-stardust] Pinnacle sync failed',
+      (error instanceof Error ? error.message : 'unknown').replaceAll(key, '[redacted]'),
+    )
   }
 }
 
@@ -227,18 +241,8 @@ const worker = {
           sendProStardustResults(environment.CS2CUP_DB, config, groupOpenId),
         ])
       }
-      const dinoKey = environment.DINO_API_KEY?.trim()
-      if (dinoKey && environment.CS2CUP_DB && date.getUTCMinutes() % 15 === 0) {
-        try {
-          const result = await syncPinnacleStardust(environment.CS2CUP_DB, dinoKey)
-          if (result) console.log('[pro-stardust] Pinnacle sync', result)
-        } catch (error) {
-          console.error(
-            '[pro-stardust] Pinnacle sync failed',
-            (error instanceof Error ? error.message : 'unknown').replaceAll(dinoKey, '[redacted]'),
-          )
-        }
-      }
+      if (environment.CS2CUP_DB && date.getUTCMinutes() % 15 === 0)
+        await refreshPinnacleOdds(environment.CS2CUP_DB, environment.DINO_API_KEY?.trim())
       return
     }
     if (controller.cron !== '0 1 * * *') return
