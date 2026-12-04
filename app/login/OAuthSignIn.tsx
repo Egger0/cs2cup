@@ -1,3 +1,4 @@
+import { isAndroidApp } from '@/lib/android-app'
 import { googleClientId } from '@/lib/identity/internal/google-config'
 import { enabledOAuthCodeProviders } from '@/lib/identity/internal/oauth-code-config'
 import { oauthFeedback } from '@/lib/identity/oauth-feedback'
@@ -6,7 +7,7 @@ import type { IdentityRedirectKey } from '@/lib/identity/redirects'
 import { GoogleSignIn } from './GoogleSignIn'
 import styles from './credential-form.module.css'
 
-export function OAuthSignIn({
+export async function OAuthSignIn({
   from,
   redirectKey,
   tournamentSlug,
@@ -19,7 +20,7 @@ export function OAuthSignIn({
   returnTo?: string
   error?: string | string[]
 }) {
-  const clientId = googleClientId()
+  const clientId = (await isAndroidApp()) ? null : googleClientId()
   const providers = enabledOAuthCodeProviders()
   const message = oauthFeedback(error)
   if (!clientId && !providers.length && !message) return null

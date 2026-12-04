@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { AccountShell } from '@/components/account/AccountShell'
 import { cloudflareBindings } from '@/lib/cloudflare-bindings'
 import { accountHasWorkAccess, accountSecurityState } from '@/lib/identity/account-security-state'
+import { isAndroidApp } from '@/lib/android-app'
 import { googleClientId } from '@/lib/identity/internal/google-config'
 import { listOAuthAccountLinks } from '@/lib/identity/internal/oauth-account-links'
 import { enabledOAuthCodeProviders } from '@/lib/identity/internal/oauth-code-config'
@@ -61,7 +62,7 @@ export default async function AccountSecurityPage({
         {!recovery ? (
           <OAuthAccountLinks
             links={oauthLinks}
-            googleClientId={googleClientId()}
+            googleClientId={(await isAndroidApp()) ? null : googleClientId()}
             codeProviders={enabledOAuthCodeProviders()}
             feedback={
               typeof provider === 'string' && isOAuthProvider(provider)
