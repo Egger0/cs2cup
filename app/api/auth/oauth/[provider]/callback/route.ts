@@ -100,7 +100,7 @@ export async function GET(
     )
     if (!result.ok && result.reason === 'unverified_email') return failure('unverified_email')
     if (!result.ok && result.reason === 'invalid_credential') return failure('invalid_credential')
-    if (!result.ok) return failure('conflict')
+    if (!result.ok) return failure(result.reason === 'unlinked' ? 'unlinked' : 'conflict')
     return setOAuthSession(redirect(oauthSuccessTarget(result.created, intent)), result)
   } catch (error) {
     if (error instanceof AuthAttemptRateLimitError) return failure('rate', error.retryAfterSeconds)
