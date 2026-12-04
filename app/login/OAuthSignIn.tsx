@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react'
+import { isAndroidApp } from '@/lib/android-app'
 import { oauthCodeConfig } from '@/lib/identity/internal/oauth-code-config'
 import { oauthFeedback } from '@/lib/identity/oauth-feedback'
 import { OAUTH_PROVIDERS } from '@/lib/identity/oauth-providers'
@@ -7,7 +8,7 @@ import { OAuthRedirectButtons } from './OAuthRedirectButtons'
 import PasskeyLogin from './PasskeyLogin'
 import styles from './credential-form.module.css'
 
-export function OAuthSignIn({
+export async function OAuthSignIn({
   from,
   redirectKey,
   tournamentSlug,
@@ -24,8 +25,11 @@ export function OAuthSignIn({
   passkey?: ComponentProps<typeof PasskeyLogin>
   enableProviders?: boolean
 }) {
+  const androidApp = await isAndroidApp()
   const providers = enableProviders
-    ? OAUTH_PROVIDERS.filter(provider => oauthCodeConfig(provider) !== null)
+    ? OAUTH_PROVIDERS.filter(
+        provider => !(androidApp && provider === 'google') && oauthCodeConfig(provider) !== null,
+      )
     : []
   const message = enableProviders ? oauthFeedback(error) : null
   if (!passkey && !providers.length && !message) return null
