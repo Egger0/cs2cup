@@ -5,11 +5,15 @@ on:
   pull_request:
     paths-ignore:
       - '**/*.md'
+      - 'android/**'
+      - '.github/workflows/android.yml'
   push:
     branches:
       - main
     paths-ignore:
       - '**/*.md'
+      - 'android/**'
+      - '.github/workflows/android.yml'
   workflow_dispatch:
 
 permissions:
