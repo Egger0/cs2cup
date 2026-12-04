@@ -1,0 +1,32 @@
+name: Bug report
+description: The site or the app behaves differently than expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Page URL
+      placeholder: https://cn.nbtesportsclub.online/...
+  - type: dropdown
+    id: client
+    attributes:
+      label: Where you used it
+      options:
+        - Phone browser
+        - Desktop browser
+        - Android app
+        - QQ group bot
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: For example, Xiaomi 14, Android 15, Chrome 133
