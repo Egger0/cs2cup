@@ -145,8 +145,9 @@ export async function resolveAuthContextFromHash(
          AND (session.phishing_resistant_at IS NULL OR session.phishing_resistant_at <= ?)
          AND (session.recovery_verified_at IS NULL OR session.recovery_verified_at <= ?)
          AND account.status = 'active' AND account.security_version = session.security_version
-         AND (session.auth_method != 'oidc' OR session.recovery_restricted = 1
-           OR account.google_sub IS NOT NULL)
+         AND (session.auth_method != 'oidc' OR session.recovery_restricted = 1 OR EXISTS (
+           SELECT 1 FROM identity_oauth_account AS oauth WHERE oauth.user_id = account.id
+         ))
          AND (session.auth_method != 'password' OR EXISTS (
            SELECT 1 FROM identity_password_credential AS password
            WHERE password.id = session.password_credential_id

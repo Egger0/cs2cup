@@ -65,6 +65,22 @@ export default function PrivacyPage() {
           </section>
 
           <section>
+            <h2>使用 Discord 或 GitHub 登录</h2>
+            <p>
+              当你选择 Discord 或 GitHub
+              登录，官网使用授权码换取访问凭证，读取该平台的账号标识、用户名、显示名称、头像地址和可取得的邮箱。我们保存账号标识及可取得的用户名、头像地址和邮箱，用于关联账号。新账号可以用平台提供的姓名或用户名作为站内显示名称。
+            </p>
+            <p>
+              只有经平台验证的邮箱可以用于匹配站内已有账号。没有邮箱也可以创建账号。我们在回调中使用访问凭证读取这些资料，之后由官网
+              Cookie 维持登录。你可在 <a href="https://discord.com/privacy">Discord 隐私政策</a>和{' '}
+              <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
+                GitHub 隐私声明
+              </a>
+              查看平台如何处理授权数据。
+            </p>
+          </section>
+
+          <section>
             <h2>Cookie、安全与服务提供方</h2>
             <p>
               我们使用 Cookie 维持登录，并处理 IP
@@ -72,7 +88,8 @@ export default function PrivacyPage() {
               <Link href="/account/security">账号安全</Link>查看和管理设备会话。
             </p>
             <p>
-              Cloudflare 为官网提供站点运行、数据存储和网络防护。Google 提供可选的登录服务，腾讯 QQ
+              Cloudflare 为官网提供站点运行、数据存储和网络防护。Google、Discord 和 GitHub
+              提供可选的登录服务，腾讯 QQ
               提供可选的群和机器人服务。你选用对应功能时，相关服务会处理提供该功能所需的信息。上述服务可能通过位于不同国家或地区的设施处理请求。
             </p>
           </section>
