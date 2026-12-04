@@ -1,0 +1,35 @@
+.policy {
+  display: grid;
+  gap: 28px;
+  max-width: 760px;
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+.date {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.policy section {
+  display: grid;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.policy h2 {
+  font-size: clamp(1.125rem, 2.5vw, 1.4rem);
+  line-height: 1.4;
+}
+
+.policy ul {
+  display: grid;
+  gap: 10px;
+  padding-inline-start: 1.25em;
+}
+
+.policy a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
