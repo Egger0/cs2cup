@@ -72,15 +72,15 @@ export default async function RegisterPage({
         </header>
         {entrySlug ? <RegistrationJourney slug={entrySlug} /> : null}
         <div className={bandStyles.loginControl}>
-          <RegisterForm
-            tournamentSlug={entrySlug}
-            initialError={typeof params.error === 'string' ? params.error : undefined}
-          />
           <OAuthSignIn
             from="register"
             redirectKey={entrySlug ? 'registration' : 'account'}
             tournamentSlug={entrySlug}
             error={params.oauthError}
+          />
+          <RegisterForm
+            tournamentSlug={entrySlug}
+            initialError={typeof params.error === 'string' ? params.error : undefined}
           />
         </div>
         <footer className={`${bandStyles.passFooter} ${styles.footer}`}>

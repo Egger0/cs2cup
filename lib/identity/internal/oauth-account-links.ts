@@ -17,9 +17,9 @@ export function oauthLinkSessionError(context: AuthContext, sessionId?: string, 
 
 export async function listOAuthAccountLinks(database: IdentityDatabase, accountId: string) {
   const { results } = await database
-    .prepare('SELECT provider, username FROM identity_oauth_account WHERE user_id = ?')
+    .prepare('SELECT id, provider, username FROM identity_oauth_account WHERE user_id = ?')
     .bind(accountId)
-    .all<{ provider: OAuthProvider; username: string | null }>()
+    .all<{ id: string; provider: OAuthProvider; username: string | null }>()
   return results
 }
 

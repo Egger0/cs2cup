@@ -7,6 +7,7 @@ const KOOK_WIDGET_URL = 'https://kookapp.cn/api/guilds/3715592670073195/widget.j
 const KOOK_INVITE_URL = 'https://kook.vip/f5xEe8'
 const DOUYIN_URL =
   'https://www.douyin.com/user/MS4wLjABAAAAK_oJdWYhYr1B4f2dL0iz62o_pUmLFmrgCU0TSn-eDnpVenZMzEOgoJxTZB0q69HY'
+const GITHUB_REPO_URL = 'https://github.com/Egger0/cs2cup'
 
 async function getKookWidget() {
   try {
@@ -82,6 +83,9 @@ export async function CommunityChannels({
           rel="noreferrer"
           aria-label="打开电竞社抖音主页"
         >
+          <span className={styles.chipIcon} aria-hidden="true">
+            <Image src="/brand/douyin.svg" alt="" width={20} height={20} />
+          </span>
           <span>抖音</span>
           <small>主页</small>
         </a>
@@ -97,6 +101,14 @@ export async function CommunityChannels({
           手机抖音扫码关注
         </span>
       </span>
+
+      <a className={styles.chip} href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer">
+        <span className={`${styles.chipIcon} ${styles.githubIcon}`} aria-hidden="true">
+          <Image src="/brand/github-mark.svg" alt="" width={14} height={14} />
+        </span>
+        <span>GitHub</span>
+        <small>开源仓库</small>
+      </a>
     </div>
   )
 }

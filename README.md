@@ -86,19 +86,21 @@ password pepper versions while credentials still reference them.
 Create a **Web application** OAuth client in Google Auth Platform. Add
 `https://cn.nbtesportsclub.online` to **Authorized JavaScript origins** for production.
 For local development, add `http://localhost` and `http://localhost:3000` to the development client.
-Enter origins without a path or trailing slash. GIS popup mode returns the credential to JavaScript,
-so **Authorized redirect URIs** can be left empty.
+Enter origins without a path or trailing slash. Account settings uses that origin for Google
+account linking. Under **Authorized redirect URIs**, add
+`https://cn.nbtesportsclub.online/api/auth/oauth/google/callback` for production or
+`http://localhost:3000/api/auth/oauth/google/callback` for the development client.
 
 Complete **Branding** with the app name, support email, authorized domain, homepage and privacy
 policy. In **Audience**, use **External** for public accounts, add test users during testing,
 and switch to **In production** for public rollout. The standard `openid`, `email` and `profile`
 scopes are sufficient. See the [Google Identity Services setup guide](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid).
 
-Set `GOOGLE_CLIENT_ID` to the web client ID in the `nbt` Worker's **Settings → Variables and
-Secrets**. Choose **Secret** so the dashboard setting survives code deployments driven by
-`wrangler.jsonc`. For `npm run dev`, set the development client ID in `.env.local`. The server passes
-the same client ID to the button and uses it to verify the token audience. The popup flow needs
-only the client ID.
+Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REDIRECT_URI` in the `nbt` Worker's
+**Settings → Variables and Secrets** before deploying the sign-in pages. Choose **Secret** so
+dashboard settings survive code deployments driven by `wrangler.jsonc`. For `npm run dev`,
+set the development values in `.env.local`. The login and registration pages use an authorization
+code redirect. The server validates the Google ID token and issues the existing site session.
 
 An initial Google sign-in creates a passwordless account or links an active account with a matching
 `identity_account.verified_email` when Google can vouch for the mailbox. Existing password accounts

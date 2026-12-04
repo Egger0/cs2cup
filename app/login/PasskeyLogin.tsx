@@ -1,7 +1,7 @@
 'use client'
 
 import { browserSupportsWebAuthn, startAuthentication } from '@simplewebauthn/browser'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   participantLoginReceiptPath,
   passkeyLoginDeviceFailure,
@@ -12,7 +12,7 @@ import {
 } from '@/lib/passkey-login-recovery'
 import { usePasskeyRetryCooldown } from '@/lib/passkey-retry-cooldown'
 
-import styles from './pass-band.module.css'
+import styles from './credential-form.module.css'
 import recoveryStyles from './passkey-recovery.module.css'
 
 type SupportState = 'checking' | 'supported' | 'unsupported'
@@ -61,11 +61,13 @@ export default function PasskeyLogin({
   unifiedReturnTo = '',
   redirectKey = 'account',
   tournamentSlug = '',
+  children,
 }: {
   returnTo?: string
   unifiedReturnTo?: string
   redirectKey?: string
   tournamentSlug?: string
+  children?: ReactNode
 }) {
   const [support, setSupport] = useState<SupportState>('checking')
   const [loginState, setLoginState] = useState<LoginState>('idle')
@@ -190,19 +192,35 @@ export default function PasskeyLogin({
                 : '使用通行密钥登录'
 
   return (
-    <div className={styles.passkeyControl} aria-busy={isWorking}>
-      <button
-        type="button"
-        className={styles.passkeyButton}
-        disabled={isUnavailable || isWorking || mustWait}
-        aria-describedby="passkey-login-status"
-        onClick={handlePrimaryAction}
-      >
-        <span>{buttonLabel}</span>
-        <span className={styles.buttonArrow} aria-hidden="true">
-          ↗
-        </span>
-      </button>
+    <div>
+      <div className={styles.oauthOptions}>
+        <button
+          type="button"
+          className={styles.oauthButton}
+          disabled={isUnavailable || isWorking || mustWait}
+          aria-busy={isWorking}
+          aria-describedby="passkey-login-status"
+          onClick={handlePrimaryAction}
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className={styles.oauthIcon}
+          >
+            <path d="M15.5 3.5a5 5 0 0 0-4.7 6.7L4 17v3h3v-3h3v-3l2.8-2.8a5 5 0 1 0 2.7-7.7Z" />
+            <path d="M16.5 7.5h.01" />
+          </svg>
+          <span>{buttonLabel}</span>
+        </button>
+        {children}
+      </div>
 
       <div
         id="passkey-login-status"
