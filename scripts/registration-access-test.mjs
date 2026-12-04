@@ -50,6 +50,7 @@ for (const source of [
   '/invitations/:path*',
   '/login',
   '/me',
+  '/register',
   '/registrations/:path*',
 ]) {
   const rule = headerRules.find(candidate => candidate.source === source)
@@ -59,11 +60,17 @@ for (const source of [
     'private, no-cache, no-store, max-age=0, must-revalidate',
   )
 }
-const loginHeaders = headerRules.find(rule => rule.source === '/login')
-assert.equal(
-  loginHeaders?.headers.find(header => header.key === 'Referrer-Policy')?.value,
-  'no-referrer',
-)
+for (const source of ['/login', '/register']) {
+  const rule = headerRules.find(candidate => candidate.source === source)
+  assert.equal(
+    rule?.headers.find(header => header.key === 'Referrer-Policy')?.value,
+    'strict-origin',
+  )
+  assert.equal(
+    rule?.headers.find(header => header.key === 'Cross-Origin-Opener-Policy')?.value,
+    'same-origin-allow-popups',
+  )
+}
 
 const first = await createRegistrationAccess()
 const second = await createRegistrationAccess()

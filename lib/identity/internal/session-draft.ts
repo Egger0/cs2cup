@@ -97,8 +97,14 @@ function sessionProvenance(authentication: CreateSessionDraftInput['authenticati
       recoveryRestricted: true,
     }
   }
+  const googleSignIn = authentication.method === 'oidc' && 'googleSub' in authentication
   const recovery = 'recovery' in authentication ? authentication.recovery : undefined
-  if (!recovery || !OPAQUE_ID.test(recovery.authIntentId)) {
+  if (
+    googleSignIn
+      ? typeof authentication.googleSub !== 'string' ||
+        !/^[\x21-\x7e]{1,255}$/.test(authentication.googleSub)
+      : !recovery || !OPAQUE_ID.test(recovery.authIntentId)
+  ) {
     throw new TypeError('Authentication method requires database-bound recovery provenance')
   }
   return {
@@ -135,6 +141,7 @@ export async function createSessionDraft(input: CreateSessionDraftInput): Promis
     tokenHash: await hashOpaqueToken(token),
     accountId: input.accountId,
     authMethod: input.authentication.method,
+    googleSub: 'googleSub' in input.authentication ? input.authentication.googleSub : null,
     ...provenance,
     createdAt: now,
     lastSeenAt: now,
@@ -164,8 +171,10 @@ export function prepareSessionInsert(database: IdentityDatabase, draft: SessionD
          absolute_expires_at, authenticated_at, phishing_resistant_at,
          recovery_verified_at, recovery_restricted, display_metadata_json)
        SELECT ?, ?, account.id, account.security_version, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-       FROM identity_account AS account
-       WHERE account.id = ? AND account.status = 'active'
+       FROM (SELECT ? AS id, ? AS google_sub) AS requested
+       LEFT JOIN identity_account AS account ON account.id = requested.id AND account.status = 'active'
+         AND (requested.google_sub IS NULL OR account.google_sub = requested.google_sub)
+       WHERE (requested.google_sub IS NOT NULL OR account.id IS NOT NULL)
          AND (? != 'password' OR EXISTS (
            SELECT 1 FROM identity_password_credential AS password
            WHERE password.id = ? AND password.account_id = account.id AND password.status = 'active'
@@ -195,6 +204,7 @@ export function prepareSessionInsert(database: IdentityDatabase, draft: SessionD
       record.recoveryRestricted ? 1 : 0,
       record.displayMetadataJson,
       record.accountId,
+      record.googleSub,
       record.authMethod,
       record.passwordCredentialId,
       record.createdAt,

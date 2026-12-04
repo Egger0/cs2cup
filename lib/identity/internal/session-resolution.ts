@@ -112,7 +112,7 @@ function validSessionRow(row: SessionRow, now: number) {
     restricted !== OPAQUE_ID.test(row.recovery_auth_intent_id ?? '') ||
     (restricted &&
       (!RECOVERY_METHODS.has(row.auth_method) || row.phishing_resistant_at !== null)) ||
-    (!restricted && !['passkey', 'password'].includes(row.auth_method)) ||
+    (!restricted && !['passkey', 'password', 'oidc'].includes(row.auth_method)) ||
     (row.auth_method === 'recovery_code') !== OPAQUE_ID.test(row.recovery_code_id ?? '')
   ) {
     return false
@@ -145,6 +145,8 @@ export async function resolveAuthContextFromHash(
          AND (session.phishing_resistant_at IS NULL OR session.phishing_resistant_at <= ?)
          AND (session.recovery_verified_at IS NULL OR session.recovery_verified_at <= ?)
          AND account.status = 'active' AND account.security_version = session.security_version
+         AND (session.auth_method != 'oidc' OR session.recovery_restricted = 1
+           OR account.google_sub IS NOT NULL)
          AND (session.auth_method != 'password' OR EXISTS (
            SELECT 1 FROM identity_password_credential AS password
            WHERE password.id = session.password_credential_id

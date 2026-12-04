@@ -3,8 +3,10 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
+import { googleClientId } from '@/lib/identity/internal/google-config'
 import { getAuthContext } from '@/lib/identity/kernel'
 import { getCurrentParticipant } from '@/lib/participant-auth'
+import { GoogleSignIn } from '../login/GoogleSignIn'
 import formStyles from '../login/credential-form.module.css'
 import bandStyles from '../login/pass-band.module.css'
 import loginStyles from '../login/login.module.css'
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
   title: '创建账号',
   description: '一次填写账号信息和成员资料，创建账号时同步提交成员资格申请。',
   robots: { index: false, follow: false },
-  referrer: 'no-referrer',
+  referrer: 'strict-origin',
 }
 
 export default async function RegisterPage({
@@ -45,6 +47,7 @@ export default async function RegisterPage({
     )
   }
   if (participant) redirect('/me')
+  const clientId = googleClientId()
 
   return (
     <main id="main" className={loginStyles.page}>
@@ -71,6 +74,19 @@ export default async function RegisterPage({
             tournamentSlug={entrySlug}
             initialError={typeof params.error === 'string' ? params.error : undefined}
           />
+          {clientId ? (
+            <>
+              <div className={formStyles.alternative}>
+                <span>或</span>
+              </div>
+              <GoogleSignIn
+                clientId={clientId}
+                redirectKey={entrySlug ? 'registration' : 'account'}
+                tournamentSlug={entrySlug}
+              />
+              <p>使用 Google 创建账号后，可在账号页提交成员资格申请。</p>
+            </>
+          ) : null}
         </div>
         <footer className={`${bandStyles.passFooter} ${styles.footer}`}>
           <Link href={registrationAuthHref('login', entrySlug)} className={formStyles.createLink}>
