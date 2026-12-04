@@ -110,7 +110,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: >-
-          gh release create "$TAG" "$RUNNER_TEMP/nbtesports-$ANDROID_VERSION_NAME.apk" "$RUNNER_TEMP/SHA256SUMS"
-          --repo "$GITHUB_REPOSITORY" --verify-tag --notes-from-tag
-          --title "Android $ANDROID_VERSION_NAME" --prerelease=${{ startsWith(github.ref_name, 'android-v0.') }}
+          PRERELEASE: ${{ startsWith(github.ref_name, 'android-v0.') }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha |
+            xargs -I{} gh api "repos/$GITHUB_REPOSITORY/git/tags/{}" --jq .message > "$RUNNER_TEMP/notes.md"
+          [ -s "$RUNNER_TEMP/notes.md" ] || { echo "::error::$TAG must be an annotated tag with release notes"; exit 1; }
+          gh release create "$TAG" "$RUNNER_TEMP/nbtesports-$ANDROID_VERSION_NAME.apk" "$RUNNER_TEMP/SHA256SUMS" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file "$RUNNER_TEMP/notes.md" \
+            --title "Android $ANDROID_VERSION_NAME" --prerelease="$PRERELEASE"
