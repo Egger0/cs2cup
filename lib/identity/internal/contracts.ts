@@ -1,5 +1,7 @@
 import 'server-only'
 
+import type { OAuthProvider } from '../oauth-providers.ts'
+
 export interface IdentityStatement {
   first<Result>(): Promise<Result | null>
   all<Result>(): Promise<{ results: Result[] }>
@@ -55,7 +57,7 @@ export type AuthContext = AuthenticatedAuthContext | AnonymousAuthContext
 export type SessionAuthentication =
   | { method: 'passkey'; authenticatorCredentialId: string; authIntentId: string }
   | { method: 'password'; passwordCredentialId: string; verificationNonce: string }
-  | { method: 'oidc'; googleSub: string }
+  | { method: 'oidc'; oauth: { provider: OAuthProvider; uid: string } }
   | {
       method: 'oidc' | 'cas' | 'email_otp'
       recovery: { authIntentId: string }
@@ -83,7 +85,8 @@ export interface SessionDraft {
     readonly tokenHash: string
     readonly accountId: string
     readonly authMethod: IdentityAuthMethod
-    readonly googleSub: string | null
+    readonly oauthProvider: OAuthProvider | null
+    readonly oauthUid: string | null
     readonly authenticatorCredentialId: string | null
     readonly passwordCredentialId: string | null
     readonly passwordVerificationNonce: string | null

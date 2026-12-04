@@ -3,10 +3,9 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
-import { googleClientId } from '@/lib/identity/internal/google-config'
 import { getAuthContext } from '@/lib/identity/kernel'
 import { getCurrentParticipant } from '@/lib/participant-auth'
-import { GoogleSignIn } from '../login/GoogleSignIn'
+import { OAuthSignIn } from '../login/OAuthSignIn'
 import formStyles from '../login/credential-form.module.css'
 import bandStyles from '../login/pass-band.module.css'
 import loginStyles from '../login/login.module.css'
@@ -31,7 +30,11 @@ export const metadata: Metadata = {
 export default async function RegisterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string | string[]; tournamentSlug?: string | string[] }>
+  searchParams: Promise<{
+    error?: string | string[]
+    oauthError?: string | string[]
+    tournamentSlug?: string | string[]
+  }>
 }) {
   const [params, context, participant] = await Promise.all([
     searchParams,
@@ -47,7 +50,6 @@ export default async function RegisterPage({
     )
   }
   if (participant) redirect('/me')
-  const clientId = googleClientId()
 
   return (
     <main id="main" className={loginStyles.page}>
@@ -74,19 +76,12 @@ export default async function RegisterPage({
             tournamentSlug={entrySlug}
             initialError={typeof params.error === 'string' ? params.error : undefined}
           />
-          {clientId ? (
-            <>
-              <div className={formStyles.alternative}>
-                <span>或</span>
-              </div>
-              <GoogleSignIn
-                clientId={clientId}
-                redirectKey={entrySlug ? 'registration' : 'account'}
-                tournamentSlug={entrySlug}
-              />
-              <p>使用 Google 创建账号后，可在账号页提交成员资格申请。</p>
-            </>
-          ) : null}
+          <OAuthSignIn
+            from="register"
+            redirectKey={entrySlug ? 'registration' : 'account'}
+            tournamentSlug={entrySlug}
+            error={params.oauthError}
+          />
         </div>
         <footer className={`${bandStyles.passFooter} ${styles.footer}`}>
           <Link href={registrationAuthHref('login', entrySlug)} className={formStyles.createLink}>

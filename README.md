@@ -106,6 +106,28 @@ start with an empty verified email. Populate it only through a flow that verifie
 independently. Member application contact fields are self-reported. A newly created Google account
 can submit its membership application from the account page.
 
+## Discord and GitHub sign-in
+
+Set each provider's `*_CLIENT_ID`, `*_CLIENT_SECRET` and `*_REDIRECT_URI` at Worker runtime.
+Use Worker Secrets for dashboard-managed values so the settings persist during deployment.
+For local development, set the values in `.env.local` and use the localhost callbacks in
+`.env.example`. The redirect URI must exactly match the site's canonical origin and callback path.
+
+| Provider                                                                         | Production callback                                                |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Discord Developer Portal → OAuth2 → Redirects                                    | `https://cn.nbtesportsclub.online/api/auth/oauth/discord/callback` |
+| GitHub → Settings → Developer settings → OAuth Apps → Authorization callback URL | `https://cn.nbtesportsclub.online/api/auth/oauth/github/callback`  |
+
+Configure GitHub as an OAuth App. Use separate OAuth credentials for local development and
+production. Discord requests `identify email`. GitHub requests
+`read:user user:email`. The site uses the provider tokens to read identity information during
+the callback and issues its own session.
+
+Migration `0070_oauth_accounts.sql` copies existing Google bindings into `identity_oauth_account`.
+The old Google column supports the deployment transition. Existing account and session IDs stay
+the same. Discord and GitHub accounts can sign up without email. Auto-linking uses an existing
+account's verified email and a verified address from the provider.
+
 ## QQ group bot
 
 The optional QQ official bot webhook is `POST /api/qq/webhook`. Set all three `QQ_BOT_*` values as

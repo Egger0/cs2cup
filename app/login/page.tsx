@@ -14,13 +14,12 @@ import {
   safeParticipantReturnPath,
 } from '@/lib/participant-return'
 import { getAuthContext } from '@/lib/identity/kernel'
-import { googleClientId } from '@/lib/identity/internal/google-config'
 import { isIdentityRedirectKey, resolveIdentityRedirect } from '@/lib/identity/redirects'
 import { registrationAuthHref, registrationSlug } from '@/lib/registration-navigation'
 import { RegistrationJourney } from '@/components/domain/RegistrationJourney'
 
 import PasskeyLogin from './PasskeyLogin'
-import { GoogleSignIn } from './GoogleSignIn'
+import { OAuthSignIn } from './OAuthSignIn'
 import LegacySessionConflictRecovery from './LegacySessionConflictRecovery'
 import { PasswordLoginForm } from './PasswordLoginForm'
 import formStyles from './credential-form.module.css'
@@ -45,6 +44,7 @@ export default async function ParticipantLoginPage({
     redirectKey?: string | string[]
     tournamentSlug?: string | string[]
     error?: string | string[]
+    oauthError?: string | string[]
   }>
 }) {
   const params = await searchParams
@@ -74,7 +74,6 @@ export default async function ParticipantLoginPage({
   const requiresLegacyReset =
     sessionConflict || adminSession || (adminReauthentication && Boolean(participant))
   if (participant && !requiresLegacyReset) redirect(returnTo)
-  const clientId = requiresLegacyReset || params.reauth ? null : googleClientId()
 
   const notice = participantLoginNotice(requiresLegacyReset ? 'conflict' : params.reason)
   const conflictDestination = adminReauthentication
@@ -143,12 +142,13 @@ export default async function ParticipantLoginPage({
               tournamentSlug={tournamentSlug}
             />
           )}
-          {clientId ? (
-            <GoogleSignIn
-              clientId={clientId}
+          {!requiresLegacyReset && !params.reauth ? (
+            <OAuthSignIn
+              from="login"
               redirectKey={redirectKey}
               tournamentSlug={tournamentSlug}
               returnTo={unifiedReturnTo}
+              error={params.oauthError}
             />
           ) : null}
         </div>

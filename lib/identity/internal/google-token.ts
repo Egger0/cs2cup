@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { OAuth2Client } from 'google-auth-library'
+import { normalizeOAuthEmail, oauthProviderUid, type OAuthIdentity } from '../oauth-providers.ts'
 
 const google = new OAuth2Client({
   issuers: ['accounts.google.com', 'https://accounts.google.com'],
@@ -20,6 +21,16 @@ export interface GoogleIdentity {
   picture?: string
 }
 
+export function googleOAuthIdentity(google: GoogleIdentity): OAuthIdentity {
+  return {
+    provider: 'google',
+    uid: google.sub,
+    email: google.email,
+    verifiedEmail: google.googleControlsEmail ? google.email : null,
+    displayName: google.name,
+  }
+}
+
 export async function verifyGoogleCredential(
   credential: string,
   clientId: string,
@@ -29,25 +40,23 @@ export async function verifyGoogleCredential(
     const payload = ticket.getPayload()
     if (
       !payload ||
-      typeof payload.sub !== 'string' ||
-      !/^[\x21-\x7e]{1,255}$/.test(payload.sub) ||
+      !oauthProviderUid(payload.sub) ||
       !Number.isSafeInteger(payload.exp) ||
       payload.exp * 1000 <= Date.now()
     ) {
       return null
     }
 
-    const email = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : ''
-    const validEmail = email.length <= 254 && /^[^\s@]+@[^\s@]+$/.test(email) ? email : null
+    const email = normalizeOAuthEmail(payload.email)
     const emailVerified = payload.email_verified === true
     return {
       sub: payload.sub,
-      email: validEmail,
+      email,
       emailVerified,
       googleControlsEmail:
         emailVerified &&
-        validEmail !== null &&
-        (validEmail.endsWith('@gmail.com') ||
+        email !== null &&
+        (email.endsWith('@gmail.com') ||
           (typeof payload.hd === 'string' && Boolean(payload.hd.trim()))),
       name: typeof payload.name === 'string' ? payload.name : undefined,
       picture: typeof payload.picture === 'string' ? payload.picture : undefined,

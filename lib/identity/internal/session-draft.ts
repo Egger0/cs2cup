@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { createOpaqueToken, hashOpaqueToken } from '../../opaque-token.ts'
+import { isOAuthCodeProvider, oauthProviderUid } from '../oauth-providers.ts'
 import {
   OPAQUE_ID,
   PASSKEY_CREDENTIAL_ID,
@@ -97,12 +98,13 @@ function sessionProvenance(authentication: CreateSessionDraftInput['authenticati
       recoveryRestricted: true,
     }
   }
-  const googleSignIn = authentication.method === 'oidc' && 'googleSub' in authentication
+  const oauth =
+    authentication.method === 'oidc' && 'oauth' in authentication ? authentication.oauth : null
   const recovery = 'recovery' in authentication ? authentication.recovery : undefined
   if (
-    googleSignIn
-      ? typeof authentication.googleSub !== 'string' ||
-        !/^[\x21-\x7e]{1,255}$/.test(authentication.googleSub)
+    oauth
+      ? (oauth.provider !== 'google' && !isOAuthCodeProvider(oauth.provider)) ||
+        !oauthProviderUid(oauth.uid)
       : !recovery || !OPAQUE_ID.test(recovery.authIntentId)
   ) {
     throw new TypeError('Authentication method requires database-bound recovery provenance')
@@ -141,7 +143,8 @@ export async function createSessionDraft(input: CreateSessionDraftInput): Promis
     tokenHash: await hashOpaqueToken(token),
     accountId: input.accountId,
     authMethod: input.authentication.method,
-    googleSub: 'googleSub' in input.authentication ? input.authentication.googleSub : null,
+    oauthProvider: 'oauth' in input.authentication ? input.authentication.oauth.provider : null,
+    oauthUid: 'oauth' in input.authentication ? input.authentication.oauth.uid : null,
     ...provenance,
     createdAt: now,
     lastSeenAt: now,
@@ -171,10 +174,13 @@ export function prepareSessionInsert(database: IdentityDatabase, draft: SessionD
          absolute_expires_at, authenticated_at, phishing_resistant_at,
          recovery_verified_at, recovery_restricted, display_metadata_json)
        SELECT ?, ?, account.id, account.security_version, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-       FROM (SELECT ? AS id, ? AS google_sub) AS requested
+       FROM (SELECT ? AS id, ? AS oauth_provider, ? AS oauth_uid) AS requested
        LEFT JOIN identity_account AS account ON account.id = requested.id AND account.status = 'active'
-         AND (requested.google_sub IS NULL OR account.google_sub = requested.google_sub)
-       WHERE (requested.google_sub IS NOT NULL OR account.id IS NOT NULL)
+         AND (requested.oauth_uid IS NULL OR EXISTS (
+           SELECT 1 FROM identity_oauth_account AS oauth WHERE oauth.user_id = account.id
+             AND oauth.provider = requested.oauth_provider AND oauth.provider_uid = requested.oauth_uid
+         ))
+       WHERE (requested.oauth_uid IS NOT NULL OR account.id IS NOT NULL)
          AND (? != 'password' OR EXISTS (
            SELECT 1 FROM identity_password_credential AS password
            WHERE password.id = ? AND password.account_id = account.id AND password.status = 'active'
@@ -204,7 +210,8 @@ export function prepareSessionInsert(database: IdentityDatabase, draft: SessionD
       record.recoveryRestricted ? 1 : 0,
       record.displayMetadataJson,
       record.accountId,
-      record.googleSub,
+      record.oauthProvider,
+      record.oauthUid,
       record.authMethod,
       record.passwordCredentialId,
       record.createdAt,

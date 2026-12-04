@@ -1,0 +1,71 @@
+import 'server-only'
+
+import { createOpaqueToken, isOpaqueToken } from '../../opaque-token.ts'
+import { isParticipantReturnPath } from '../../participant-return.ts'
+import { registrationSlug } from '../../registration-navigation.ts'
+import type { OAuthCodeProvider } from '../oauth-providers.ts'
+import { isIdentityRedirectKey } from '../redirects.ts'
+
+const LIFETIME_SECONDS = 10 * 60
+
+export const oauthStateCookieOptions = {
+  httpOnly: true,
+  secure: true,
+  sameSite: 'lax',
+  path: '/',
+  maxAge: LIFETIME_SECONDS,
+} as const
+
+export function oauthStateCookieName(provider: OAuthCodeProvider) {
+  return `__Host-cs2cup_oauth_${provider}`
+}
+
+export function oauthDestinationFields(input: Record<string, unknown>) {
+  return {
+    from: input.from === 'register' ? 'register' : 'login',
+    returnTo: isParticipantReturnPath(input.returnTo) ? input.returnTo : null,
+    redirectKey: isIdentityRedirectKey(input.redirectKey) ? input.redirectKey : 'account',
+    tournamentSlug: registrationSlug(input.tournamentSlug),
+  } as const
+}
+
+export function createOAuthState(query: URLSearchParams, now = Date.now()) {
+  return {
+    state: createOpaqueToken(),
+    verifier: createOpaqueToken(),
+    expiresAt: now + LIFETIME_SECONDS * 1000,
+    ...oauthDestinationFields(Object.fromEntries(query)),
+  }
+}
+
+export function readOAuthState(cookie: string | undefined, states: string[], now = Date.now()) {
+  const candidate = states[0]
+  if (
+    !cookie ||
+    cookie.length > 1024 ||
+    states.length !== 1 ||
+    !candidate ||
+    !isOpaqueToken(candidate)
+  ) {
+    return null
+  }
+  try {
+    const value: unknown = JSON.parse(cookie)
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+    const entry = value as Record<string, unknown>
+    if (
+      entry.state !== candidate ||
+      typeof entry.verifier !== 'string' ||
+      !isOpaqueToken(entry.verifier) ||
+      typeof entry.expiresAt !== 'number' ||
+      !Number.isSafeInteger(entry.expiresAt) ||
+      entry.expiresAt <= now ||
+      entry.expiresAt > now + LIFETIME_SECONDS * 1000
+    ) {
+      return null
+    }
+    return { ...oauthDestinationFields(entry), verifier: entry.verifier }
+  } catch {
+    return null
+  }
+}

@@ -2,8 +2,11 @@ import assert from 'node:assert/strict'
 import { generateKeyPairSync, sign } from 'node:crypto'
 import { OAuth2Client } from 'google-auth-library'
 
-import { authenticateGoogle } from '../lib/identity/internal/google-authentication.ts'
-import { verifyGoogleCredential } from '../lib/identity/internal/google-token.ts'
+import {
+  googleOAuthIdentity,
+  verifyGoogleCredential,
+} from '../lib/identity/internal/google-token.ts'
+import { authenticateOAuth } from '../lib/identity/internal/oauth-authentication.ts'
 import { resolveAuthContext } from '../lib/identity/internal/session-resolution.ts'
 import { hashOpaqueToken } from '../lib/opaque-token.ts'
 import {
@@ -76,6 +79,13 @@ const options = {
   },
 }
 
+function authenticateGoogle(database, identity, signInOptions) {
+  return authenticateOAuth(database, googleOAuthIdentity(identity), {
+    ...signInOptions,
+    allowCreate: Boolean(identity.email && identity.emailVerified),
+  })
+}
+
 try {
   const player = await verifyGoogleCredential(token(), clientId)
   assert.deepEqual(player, {
@@ -138,6 +148,55 @@ try {
   )
   assert.equal(creationsCharged, 0)
 
+  const discord = {
+    provider: 'discord',
+    uid: player.sub,
+    email: player.email,
+    verifiedEmail: player.email,
+    username: 'player',
+  }
+  const github = { ...discord, provider: 'github' }
+  const [discordLink, githubLink] = await Promise.all([
+    authenticateOAuth(db, discord, options),
+    authenticateOAuth(db, github, options),
+  ])
+  for (const result of [discordLink, githubLink]) {
+    assert.equal(result.created, false)
+    assert.equal(
+      (await resolveAuthContext(db, result.token, Date.now())).account.id,
+      moderated.accountId,
+    )
+  }
+  const unverified = { ...discord, uid: '2', verifiedEmail: null }
+  const separate = await authenticateOAuth(db, unverified, options)
+  assert.equal(separate.created, true)
+  assert.notEqual(
+    (await resolveAuthContext(db, separate.token, Date.now())).account.id,
+    moderated.accountId,
+  )
+  assert.equal(
+    (await authenticateOAuth(db, { ...discord, uid: '3' }, options)).reason,
+    'link_conflict',
+  )
+
+  const noEmail = { ...discord, uid: '4', email: null, verifiedEmail: null }
+  const createdWithoutEmail = await authenticateOAuth(db, noEmail, options)
+  const noEmailAccount = (await resolveAuthContext(db, createdWithoutEmail.token, Date.now()))
+    .account
+  assert.equal(createdWithoutEmail.created, true)
+  assert.equal(
+    database
+      .prepare('SELECT email FROM identity_oauth_account WHERE user_id = ?')
+      .get(noEmailAccount.id).email,
+    null,
+  )
+  assert.equal(
+    database
+      .prepare('SELECT id FROM identity_password_credential WHERE account_id = ?')
+      .get(noEmailAccount.id),
+    undefined,
+  )
+
   const changedEmail = await verifyGoogleCredential(
     token({ email: 'changed@school.test', email_verified: false }),
     clientId,
@@ -156,10 +215,10 @@ try {
   assert.throws(
     () =>
       execute(
-        `UPDATE identity_account SET google_sub = ?, revision = revision + 1, write_nonce = ? WHERE id = ?`,
-        ['different', opaque('w'), moderated.accountId],
+        `UPDATE identity_oauth_account SET provider_uid = ? WHERE user_id = ? AND provider = 'google'`,
+        ['different', moderated.accountId],
       ),
-    /already bound/,
+    /binding is immutable/,
   )
 
   const newcomers = await Promise.all([
