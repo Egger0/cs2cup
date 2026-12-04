@@ -71,7 +71,7 @@ function fakeProvider(config, user, emails = [], status = 200) {
   const fetcher = async (url, init) => {
     const path = new URL(url).pathname
     paths.push(path)
-    assert.equal(init.redirect, 'error')
+    assert.equal(init.redirect, 'manual')
     if (url === config.tokenUrl) {
       assert.equal(init.method, 'POST')
       assert.equal(init.body.get('code'), 'test-code')
@@ -157,11 +157,14 @@ assert.equal(
     .verifiedEmail,
   null,
 )
-const denied = fakeProvider(github, githubProfile, [], 400)
-await assert.rejects(
-  () => fetchOAuthIdentity(github, 'test-code', pending.verifier, denied.fetcher),
-  OAuthProviderError,
-)
+for (const status of [400, 307]) {
+  const denied = fakeProvider(github, githubProfile, [], status)
+  await assert.rejects(
+    () => fetchOAuthIdentity(github, 'test-code', pending.verifier, denied.fetcher),
+    { name: OAuthProviderError.name, stage: 'token' },
+  )
+  assert.deepEqual(denied.paths, ['/login/oauth/access_token'])
+}
 
 const db = new DatabaseSync(':memory:')
 const migrationName = '0071_oauth_accounts.sql'
