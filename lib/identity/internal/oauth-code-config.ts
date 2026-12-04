@@ -1,9 +1,15 @@
 import 'server-only'
 
 import { resolveSiteOrigin } from '../../site-config.ts'
-import { OAUTH_CODE_PROVIDERS, type OAuthCodeProvider } from '../oauth-providers.ts'
+import { OAUTH_CODE_PROVIDERS, type OAuthProvider } from '../oauth-providers.ts'
+import { googleClientId } from './google-config.ts'
 
 const PROVIDERS = {
+  google: {
+    authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
+    tokenUrl: 'https://oauth2.googleapis.com/token',
+    scope: 'openid email profile',
+  },
   discord: {
     authorizationUrl: 'https://discord.com/oauth2/authorize',
     tokenUrl: 'https://discord.com/api/v10/oauth2/token',
@@ -17,11 +23,11 @@ const PROVIDERS = {
 } as const
 
 export function oauthCodeConfig(
-  provider: OAuthCodeProvider,
+  provider: OAuthProvider,
   env: Record<string, string | undefined> = process.env,
 ) {
   const prefix = provider.toUpperCase()
-  const clientId = env[`${prefix}_CLIENT_ID`]?.trim()
+  const clientId = provider === 'google' ? googleClientId(env) : env[`${prefix}_CLIENT_ID`]?.trim()
   const clientSecret = env[`${prefix}_CLIENT_SECRET`]?.trim()
   const redirectUri = env[`${prefix}_REDIRECT_URI`]?.trim()
   if (!clientId || !clientSecret || !redirectUri) return null

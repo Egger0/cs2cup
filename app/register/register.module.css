@@ -34,6 +34,7 @@
   background: #fff;
   color: var(--paper-ink);
   font: inherit;
+  font-size: 1rem;
   resize: vertical;
 }
 

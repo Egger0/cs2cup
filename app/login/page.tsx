@@ -18,7 +18,6 @@ import { isIdentityRedirectKey, resolveIdentityRedirect } from '@/lib/identity/r
 import { registrationAuthHref, registrationSlug } from '@/lib/registration-navigation'
 import { RegistrationJourney } from '@/components/domain/RegistrationJourney'
 
-import PasskeyLogin from './PasskeyLogin'
 import { OAuthSignIn } from './OAuthSignIn'
 import LegacySessionConflictRecovery from './LegacySessionConflictRecovery'
 import { PasswordLoginForm } from './PasswordLoginForm'
@@ -135,22 +134,16 @@ export default async function ParticipantLoginPage({
           {requiresLegacyReset ? (
             <LegacySessionConflictRecovery destination={conflictDestination} />
           ) : (
-            <PasskeyLogin
-              returnTo={returnTo}
-              unifiedReturnTo={unifiedReturnTo}
-              redirectKey={redirectKey}
-              tournamentSlug={tournamentSlug}
-            />
-          )}
-          {!requiresLegacyReset && !params.reauth ? (
             <OAuthSignIn
               from="login"
               redirectKey={redirectKey}
               tournamentSlug={tournamentSlug}
               returnTo={unifiedReturnTo}
               error={params.oauthError}
+              enableProviders={!params.reauth}
+              passkey={{ returnTo, unifiedReturnTo, redirectKey, tournamentSlug }}
             />
-          ) : null}
+          )}
         </div>
 
         <footer className={bandStyles.passFooter}>
