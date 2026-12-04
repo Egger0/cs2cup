@@ -4,6 +4,9 @@ import { finishProStardustMatch } from './pro-stardust-sync.ts'
 
 const DAY = 86_400_000
 export const PANDA_STARDUST_START = Date.parse('2026-12-03T00:00:00+08:00')
+const UNBET_FIXTURE = `pro_stardust_match.score_a IS NULL
+  AND NOT EXISTS (SELECT 1 FROM pro_stardust_pick WHERE match_id = pro_stardust_match.id)
+  AND NOT EXISTS (SELECT 1 FROM pro_stardust_delivery WHERE match_id = pro_stardust_match.id)`
 
 export type PandaStardustUpdate =
   | { id: number; status: 'canceled' | 'postponed' }
@@ -60,6 +63,7 @@ export async function syncPandaStardust(
       .bind(now, PANDA_STARDUST_START),
   ]
   const settled: number[] = []
+  const schedules: IdentityStatement[] = []
   for (const update of updates) {
     const old = open.get(update.id)
     if (!('fixture' in update)) {
@@ -77,18 +81,33 @@ export async function syncPandaStardust(
     const startsAt = Date.parse(fixture.scheduled_at)
     if (!eventId || !Number.isSafeInteger(eventId) || eventId < 1) continue
     const tournament = String(eventId)
-    if (!old) {
-      if (
-        update.status === 'upcoming' &&
-        startsAt >= PANDA_STARDUST_START &&
-        startsAt > now &&
-        startsAt <= now + DAY &&
-        [1, 3, 5].includes(fixture.best_of)
-      ) {
-        writes.push(
-          database
-            .prepare(
-              `INSERT INTO pro_stardust_match
+    const forward = old?.teamA === String(a.id) && old.teamB === String(b.id)
+    const reverse = old?.teamA === String(b.id) && old.teamB === String(a.id)
+    const changed = old
+      ? old.eventId !== tournament || old.bestOf !== fixture.best_of || (!forward && !reverse)
+      : true
+    if (
+      update.status === 'upcoming' &&
+      !forfeit &&
+      startsAt >= PANDA_STARDUST_START &&
+      startsAt > now &&
+      startsAt <= now + DAY &&
+      [1, 3, 5].includes(fixture.best_of) &&
+      (changed || old?.closesAt !== startsAt)
+    ) {
+      writes.push(
+        database
+          .prepare(
+            `DELETE FROM pro_stardust_odds WHERE match_id IN (
+               SELECT id FROM pro_stardust_match WHERE pandascore_id = ? AND ${UNBET_FIXTURE}
+             )`,
+          )
+          .bind(update.id),
+      )
+      schedules.push(
+        database
+          .prepare(
+            `INSERT INTO pro_stardust_match
                  (pandascore_id, event_id, event, team_a_id, team_b_id, team_a, team_b, best_of, closes_at)
                SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
                WHERE NOT EXISTS (
@@ -97,33 +116,29 @@ export async function syncPandaStardust(
                    AND legacy.closes_at >= ?
                    AND EXISTS (SELECT 1 FROM pro_stardust_pick WHERE match_id = legacy.id)
                )
-               ON CONFLICT DO NOTHING`,
-            )
-            .bind(
-              update.id,
-              tournament,
-              fixture.tournament,
-              String(a.id),
-              String(b.id),
-              a.name,
-              b.name,
-              fixture.best_of,
-              startsAt,
-              PANDA_STARDUST_START,
-            ),
-        )
-      }
-      continue
+               ON CONFLICT(pandascore_id) WHERE pandascore_id IS NOT NULL DO UPDATE SET
+                 event_id = excluded.event_id, event = excluded.event,
+                 team_a_id = excluded.team_a_id, team_b_id = excluded.team_b_id,
+                 team_a = excluded.team_a, team_b = excluded.team_b, best_of = excluded.best_of,
+                 closes_at = excluded.closes_at, settled_at = NULL
+               WHERE ${UNBET_FIXTURE}`,
+          )
+          .bind(
+            update.id,
+            tournament,
+            fixture.tournament,
+            String(a.id),
+            String(b.id),
+            a.name,
+            b.name,
+            fixture.best_of,
+            startsAt,
+            PANDA_STARDUST_START,
+          ),
+      )
     }
-
-    const forward = old.teamA === String(a.id) && old.teamB === String(b.id)
-    const reverse = old.teamA === String(b.id) && old.teamB === String(a.id)
-    if (
-      forfeit ||
-      old.eventId !== tournament ||
-      old.bestOf !== fixture.best_of ||
-      (!forward && !reverse)
-    ) {
+    if (!old) continue
+    if (forfeit || changed) {
       writes.push(finishProStardustMatch(database, old.id, now))
       settled.push(old.id)
     } else if (
@@ -151,7 +166,7 @@ export async function syncPandaStardust(
       writes.push(closeMatch(database, old.id, update.status === 'running' ? now : startsAt))
     }
   }
-  await database.batch(writes)
+  await database.batch([...writes, ...schedules])
   return settled
 }
 
