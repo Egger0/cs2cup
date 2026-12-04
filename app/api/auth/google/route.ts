@@ -6,6 +6,7 @@ import { AuthAttemptRateLimitError } from '@/lib/identity/internal/auth-attempts
 import { googleClientId } from '@/lib/identity/internal/google-config'
 import { googleOAuthIdentity, verifyGoogleCredential } from '@/lib/identity/internal/google-token'
 import { IdentityRequestError, readIdentityJson } from '@/lib/identity/internal/http'
+import { OAUTH_UNLINKED_SIGN_IN_MESSAGE } from '@/lib/identity/oauth-feedback'
 import { oauthSuccessTarget, setOAuthSession, signInWithOAuth } from '@/lib/identity/oauth-sign-in'
 
 function failure(status: number, code: string, error: string, retryAfter?: number) {
@@ -40,6 +41,9 @@ export async function POST(request: NextRequest) {
       }
       if (result.reason === 'unverified_email') {
         return failure(403, result.reason, '请使用已验证邮箱的 Google 账号注册。')
+      }
+      if (result.reason === 'unlinked') {
+        return failure(403, result.reason, OAUTH_UNLINKED_SIGN_IN_MESSAGE)
       }
       return failure(
         result.reason === 'link_conflict' ? 409 : 403,

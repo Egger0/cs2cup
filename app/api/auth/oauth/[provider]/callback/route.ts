@@ -91,7 +91,7 @@ export async function GET(
     const result = await signInWithOAuth(request, async () => ({
       identity: await fetchOAuthIdentity(config, code, intent.verifier),
     }))
-    if (!result.ok) return failure('conflict')
+    if (!result.ok) return failure(result.reason === 'unlinked' ? 'unlinked' : 'conflict')
     return setOAuthSession(redirect(oauthSuccessTarget(result.created, intent)), result)
   } catch (error) {
     if (error instanceof AuthAttemptRateLimitError) return failure('rate', error.retryAfterSeconds)

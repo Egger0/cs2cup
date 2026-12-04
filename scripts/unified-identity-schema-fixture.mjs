@@ -115,6 +115,7 @@ export async function createUnifiedIdentitySchemaFixture() {
     'identity_membership_status_event',
     'identity_notification_outbox',
     'identity_oauth_account',
+    'identity_oauth_unlinked',
     'identity_passkey_account_setup',
     'identity_passkey_credential',
     'identity_passkey_enrollment_authorization',
