@@ -9,7 +9,7 @@ import { createSessionDraft, prepareSessionInsert } from './session-draft.ts'
 import { replacementStatements, type SessionReplacement } from './session-replacement.ts'
 
 interface OAuthAccount {
-  id: string
+  id: string | null
   status: string
   provider_uid: string | null
 }
@@ -17,18 +17,22 @@ interface OAuthAccount {
 function findAccount(database: IdentityDatabase, identity: OAuthIdentity) {
   return database
     .prepare(
-      `SELECT account.id, account.status, binding.provider_uid
+      `SELECT account.id, COALESCE(account.status, 'unlinked') AS status, binding.provider_uid
        FROM (
          SELECT user_id AS id, 0 AS priority FROM identity_oauth_account
          WHERE provider = ? AND provider_uid = ?
          UNION ALL
-         SELECT id, 1 FROM identity_account WHERE verified_email = ?
+         SELECT NULL, 1 FROM identity_oauth_unlinked WHERE provider = ? AND provider_uid = ?
+         UNION ALL
+         SELECT id, 2 FROM identity_account WHERE verified_email = ?
          ORDER BY priority LIMIT 1
        ) AS candidate
-       JOIN identity_account AS account ON account.id = candidate.id
+       LEFT JOIN identity_account AS account ON account.id = candidate.id
        LEFT JOIN identity_oauth_account AS binding ON binding.user_id = account.id AND binding.provider = ?`,
     )
     .bind(
+      identity.provider,
+      identity.uid,
       identity.provider,
       identity.uid,
       identity.provider === 'google' ? identity.email : identity.verifiedEmail,
@@ -83,6 +87,9 @@ export async function authenticateOAuth(
   if (!account) await options.beforeCreate()
 
   for (let attempt = 0; ; attempt++) {
+    if (account?.status === 'unlinked') {
+      return { ok: false, reason: 'unlinked' } as const
+    }
     if (account && account.status !== 'active') {
       return { ok: false, reason: 'account_unavailable' } as const
     }
@@ -122,7 +129,10 @@ export async function authenticateOAuth(
             `INSERT INTO identity_oauth_account
                (id, user_id, provider, provider_uid, email, username, avatar, created_at, updated_at)
              SELECT ?, id, ?, ?, ?, ?, ?, ?, ? FROM identity_account
-             WHERE id = ? AND status = 'active' AND (? = 0 OR verified_email = ?)`,
+             WHERE id = ? AND status = 'active' AND (? = 0 OR verified_email = ?)
+               AND NOT EXISTS (
+                 SELECT 1 FROM identity_oauth_unlinked WHERE provider = ? AND provider_uid = ?
+               )`,
           )
           .bind(
             createOpaqueToken(),
@@ -136,6 +146,8 @@ export async function authenticateOAuth(
             accountId,
             account ? 1 : 0,
             identity.verifiedEmail,
+            identity.provider,
+            identity.uid,
           )
 
     const session = await createSessionDraft({
