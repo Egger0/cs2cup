@@ -27,6 +27,7 @@ export function googleOAuthIdentity(google: GoogleIdentity): OAuthIdentity {
     uid: google.sub,
     email: google.email,
     verifiedEmail: google.googleControlsEmail ? google.email : null,
+    username: google.name,
     displayName: google.name,
   }
 }
@@ -34,6 +35,7 @@ export function googleOAuthIdentity(google: GoogleIdentity): OAuthIdentity {
 export async function verifyGoogleCredential(
   credential: string,
   clientId: string,
+  nonce?: string,
 ): Promise<GoogleIdentity | null> {
   try {
     const ticket = await google.verifyIdToken({ idToken: credential, audience: clientId })
@@ -41,6 +43,7 @@ export async function verifyGoogleCredential(
     if (
       !payload ||
       !oauthProviderUid(payload.sub) ||
+      (nonce !== undefined && payload.nonce !== nonce) ||
       !Number.isSafeInteger(payload.exp) ||
       payload.exp * 1000 <= Date.now()
     ) {

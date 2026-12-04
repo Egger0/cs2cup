@@ -3,7 +3,7 @@ import 'server-only'
 import { createOpaqueToken, isOpaqueToken } from '../../opaque-token.ts'
 import { isParticipantReturnPath } from '../../participant-return.ts'
 import { registrationSlug } from '../../registration-navigation.ts'
-import type { OAuthCodeProvider } from '../oauth-providers.ts'
+import type { OAuthCodeProvider, OAuthProvider } from '../oauth-providers.ts'
 import { isIdentityRedirectKey } from '../redirects.ts'
 
 const LIFETIME_SECONDS = 10 * 60
@@ -18,6 +18,10 @@ export const oauthStateCookieOptions = {
 
 export function oauthStateCookieName(provider: OAuthCodeProvider) {
   return `__Host-cs2cup_oauth_${provider}`
+}
+
+export function oauthLinkCookieName(provider: OAuthProvider) {
+  return `__Host-cs2cup_oauth_link_${provider}`
 }
 
 export function oauthDestinationFields(input: Record<string, unknown>) {
@@ -38,7 +42,16 @@ export function createOAuthState(query: URLSearchParams, now = Date.now()) {
   }
 }
 
-export function readOAuthState(cookie: string | undefined, states: string[], now = Date.now()) {
+export function createOAuthLinkState(sessionId: string, now = Date.now()) {
+  return {
+    state: createOpaqueToken(),
+    verifier: createOpaqueToken(),
+    expiresAt: now + LIFETIME_SECONDS * 1000,
+    sessionId,
+  }
+}
+
+function readStateCookie(cookie: string | undefined, states: string[], now: number) {
   const candidate = states[0]
   if (
     !cookie ||
@@ -64,8 +77,21 @@ export function readOAuthState(cookie: string | undefined, states: string[], now
     ) {
       return null
     }
-    return { ...oauthDestinationFields(entry), verifier: entry.verifier }
+    return { entry, verifier: entry.verifier }
   } catch {
     return null
   }
+}
+
+export function readOAuthState(cookie: string | undefined, states: string[], now = Date.now()) {
+  const state = readStateCookie(cookie, states, now)
+  return state ? { ...oauthDestinationFields(state.entry), verifier: state.verifier } : null
+}
+
+export function readOAuthLinkState(cookie: string | undefined, states: string[], now = Date.now()) {
+  const state = readStateCookie(cookie, states, now)
+  const sessionId = state?.entry.sessionId
+  return state && typeof sessionId === 'string' && isOpaqueToken(sessionId)
+    ? { verifier: state.verifier, sessionId }
+    : null
 }

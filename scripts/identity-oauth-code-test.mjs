@@ -9,7 +9,14 @@ import {
   OAuthProviderError,
 } from '../lib/identity/internal/oauth-code-client.ts'
 import { oauthCodeConfig } from '../lib/identity/internal/oauth-code-config.ts'
-import { createOAuthState, readOAuthState } from '../lib/identity/internal/oauth-code-state.ts'
+import {
+  createOAuthLinkState,
+  createOAuthState,
+  oauthLinkCookieName,
+  oauthStateCookieName,
+  readOAuthLinkState,
+  readOAuthState,
+} from '../lib/identity/internal/oauth-code-state.ts'
 import { resolveAuthContext } from '../lib/identity/internal/session-resolution.ts'
 import { createOpaqueToken, hashOpaqueToken } from '../lib/opaque-token.ts'
 import { migrationFiles } from './sqlite-fixture.mjs'
@@ -51,6 +58,20 @@ assert.equal(readOAuthState(cookie, [pending.state], now).returnTo, null)
 assert.equal(readOAuthState(cookie, [createOpaqueToken()], now), null)
 assert.equal(readOAuthState(cookie, [pending.state, pending.state], now), null)
 assert.equal(readOAuthState(cookie, [pending.state], pending.expiresAt), null)
+assert.equal(readOAuthLinkState(cookie, [pending.state], now), null)
+
+const linkSessionId = createOpaqueToken()
+const linkState = createOAuthLinkState(linkSessionId, now)
+const linkCookie = JSON.stringify(linkState)
+assert.notEqual(oauthLinkCookieName('discord'), oauthStateCookieName('discord'))
+assert.notEqual(oauthLinkCookieName('github'), oauthLinkCookieName('discord'))
+assert.deepEqual(readOAuthLinkState(linkCookie, [linkState.state], now), {
+  sessionId: linkSessionId,
+  verifier: linkState.verifier,
+})
+assert.equal(readOAuthLinkState(linkCookie, [pending.state], now), null)
+assert.equal(readOAuthLinkState(linkCookie, [linkState.state, linkState.state], now), null)
+assert.equal(readOAuthLinkState(linkCookie, [linkState.state], linkState.expiresAt), null)
 
 const discord = configFor('discord')
 const github = configFor('github')

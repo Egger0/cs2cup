@@ -4,8 +4,13 @@ import { redirect } from 'next/navigation'
 import { AccountShell } from '@/components/account/AccountShell'
 import { cloudflareBindings } from '@/lib/cloudflare-bindings'
 import { accountHasWorkAccess, accountSecurityState } from '@/lib/identity/account-security-state'
+import { googleClientId } from '@/lib/identity/internal/google-config'
+import { listOAuthAccountLinks } from '@/lib/identity/internal/oauth-account-links'
+import { enabledOAuthCodeProviders } from '@/lib/identity/internal/oauth-code-config'
 import { getAuthContext } from '@/lib/identity/kernel'
+import { isOAuthProvider } from '@/lib/identity/oauth-providers'
 import { InitialAccountSetup } from './InitialAccountSetup'
+import { OAuthAccountLinks } from './OAuthAccountLinks'
 import { PasskeyManager } from './PasskeyManager'
 import { PasswordManager } from './PasswordManager'
 import { RecoveryCodeManager } from './RecoveryCodeManager'
@@ -20,14 +25,23 @@ export const metadata: Metadata = {
   referrer: 'no-referrer',
 }
 
-export default async function AccountSecurityPage() {
+export default async function AccountSecurityPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ oauthProvider?: string | string[]; oauthLink?: string | string[] }>
+}) {
   const context = await getAuthContext()
   if (context.kind === 'anonymous') redirect('/login?redirectKey=account_security')
   const database = cloudflareBindings().db
   const account = await accountSecurityState(database, context)
   if (!account) redirect('/login?error=expired&redirectKey=account_security')
   const recovery = context.session.recoveryRestricted
-  const hasWorkAccess = recovery ? false : await accountHasWorkAccess(database, account.accountId)
+  const [hasWorkAccess, oauthLinks, feedback] = await Promise.all([
+    recovery ? false : accountHasWorkAccess(database, account.accountId),
+    recovery ? [] : listOAuthAccountLinks(database, account.accountId),
+    searchParams,
+  ])
+  const provider = feedback.oauthProvider
   const needsSetup = account.username === null
 
   return (
@@ -44,6 +58,18 @@ export default async function AccountSecurityPage() {
       }
     >
       <div className={styles.shell}>
+        {!recovery ? (
+          <OAuthAccountLinks
+            links={oauthLinks}
+            googleClientId={googleClientId()}
+            codeProviders={enabledOAuthCodeProviders()}
+            feedback={
+              typeof provider === 'string' && isOAuthProvider(provider)
+                ? { provider, result: feedback.oauthLink }
+                : null
+            }
+          />
+        ) : null}
         {needsSetup ? (
           <InitialAccountSetup />
         ) : (

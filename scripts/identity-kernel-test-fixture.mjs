@@ -3,7 +3,7 @@ import {
   getAuthContext,
   sessionInsertStatement,
 } from '../lib/identity/kernel.ts'
-import { createMigratedDatabase } from './sqlite-fixture.mjs'
+import { createMigratedDatabase, d1Adapter } from './sqlite-fixture.mjs'
 import { installPasswordKernelFixture } from './identity-password-kernel-fixture.mjs'
 import { randomBytes } from 'node:crypto'
 
@@ -27,42 +27,7 @@ export const passwordCredentialIds = {
   reviewer: opaque('q'),
 }
 
-export function d1Adapter(database) {
-  return {
-    prepare(query) {
-      const statement = database.prepare(query)
-      let bindings = []
-      return {
-        bind(...values) {
-          bindings = values
-          return {
-            async first() {
-              return statement.get(...bindings) ?? null
-            },
-            async all() {
-              return { results: statement.all(...bindings) }
-            },
-            async run() {
-              return statement.run(...bindings)
-            },
-          }
-        },
-      }
-    },
-    async batch(statements) {
-      database.exec('BEGIN IMMEDIATE')
-      try {
-        const results = []
-        for (const statement of statements) results.push(await statement.run())
-        database.exec('COMMIT')
-        return results
-      } catch (error) {
-        database.exec('ROLLBACK')
-        throw error
-      }
-    },
-  }
-}
+export { d1Adapter }
 
 export async function createIdentityKernelFixture() {
   const database = await createMigratedDatabase()
