@@ -43,7 +43,7 @@ export async function assertPandaStardustCutover({
     {
       ...panda,
       id: 301,
-      scheduled_at: new Date(Date.parse(scheduledAt) + 3 * 60 * 60_000).toISOString(),
+      scheduled_at: new Date(Date.parse(scheduledAt) + 8 * 60 * 60_000).toISOString(),
     },
     { ...panda, id: 302, scheduled_at: new Date(midnight - 15_000).toISOString() },
   ]
@@ -142,8 +142,8 @@ export async function assertPandaStardustCutover({
             main: true,
             updated_at: new Date(midnight - 1000).toISOString(),
             outcomes: [
-              { participant_id: 'a', price },
-              { participant_id: 'b', price: '2.250' },
+              { name: 'Team Alpha', participant_id: 'a', price },
+              { name: 'Bravo', participant_id: 'a', price: '2.250' },
             ],
           },
         ],
@@ -208,4 +208,38 @@ export async function assertPandaStardustCutover({
   await syncPanda(resolvedAt + 120_000)
   assert.equal(messages.length, initialMessages + 2)
   assert.deepEqual(await sync(resolvedAt + 120_000), { seen: 0, updated: 0 })
+
+  terminal = []
+  const rescheduledAt = Date.parse(scheduledAt) + 12 * 60 * 60_000
+  const newStart = new Date(rescheduledAt).toISOString()
+  upcoming = [{ ...panda, id: 305, scheduled_at: newStart }]
+  await syncPanda(resolvedAt + 180_000)
+  const reloaded = database.prepare('SELECT * FROM pro_stardust_match WHERE pandascore_id = 305')
+  const fresh = reloaded.get()
+  database
+    .prepare('INSERT INTO pro_stardust_odds VALUES (?, 2000, 2000, ?, ?)')
+    .run(fresh.id, rescheduledAt, rescheduledAt)
+  const delayed = { ...upcoming[0], scheduled_at: new Date(rescheduledAt + 3600_000).toISOString() }
+  upcoming = [delayed]
+  await syncPanda(resolvedAt + 240_000)
+  assert.equal(reloaded.get().closes_at, rescheduledAt + 3600_000)
+  assert.equal((await proStardustBoard(db, fresh.id, null, resolvedAt)).match.oddsA, null)
+  upcoming = []
+  terminal = [{ ...delayed, status: 'canceled' }]
+  await syncPanda(resolvedAt + 300_000)
+  assert.ok(reloaded.get().settled_at)
+  terminal = []
+  upcoming = [
+    {
+      ...delayed,
+      opponents: [panda.opponents[0], { type: 'Team', opponent: { id: 21, name: 'Delta' } }],
+    },
+    { ...panda, id: 301, scheduled_at: newStart },
+  ]
+  await syncPanda(resolvedAt + 360_000)
+  assert.equal(reloaded.get().id, fresh.id)
+  assert.equal(reloaded.get().settled_at, null)
+  assert.equal(reloaded.get().team_b, 'Delta')
+  assert.equal((await proStardustBoard(db, pandaCanceled, account[1])).mine.payout, qqStake)
+  assert.equal(messages.length, initialMessages + 2)
 }

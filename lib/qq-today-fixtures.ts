@@ -221,7 +221,7 @@ export async function proStardustMatchCard(
   assets: CardAssets | undefined,
   now = Date.now(),
 ) {
-  const pageSize = 5
+  const pageSize = 8
   const openMatches = await openQqProStardustMatches(database, now, pageSize + 1)
   const matches = openMatches.slice(0, pageSize)
   const first = matches[0]
@@ -262,7 +262,7 @@ export async function proStardustMatchCard(
           {
             title: '职业赛星尘竞猜',
             dateLabel: '截止时间 · 北京时间',
-            summary: hasMore ? '最近 5 场 · 更多见官网' : `可竞猜 · ${rows.length} 场`,
+            summary: hasMore ? `最近 ${pageSize} 场 · 更多见官网` : `可竞猜 · ${rows.length} 场`,
             footer: [example, payout],
             showPickOptions: true,
           },

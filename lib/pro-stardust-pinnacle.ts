@@ -1,7 +1,7 @@
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 
 const minute = 60_000
-const window = 6 * 60 * minute
+const window = 24 * 60 * minute
 const tolerance = 90 * minute
 const quoteLifetime = 20 * minute
 
@@ -18,7 +18,7 @@ interface OddsEvent {
       period: string
       main: boolean
       updated_at: string
-      outcomes: { participant_id: string; price: string }[]
+      outcomes: { name?: string; participant_id: string; price: string }[]
     }[]
   }[]
 }
@@ -29,7 +29,14 @@ function teamKey(name: string) {
     .toLowerCase()
     .replace(/^team\s+|\s+(gaming|esports)$/g, '')
     .replace(/[^a-z0-9]/g, '')
-  return { nip: 'ninjasinpyjamas', navi: 'natusvincere' }[key as 'nip' | 'navi'] ?? key
+  const aliases: Record<string, string> = {
+    nip: 'ninjasinpyjamas',
+    navi: 'natusvincere',
+    bbteam: 'betboomteam',
+    theone: '1win',
+    '1w': '1win',
+  }
+  return Object.hasOwn(aliases, key) ? aliases[key]! : key
 }
 
 export async function syncPinnacleStardust(
@@ -56,6 +63,7 @@ export async function syncPinnacleStardust(
     markets: 'moneyline',
     period: 'game',
     status: 'scheduled',
+    start_after: new Date(now).toISOString(),
     start_before: new Date(matches[matches.length - 1]!.closesAt + tolerance).toISOString(),
     limit: '100',
   }).toString()
@@ -94,8 +102,17 @@ export async function syncPinnacleStardust(
     )
       return []
     const names = participants.map(team => teamKey(team.name))
-    const prices = participants.map(team => {
-      const raw = market.outcomes.find(outcome => outcome.participant_id === team.id)?.price ?? ''
+    const named = names.map(name =>
+      market.outcomes.find(outcome => outcome.name && teamKey(outcome.name) === name),
+    )
+    const outcomes = named.every(Boolean)
+      ? named
+      : participants.map(team =>
+          market.outcomes.find(outcome => outcome.participant_id === team.id),
+        )
+    if (outcomes[0] === outcomes[1]) return []
+    const prices = outcomes.map(outcome => {
+      const raw = outcome?.price ?? ''
       return /^\d{1,4}\.\d{3}$/.test(raw) ? Number(raw.replace('.', '')) : 0
     })
     if (
