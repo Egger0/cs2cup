@@ -15,6 +15,7 @@ const tests = [
   'identity-derived-key-test.mjs',
   'identity-google-authentication-test.mjs',
   'identity-oauth-code-test.mjs',
+  'identity-oauth-account-link-test.mjs',
   'identity-enrollment-cookie-test.mjs',
   'identity-enrollment-policy-test.mjs',
   'identity-http-test.mjs',

@@ -9,6 +9,7 @@ interface GoogleId {
   initialize(options: {
     client_id: string
     ux_mode: 'popup'
+    nonce?: string
     callback: (response: { credential?: string }) => void
   }): void
   renderButton(
@@ -24,16 +25,19 @@ export function GoogleSignIn({
   redirectKey,
   tournamentSlug,
   returnTo,
+  linkNonce,
 }: {
   clientId: string
   redirectKey?: string
   tournamentSlug?: string | null
   returnTo?: string
+  linkNonce?: string
 }) {
   const button = useRef<HTMLDivElement>(null)
   const submitting = useRef(false)
   const [working, setWorking] = useState(false)
   const [error, setError] = useState('')
+  const fallbackError = linkNonce ? '暂时无法绑定 Google，请稍后重试。' : FALLBACK_ERROR
 
   async function submit({ credential }: { credential?: string }) {
     if (submitting.current) return
@@ -45,23 +49,27 @@ export function GoogleSignIn({
     setWorking(true)
     setError('')
     try {
-      const response = await fetch('/api/auth/google', {
+      const path = linkNonce ? '/api/account/security/oauth/google/complete' : '/api/auth/google'
+      const body = linkNonce
+        ? { credential, nonce: linkNonce }
+        : { credential, redirectKey, tournamentSlug, returnTo }
+      const response = await fetch(path, {
         method: 'POST',
         credentials: 'same-origin',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ credential, redirectKey, tournamentSlug, returnTo }),
+        body: JSON.stringify(body),
       })
       const payload = (await response.json().catch(() => null)) as {
         error?: string
         redirectTo?: string
       } | null
       if (!response.ok || !payload?.redirectTo) {
-        setError(payload?.error ?? FALLBACK_ERROR)
+        setError(payload?.error ?? fallbackError)
         return
       }
       window.location.assign(payload.redirectTo)
     } catch {
-      setError(FALLBACK_ERROR)
+      setError(fallbackError)
     } finally {
       submitting.current = false
       setWorking(false)
@@ -78,7 +86,7 @@ export function GoogleSignIn({
     }
     try {
       element.replaceChildren()
-      id.initialize({ client_id: clientId, ux_mode: 'popup', callback: submit })
+      id.initialize({ client_id: clientId, ux_mode: 'popup', callback: submit, nonce: linkNonce })
       id.renderButton(element, {
         theme: 'outline',
         size: 'large',
@@ -99,7 +107,9 @@ export function GoogleSignIn({
         onError={() => setError('无法加载 Google 登录。')}
       />
       <div ref={button} />
-      {working ? <p role="status">正在验证 Google 登录…</p> : null}
+      {working ? (
+        <p role="status">{linkNonce ? '正在验证 Google 授权…' : '正在验证 Google 登录…'}</p>
+      ) : null}
       {error ? (
         <p className={styles.formNotice} role="alert">
           {error}
