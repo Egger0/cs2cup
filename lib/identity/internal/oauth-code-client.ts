@@ -65,7 +65,7 @@ async function fetchProviderJson(
   try {
     const response = await fetcher(url, {
       ...init,
-      redirect: 'error',
+      redirect: 'manual',
       cache: 'no-store',
       signal: AbortSignal.timeout(7_000),
     })
