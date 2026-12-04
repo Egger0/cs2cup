@@ -98,6 +98,9 @@ export default async function RegisterPage({
           >
             <span aria-hidden="true">←</span> 先看看赛事
           </Link>
+          <Link href="/privacy" className={bandStyles.backLink}>
+            隐私政策
+          </Link>
         </footer>
       </section>
     </main>

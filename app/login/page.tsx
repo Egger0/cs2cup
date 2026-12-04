@@ -169,6 +169,9 @@ export default async function ParticipantLoginPage({
           >
             <span aria-hidden="true">←</span> 返回公开赛事
           </Link>
+          <Link href="/privacy" className={bandStyles.backLink}>
+            隐私政策
+          </Link>
         </footer>
       </section>
     </main>
