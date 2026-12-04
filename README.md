@@ -64,6 +64,7 @@ run remote migrations or deploy from local machines.
 | Variable                                   | Production | Purpose                                           |
 | ------------------------------------------ | ---------- | ------------------------------------------------- |
 | `NEXT_PUBLIC_SITE_URL`                     | Required   | Canonical HTTP(S) origin                          |
+| `GOOGLE_CLIENT_ID`                         | Optional   | Web client ID for Google sign-in                  |
 | `HOME_PREVIEW_COUNTDOWN`                   | Optional   | Allows fallback data in local previews            |
 | `REGISTRATION_FINGERPRINT_SECRET`          | Required   | Root secret for abuse and identity key derivation |
 | `REGISTRATION_CLIENT_IP_SOURCE`            | Required   | Trusted client IP header                          |
@@ -79,6 +80,31 @@ Never commit credentials or production secrets. If the dedicated identity key pa
 the required registration fingerprint secret is domain-separated into stable password-pepper and
 authentication-fingerprint keys. Configure both values of a dedicated pair together and retain old
 password pepper versions while credentials still reference them.
+
+## Google sign-in
+
+Create a **Web application** OAuth client in Google Auth Platform. Add
+`https://cn.nbtesportsclub.online` to **Authorized JavaScript origins** for production.
+For local development, add `http://localhost` and `http://localhost:3000` to the development client.
+Enter origins without a path or trailing slash. GIS popup mode returns the credential to JavaScript,
+so **Authorized redirect URIs** can be left empty.
+
+Complete **Branding** with the app name, support email, authorized domain, homepage and privacy
+policy. In **Audience**, use **External** for public accounts, add test users during testing,
+and switch to **In production** for public rollout. The standard `openid`, `email` and `profile`
+scopes are sufficient. See the [Google Identity Services setup guide](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid).
+
+Set `GOOGLE_CLIENT_ID` to the web client ID in the `nbt` Worker's **Settings → Variables and
+Secrets**. Choose **Secret** so the dashboard setting survives code deployments driven by
+`wrangler.jsonc`. For `npm run dev`, set the development client ID in `.env.local`. The server passes
+the same client ID to the button and uses it to verify the token audience. The popup flow needs
+only the client ID.
+
+An initial Google sign-in creates a passwordless account or links an active account with a matching
+`identity_account.verified_email` when Google can vouch for the mailbox. Existing password accounts
+start with an empty verified email. Populate it only through a flow that verifies ownership
+independently. Member application contact fields are self-reported. A newly created Google account
+can submit its membership application from the account page.
 
 ## QQ group bot
 

@@ -14,6 +14,7 @@ const PRIVATE_ROUTE_SOURCES = [
   '/me',
   '/photos/:path*',
   '/registrations/:path*',
+  '/register',
 ]
 const REGISTRATION_MANAGEMENT_SOURCE = '/tournaments/:slug/registration/:token'
 const GLOBAL_SECURITY_HEADERS = [
@@ -46,7 +47,12 @@ const config: NextConfig = {
         source,
         headers: [
           { key: 'Cache-Control', value: PRIVATE_NO_STORE },
-          ...(source === '/login' ? [{ key: 'Referrer-Policy', value: 'no-referrer' }] : []),
+          ...(['/login', '/register'].includes(source)
+            ? [
+                { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+                { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
+              ]
+            : []),
         ],
       })),
       {

@@ -13,6 +13,7 @@ const tests = [
   'identity-console-access-test.mjs',
   'identity-cas-verification-test.mjs',
   'identity-derived-key-test.mjs',
+  'identity-google-authentication-test.mjs',
   'identity-enrollment-cookie-test.mjs',
   'identity-enrollment-policy-test.mjs',
   'identity-http-test.mjs',
