@@ -1,21 +1,42 @@
-# CS2 Cup
+<div align="center">
+  <img src="public/brand/club-mark.svg" alt="" width="96" height="96">
+  <h1>NingboTech Esports Club</h1>
+  <p>Tournaments, teams, and news for the NingboTech University esports club.</p>
+  <p>
+    <a href="https://cn.nbtesportsclub.online">Website</a> ·
+    <a href="https://github.com/Egger0/cs2cup/releases/latest">Android app</a> ·
+    <a href="https://github.com/Egger0/cs2cup/issues">Issues</a>
+  </p>
+  <p>
+    <a href="https://github.com/Egger0/cs2cup/actions/workflows/quality.yml"><img src="https://github.com/Egger0/cs2cup/actions/workflows/quality.yml/badge.svg?branch=main" alt="Quality"></a>
+    <a href="https://github.com/Egger0/cs2cup/actions/workflows/android.yml"><img src="https://github.com/Egger0/cs2cup/actions/workflows/android.yml/badge.svg" alt="Android"></a>
+  </p>
+</div>
 
-Tournament and club website for the NingboTech Esports Club.
+Members browse tournaments, register teams, follow schedules and results, and manage their
+club membership. Staff run check-in, scoring, and membership review from the admin console. The
+site also runs a QQ group bot and a professional CS2 schedule.
 
-Production: <https://cn.nbtesportsclub.online>
+## Android app
 
-## Member registration
+Download the latest APK from [Releases](https://github.com/Egger0/cs2cup/releases/latest) and
+open it on a phone running Android 8.0 or later. The app loads the live site in the system
+WebView, so site changes reach it without reinstalling. Each release lists the APK's SHA-256
+checksum in `SHA256SUMS`.
 
-Public signup collects account credentials, identity evidence, contact information, and an
-optional application note. Account creation and membership submission share one atomic D1
-batch. Successful signup signs the user in with a pending application; staff approval is
-still required for membership. Existing accounts can submit or update applications in `/account`.
+Source lives in [`android/`](./android). It builds with JDK 21 and the Android SDK:
+
+```sh
+cd android
+./gradlew assembleRelease
+```
 
 ## Stack
 
 - Next.js 16 and React 19
 - Cloudflare Workers through OpenNext
 - Cloudflare D1 and R2
+- Android System WebView for the app
 
 ## Local development
 
@@ -39,6 +60,15 @@ npm run db:local:reset
 ```
 
 The seed login is `local-admin` / `local-admin`. It exists only in local fixture data.
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for checks, conventions, and the pull request flow.
+
+## Member registration
+
+Public signup collects account credentials, identity evidence, contact information, and an
+optional application note. Account creation and membership submission share one atomic D1
+batch. Successful signup signs the user in with a pending application; staff approval is
+still required for membership. Existing accounts can submit or update applications in `/account`.
 
 ## Environment boundary
 
@@ -64,6 +94,7 @@ run remote migrations or deploy from local machines.
 | Variable                                   | Production | Purpose                                           |
 | ------------------------------------------ | ---------- | ------------------------------------------------- |
 | `NEXT_PUBLIC_SITE_URL`                     | Required   | Canonical HTTP(S) origin                          |
+| `ANDROID_CERT_SHA256`                      | Optional   | App signing fingerprints for Digital Asset Links  |
 | `GOOGLE_CLIENT_ID`                         | Optional   | Web client ID for Google sign-in                  |
 | `HOME_PREVIEW_COUNTDOWN`                   | Optional   | Allows fallback data in local previews            |
 | `REGISTRATION_FINGERPRINT_SECRET`          | Required   | Root secret for abuse and identity key derivation |
@@ -160,49 +191,6 @@ VPS publisher in `scripts/vps` uses the same S-tier filter and can seed the site
 Its uploads and manual Worker refresh requests are verified using `PRO_FIXTURES_PUBLIC_KEY`.
 Keep the signing private key on the VPS and access tokens out of source control.
 
-## Quality
-
-```sh
-npm run check
-npm run cf:release
-npm run cf:build
-npm run cf:size
-npm run cf:build:local
-npm run browser:smoke
-npm run browser:check
-```
-
-`npm run check` covers formatting, types, ESLint, deterministic offline tests, repository safety,
-and source-size limits. `npm test` runs every `test:*` script that no other script calls, in
-parallel, so a new suite only needs a `test:` name. Pull requests run `Checks` and 16 `Browser`
-shards at once, each within three minutes. Every shard restores the shared Next.js build cache and
-the cached Chromium headless shell, builds the Worker, and runs its own scripts with `npm run
-browser:smoke -- --skip-build --only=a11y`. `SHARD=1/2` splits `a11y`, `share-browser`, `perf` and
-`frontend-browser` across shards, and one shard enforces the Worker size budget. Pushes to `main`
-run `Checks` and refresh both caches. Markdown-only changes skip CI. Locally, `npm run
-browser:smoke` runs read-only checks three at a time, checks that write data in sequence, and the
-performance budget alone. The full browser gate is available on demand; it resets disposable
-`.local/cloudflare` state and adds the performance budget and remaining identity journeys against
-the same loopback Worker and D1 state:
-
-```sh
-npm run a11y
-npm run keyboard
-node scripts/identity-signup-browser.mjs
-npm run perf
-node scripts/identity-migration-browser.mjs
-node scripts/identity-browser.mjs
-```
-
-The identity browser flow covers membership review, team registration from a pending
-application, account-owned registrations, Passkey enrollment/sign-in, recovery codes, and session
-revocation against the same local Worker and D1 state.
-
-Source files carry no comments; naming and structure carry the meaning, and rule exceptions live in
-configuration rather than inline directives. Repository documentation, configuration, identifiers,
-and file names use English. User-facing copy may use Chinese. Source files are limited to 300
-non-empty lines. Design documents and implementation plans stay in the untracked `docs/`.
-
 ## Structure
 
 | Path                  | Responsibility                         |
@@ -215,3 +203,4 @@ non-empty lines. Design documents and implementation plans stay in the untracked
 | `cloudflare/fixtures` | Local deterministic fixture data       |
 | `scripts`             | Local tooling and deterministic checks |
 | `.github/workflows`   | Quality and repository automation      |
+| `android`             | Android app                            |
