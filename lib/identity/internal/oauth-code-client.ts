@@ -65,7 +65,6 @@ async function fetchProviderJson(
   try {
     const response = await fetcher(url, {
       ...init,
-      // Reject non-2xx responses below without following redirects on Workers.
       redirect: 'manual',
       cache: 'no-store',
       signal: AbortSignal.timeout(7_000),
