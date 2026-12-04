@@ -3,6 +3,11 @@ plugins {
 }
 
 val releaseKeystore = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
+val appVersion = providers.environmentVariable("ANDROID_VERSION_NAME").orNull ?: "0.0.0"
+val (major, minor, patch) =
+    requireNotNull(Regex("""(\d{1,3})\.(\d{1,2})\.(\d{1,2})""").matchEntire(appVersion)) {
+        "ANDROID_VERSION_NAME must be MAJOR.MINOR.PATCH with MINOR and PATCH below 100, got $appVersion"
+    }.destructured
 
 android {
     buildFeatures {
@@ -16,8 +21,8 @@ android {
         applicationId = "online.nbtesportsclub.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = providers.environmentVariable("ANDROID_VERSION_CODE").orNull?.toInt() ?: 1
-        versionName = providers.environmentVariable("ANDROID_VERSION_NAME").orNull ?: "0.0.0-dev"
+        versionCode = maxOf(1, major.toInt() * 10_000 + minor.toInt() * 100 + patch.toInt())
+        versionName = appVersion
     }
 
     signingConfigs {
