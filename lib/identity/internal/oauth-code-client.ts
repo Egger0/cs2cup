@@ -2,6 +2,7 @@ import 'server-only'
 
 import { bytesToBase64Url } from '../../opaque-token.ts'
 import { normalizeOAuthEmail, type OAuthIdentity } from '../oauth-providers.ts'
+import { googleOAuthIdentity, verifyGoogleCredential } from './google-token.ts'
 import type { OAuthCodeConfig } from './oauth-code-config.ts'
 
 const DISCORD_API = 'https://discord.com/api/v10'
@@ -21,6 +22,7 @@ export async function oauthAuthorizationUrl(
   config: OAuthCodeConfig,
   state: string,
   verifier: string,
+  nonce?: string,
 ) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
   const url = new URL(config.authorizationUrl)
@@ -33,6 +35,7 @@ export async function oauthAuthorizationUrl(
     code_challenge: bytesToBase64Url(new Uint8Array(digest)),
     code_challenge_method: 'S256',
   }).toString()
+  if (config.provider === 'google' && nonce) url.searchParams.set('nonce', nonce)
   return url
 }
 
@@ -119,12 +122,12 @@ async function githubVerifiedEmail(fetcher: typeof fetch, headers: HeadersInit) 
   throw new OAuthProviderError('emails')
 }
 
-export async function fetchOAuthIdentity(
+async function exchangeOAuthCode(
   config: OAuthCodeConfig,
   code: string,
   verifier: string,
-  fetcher: typeof fetch = fetch,
-): Promise<OAuthIdentity> {
+  fetcher: typeof fetch,
+) {
   const tokenRequest = new URLSearchParams({
     client_id: config.clientId,
     client_secret: config.clientSecret,
@@ -132,13 +135,43 @@ export async function fetchOAuthIdentity(
     code_verifier: verifier,
     redirect_uri: config.redirectUri,
   })
-  if (config.provider === 'discord') tokenRequest.set('grant_type', 'authorization_code')
+  if (config.provider !== 'github') tokenRequest.set('grant_type', 'authorization_code')
   const { body: tokenData } = await fetchProviderJson(fetcher, 'token', config.tokenUrl, {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
     body: tokenRequest,
   })
-  const token = object(tokenData)
+  return object(tokenData)
+}
+
+export async function fetchGoogleOAuthSignIn(
+  config: OAuthCodeConfig,
+  code: string,
+  verifier: string,
+  nonce: string,
+) {
+  const token = await exchangeOAuthCode(config, code, verifier, fetch)
+  const credential = token?.id_token
+  if (typeof credential !== 'string' || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(credential)) {
+    throw new OAuthProviderError('token')
+  }
+  const google = await verifyGoogleCredential(credential, config.clientId, nonce)
+  return google
+    ? {
+        identity: googleOAuthIdentity(google),
+        allowCreate: Boolean(google.email && google.emailVerified),
+      }
+    : null
+}
+
+export async function fetchOAuthIdentity(
+  config: OAuthCodeConfig,
+  code: string,
+  verifier: string,
+  fetcher: typeof fetch = fetch,
+): Promise<OAuthIdentity> {
+  if (config.provider === 'google') throw new OAuthProviderError('token')
+  const token = await exchangeOAuthCode(config, code, verifier, fetcher)
   if (
     !token ||
     typeof token.access_token !== 'string' ||

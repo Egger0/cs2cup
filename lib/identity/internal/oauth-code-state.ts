@@ -3,7 +3,7 @@ import 'server-only'
 import { createOpaqueToken, isOpaqueToken } from '../../opaque-token.ts'
 import { isParticipantReturnPath } from '../../participant-return.ts'
 import { registrationSlug } from '../../registration-navigation.ts'
-import type { OAuthCodeProvider, OAuthProvider } from '../oauth-providers.ts'
+import type { OAuthProvider } from '../oauth-providers.ts'
 import { isIdentityRedirectKey } from '../redirects.ts'
 
 const LIFETIME_SECONDS = 10 * 60
@@ -16,7 +16,7 @@ export const oauthStateCookieOptions = {
   maxAge: LIFETIME_SECONDS,
 } as const
 
-export function oauthStateCookieName(provider: OAuthCodeProvider) {
+export function oauthStateCookieName(provider: OAuthProvider) {
   return `__Host-cs2cup_oauth_${provider}`
 }
 
@@ -37,6 +37,7 @@ export function createOAuthState(query: URLSearchParams, now = Date.now()) {
   return {
     state: createOpaqueToken(),
     verifier: createOpaqueToken(),
+    nonce: createOpaqueToken(),
     expiresAt: now + LIFETIME_SECONDS * 1000,
     ...oauthDestinationFields(Object.fromEntries(query)),
   }
@@ -85,7 +86,13 @@ function readStateCookie(cookie: string | undefined, states: string[], now: numb
 
 export function readOAuthState(cookie: string | undefined, states: string[], now = Date.now()) {
   const state = readStateCookie(cookie, states, now)
-  return state ? { ...oauthDestinationFields(state.entry), verifier: state.verifier } : null
+  if (!state) return null
+  const nonce = state.entry.nonce
+  return {
+    ...oauthDestinationFields(state.entry),
+    verifier: state.verifier,
+    nonce: typeof nonce === 'string' && isOpaqueToken(nonce) ? nonce : null,
+  }
 }
 
 export function readOAuthLinkState(cookie: string | undefined, states: string[], now = Date.now()) {

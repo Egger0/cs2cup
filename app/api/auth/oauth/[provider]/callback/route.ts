@@ -6,7 +6,11 @@ import {
   linkOAuthAccount,
   oauthLinkSessionError,
 } from '@/lib/identity/internal/oauth-account-links'
-import { fetchOAuthIdentity, OAuthProviderError } from '@/lib/identity/internal/oauth-code-client'
+import {
+  fetchGoogleOAuthSignIn,
+  fetchOAuthIdentity,
+  OAuthProviderError,
+} from '@/lib/identity/internal/oauth-code-client'
 import { oauthCodeConfig } from '@/lib/identity/internal/oauth-code-config'
 import {
   oauthLinkCookieName,
@@ -17,7 +21,7 @@ import {
 } from '@/lib/identity/internal/oauth-code-state'
 import { getAuthContext, IDENTITY_SESSION_COOKIE_NAME } from '@/lib/identity/kernel'
 import { oauthLinkTarget } from '@/lib/identity/oauth-link-feedback'
-import { isOAuthCodeProvider } from '@/lib/identity/oauth-providers'
+import { isOAuthProvider } from '@/lib/identity/oauth-providers'
 import { oauthSuccessTarget, setOAuthSession, signInWithOAuth } from '@/lib/identity/oauth-sign-in'
 import { resolveSiteOrigin } from '@/lib/site-config'
 
@@ -26,13 +30,13 @@ export async function GET(
   { params }: { params: Promise<{ provider: string }> },
 ) {
   const { provider: name } = await params
-  if (!isOAuthCodeProvider(name)) return withPrivateNoStore(new NextResponse(null, { status: 404 }))
+  if (!isOAuthProvider(name)) return withPrivateNoStore(new NextResponse(null, { status: 404 }))
   const provider = name
 
   const query = request.nextUrl.searchParams
   const cookieName = oauthStateCookieName(provider)
   const linkCookieName = oauthLinkCookieName(provider)
-  const linkCookie = request.cookies.get(linkCookieName)?.value
+  const linkCookie = provider === 'google' ? undefined : request.cookies.get(linkCookieName)?.value
   const states = query.getAll('state')
   const link = readOAuthLinkState(linkCookie, states)
   const intent = readOAuthState(request.cookies.get(cookieName)?.value, states)
@@ -60,6 +64,7 @@ export async function GET(
   }
 
   if (!link && !intent) return failure('state')
+  if (provider === 'google' && !intent?.nonce) return failure('state')
   const code = query.get('code')
   const issuer = query.get('iss')
   if (query.get('error') === 'access_denied') return failure('cancelled')
@@ -88,9 +93,13 @@ export async function GET(
       return redirect(oauthLinkTarget(provider, result))
     }
     if (!intent) return failure('state')
-    const result = await signInWithOAuth(request, async () => ({
-      identity: await fetchOAuthIdentity(config, code, intent.verifier),
-    }))
+    const result = await signInWithOAuth(request, async () =>
+      provider === 'google' && intent.nonce
+        ? fetchGoogleOAuthSignIn(config, code, intent.verifier, intent.nonce)
+        : { identity: await fetchOAuthIdentity(config, code, intent.verifier) },
+    )
+    if (!result.ok && result.reason === 'unverified_email') return failure('unverified_email')
+    if (!result.ok && result.reason === 'invalid_credential') return failure('invalid_credential')
     if (!result.ok) return failure('conflict')
     return setOAuthSession(redirect(oauthSuccessTarget(result.created, intent)), result)
   } catch (error) {

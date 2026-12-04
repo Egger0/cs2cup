@@ -7,6 +7,8 @@ import {
   verifyGoogleCredential,
 } from '../lib/identity/internal/google-token.ts'
 import { authenticateOAuth } from '../lib/identity/internal/oauth-authentication.ts'
+import { fetchGoogleOAuthSignIn } from '../lib/identity/internal/oauth-code-client.ts'
+import { oauthCodeConfig } from '../lib/identity/internal/oauth-code-config.ts'
 import { resolveAuthContext } from '../lib/identity/internal/session-resolution.ts'
 import { hashOpaqueToken } from '../lib/opaque-token.ts'
 import {
@@ -101,6 +103,40 @@ try {
   assert.equal((await verifyGoogleCredential(token({ nonce }), clientId, nonce)).sub, player.sub)
   assert.equal(await verifyGoogleCredential(token(), clientId, nonce), null)
   assert.equal(await verifyGoogleCredential(token({ nonce: opaque('m') }), clientId, nonce), null)
+  const config = oauthCodeConfig('google', {
+    NEXT_PUBLIC_SITE_URL: 'https://example.test',
+    GOOGLE_CLIENT_ID: clientId,
+    GOOGLE_CLIENT_SECRET: 'fixture-secret',
+    GOOGLE_REDIRECT_URI: 'https://example.test/api/auth/oauth/google/callback',
+  })
+  const verifier = opaque('v')
+  const originalFetch = globalThis.fetch
+  let claims = { nonce }
+  try {
+    globalThis.fetch = async (url, init) => {
+      assert.equal(url, 'https://oauth2.googleapis.com/token')
+      assert.equal(init.method, 'POST')
+      assert.equal(init.redirect, 'manual')
+      assert.equal(init.body.get('client_id'), clientId)
+      assert.equal(init.body.get('client_secret'), 'fixture-secret')
+      assert.equal(init.body.get('redirect_uri'), config.redirectUri)
+      assert.equal(init.body.get('code'), 'fixture-code')
+      assert.equal(init.body.get('code_verifier'), verifier)
+      assert.equal(init.body.get('grant_type'), 'authorization_code')
+      return Response.json({ id_token: token(claims) })
+    }
+    const redirectSignIn = await fetchGoogleOAuthSignIn(config, 'fixture-code', verifier, nonce)
+    assert.deepEqual(redirectSignIn, { identity: googleOAuthIdentity(player), allowCreate: true })
+    claims = { nonce, email_verified: false }
+    assert.equal(
+      (await fetchGoogleOAuthSignIn(config, 'fixture-code', verifier, nonce)).allowCreate,
+      false,
+    )
+    claims = { nonce: opaque('m') }
+    assert.equal(await fetchGoogleOAuthSignIn(config, 'fixture-code', verifier, nonce), null)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
   assert.equal(await verifyGoogleCredential(token({ iss: 'https://example.test' }), clientId), null)
   assert.equal(
     await verifyGoogleCredential(token({ exp: Math.floor(Date.now() / 1000) - 1 }), clientId),
