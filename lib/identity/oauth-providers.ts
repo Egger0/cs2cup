@@ -1,4 +1,5 @@
 export const OAUTH_CODE_PROVIDERS = ['discord', 'github'] as const
+export const OAUTH_PROVIDERS = ['google', ...OAUTH_CODE_PROVIDERS] as const
 
 export type OAuthCodeProvider = (typeof OAUTH_CODE_PROVIDERS)[number]
 export type OAuthProvider = 'google' | OAuthCodeProvider
@@ -11,6 +12,10 @@ export const OAUTH_PROVIDER_NAMES: Record<OAuthProvider, string> = {
 
 export function isOAuthCodeProvider(value: string): value is OAuthCodeProvider {
   return OAUTH_CODE_PROVIDERS.some(provider => provider === value)
+}
+
+export function isOAuthProvider(value: string): value is OAuthProvider {
+  return value === 'google' || isOAuthCodeProvider(value)
 }
 
 export function oauthProviderUid(value: unknown): value is string {

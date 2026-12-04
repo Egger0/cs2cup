@@ -33,3 +33,40 @@ export async function createMigratedDatabase(path = ':memory:') {
     throw error
   }
 }
+
+export function d1Adapter(database) {
+  return {
+    prepare(query) {
+      const statement = database.prepare(query)
+      let bindings = []
+      return {
+        bind(...values) {
+          bindings = values
+          return {
+            async first() {
+              return statement.get(...bindings) ?? null
+            },
+            async all() {
+              return { results: statement.all(...bindings) }
+            },
+            async run() {
+              return statement.run(...bindings)
+            },
+          }
+        },
+      }
+    },
+    async batch(statements) {
+      database.exec('BEGIN IMMEDIATE')
+      try {
+        const results = []
+        for (const statement of statements) results.push(await statement.run())
+        database.exec('COMMIT')
+        return results
+      } catch (error) {
+        database.exec('ROLLBACK')
+        throw error
+      }
+    },
+  }
+}

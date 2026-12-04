@@ -56,6 +56,10 @@ const config: NextConfig = {
         ],
       })),
       {
+        source: '/account/security',
+        headers: [{ key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' }],
+      },
+      {
         source: REGISTRATION_MANAGEMENT_SOURCE,
         headers: [
           { key: 'Cache-Control', value: PRIVATE_NO_STORE },

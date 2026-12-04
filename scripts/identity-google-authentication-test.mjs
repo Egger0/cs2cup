@@ -97,6 +97,10 @@ try {
     picture: 'https://example.test/avatar',
   })
   assert.equal(await verifyGoogleCredential(token(), 'other.apps.googleusercontent.com'), null)
+  const nonce = opaque('n')
+  assert.equal((await verifyGoogleCredential(token({ nonce }), clientId, nonce)).sub, player.sub)
+  assert.equal(await verifyGoogleCredential(token(), clientId, nonce), null)
+  assert.equal(await verifyGoogleCredential(token({ nonce: opaque('m') }), clientId, nonce), null)
   assert.equal(await verifyGoogleCredential(token({ iss: 'https://example.test' }), clientId), null)
   assert.equal(
     await verifyGoogleCredential(token({ exp: Math.floor(Date.now() / 1000) - 1 }), clientId),
