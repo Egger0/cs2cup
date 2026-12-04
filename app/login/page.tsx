@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   title: '账号登录',
   description: '使用账号密码或 Passkey 登录。',
   robots: { index: false, follow: false },
-  referrer: 'strict-origin-when-cross-origin',
+  referrer: 'strict-origin',
 }
 
 export default async function ParticipantLoginPage({

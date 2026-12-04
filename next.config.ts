@@ -49,7 +49,7 @@ const config: NextConfig = {
           { key: 'Cache-Control', value: PRIVATE_NO_STORE },
           ...(['/login', '/register'].includes(source)
             ? [
-                { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+                { key: 'Referrer-Policy', value: 'strict-origin' },
                 { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
               ]
             : []),

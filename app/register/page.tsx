@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   title: '创建账号',
   description: '一次填写账号信息和成员资料，创建账号时同步提交成员资格申请。',
   robots: { index: false, follow: false },
-  referrer: 'strict-origin-when-cross-origin',
+  referrer: 'strict-origin',
 }
 
 export default async function RegisterPage({

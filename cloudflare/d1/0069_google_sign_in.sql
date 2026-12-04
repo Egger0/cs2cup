@@ -30,14 +30,3 @@ WHEN OLD.google_sub IS NOT NULL AND NEW.google_sub IS NOT OLD.google_sub
 BEGIN
   SELECT RAISE(ABORT, 'Google subject is already bound');
 END;
-
-CREATE TRIGGER identity_session_google_insert_guard
-BEFORE INSERT ON identity_session
-WHEN NEW.auth_method = 'oidc' AND NEW.recovery_restricted = 0
-  AND NOT EXISTS (
-    SELECT 1 FROM identity_account
-    WHERE id = NEW.account_id AND google_sub IS NOT NULL
-  )
-BEGIN
-  SELECT RAISE(ABORT, 'OIDC sign-in requires a bound Google subject');
-END;
