@@ -46,6 +46,17 @@
   flex: none;
 }
 
+.githubIcon {
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  background: #161823;
+}
+
+.githubIcon img {
+  filter: invert(1);
+}
+
 .chip small {
   padding-left: 8px;
   border-left: 1px solid rgba(241, 239, 232, 0.2);
