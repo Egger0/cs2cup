@@ -18,6 +18,7 @@ export interface SolarData {
   tournaments: Tournament[]
   posts: Post[]
   currentId: number | null
+  next: { href: string; teamA: string; teamB: string; at: string } | null
 }
 export interface Body {
   key: string

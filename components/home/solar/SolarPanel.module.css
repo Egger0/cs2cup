@@ -116,6 +116,27 @@
 .facts span {
   color: var(--space-muted);
 }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 12px 16px;
+  padding-block: 12px;
+  border-block: 1px solid var(--space-line);
+}
+.stats :is(dt, time, dd a span) {
+  color: var(--space-muted);
+  font-size: var(--text-caption);
+}
+.stats dd {
+  display: grid;
+  gap: 2px;
+  margin-top: 4px;
+  font-size: var(--text-subhead);
+  font-variant-numeric: tabular-nums;
+}
+.stats div:has(time) {
+  grid-column: 1 / -1;
+}
 .zoom {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -218,13 +239,6 @@
 .champion {
   padding-left: 12px;
   border-left: 2px solid #d4ab5c;
-}
-.bracket {
-  display: flex;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--space-accent);
-  font-family: var(--font-body);
-  font-variant-numeric: tabular-nums;
 }
 @media (max-width: 700px) {
   .scrim {

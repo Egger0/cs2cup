@@ -66,11 +66,19 @@ export default async function HomePage() {
       ])
     : [[], []]
 
+  const upcoming = upcomingMatches(tournament, matches, teams)
+
   return (
     <>
       <HomeBackdrop />
       <SolarSystem
-        data={{ games, tournaments, posts: posts.slice(0, 2), currentId: tournament?.id ?? null }}
+        data={{
+          games,
+          tournaments,
+          posts: posts.slice(0, 2),
+          currentId: tournament?.id ?? null,
+          next: upcoming[0] ?? null,
+        }}
       />
       <HomeHero
         signal={homeTournamentSignal(tournament)}
@@ -85,11 +93,7 @@ export default async function HomePage() {
       />
       <HomeWall photos={photos} tournaments={tournaments} />
       <HomeRoad road={homeRoad(tournament, matches, teams, tournaments)} />
-      <HomeHub
-        tournament={tournament}
-        posts={posts}
-        upcoming={upcomingMatches(tournament, matches, teams)}
-      />
+      <HomeHub tournament={tournament} posts={posts} upcoming={upcoming} />
     </>
   )
 }
