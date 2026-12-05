@@ -2,8 +2,8 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  justify-content: center;
-  padding: clamp(24px, 4.5vw, 52px) var(--auth-gutter)
+  justify-content: flex-start;
+  padding: clamp(32px, 8vh, 84px) var(--auth-gutter)
     calc(clamp(32px, 5vw, 60px) + env(safe-area-inset-bottom, 0px));
   color: var(--paper-ink);
   background:
@@ -149,7 +149,7 @@
 
 @media (max-width: 820px) {
   .passBand {
-    justify-content: flex-start;
+    padding-top: clamp(24px, 4.5vw, 36px);
   }
 
   .passHeader h2 {
