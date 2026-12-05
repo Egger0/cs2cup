@@ -5,7 +5,7 @@ import { HomeMotionControl } from './HomeMotionControl'
 import { HomeSignalChip } from './HomeSignalChip'
 import styles from './HomeHero.module.css'
 
-const ENTRY = `try{var d=document.documentElement,n=performance.getEntriesByType('navigation')[0],i=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(n&&n.type==='back_forward');d.dataset.homeEntry=i?'intro':'instant';history.scrollRestoration=i?'manual':'auto'}catch(e){document.documentElement.dataset.homeEntry='instant'}`
+const ENTRY = `try{var d=document.documentElement,n=performance.getEntriesByType('navigation')[0],i=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(n&&n.type==='back_forward');d.dataset.homeEntry=i?'intro':'instant';if(i)setTimeout(function(){if(!('solarSteering' in d.dataset))d.dataset.solarLate=''},1500);history.scrollRestoration=i?'manual':'auto'}catch(e){document.documentElement.dataset.homeEntry='instant'}`
 
 export function HomeHero({
   signal,

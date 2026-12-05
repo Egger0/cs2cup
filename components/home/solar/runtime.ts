@@ -134,7 +134,14 @@ export async function startSolar(
       adaptation.sample(elapsed, width, height)
     if (moving) seconds += delta
     if (state.entry < 1) state.entry = moving ? Math.min(1, state.entry + delta / entryDuration) : 1
-    if (state.entry > 0.8) document.documentElement.dataset.solarArrived = ''
+    const root = document.documentElement
+    if (!('solarLate' in root.dataset)) {
+      root.dataset.solarSteering = ''
+      const entry = (1 - Math.pow(1 - state.entry, 4)).toFixed(3)
+      if (root.style.getPropertyValue('--solar-entry') !== entry)
+        root.style.setProperty('--solar-entry', entry)
+    }
+    if (state.entry > 0.8) root.dataset.solarArrived = ''
     if (!promoted && state.path.value > 0.6) {
       promoted = true
       const thrifty =
@@ -270,7 +277,11 @@ export async function startSolar(
       dispose()
       delete host.dataset.solarReady
       delete host.dataset.renderCount
-      delete document.documentElement.dataset.solarArrived
+      const root = document.documentElement
+      delete root.dataset.solarArrived
+      delete root.dataset.solarSteering
+      root.dataset.solarLate = ''
+      root.style.removeProperty('--solar-entry')
     },
   }
 }
