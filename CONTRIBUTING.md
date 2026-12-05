@@ -76,5 +76,27 @@ git push origin android-v0.0.2
 ```
 
 The tag must match `android-vMAJOR.MINOR.PATCH` with MINOR and PATCH below 100. The workflow
-signs the APK with the keystore in the repository secrets, verifies the signature, and attaches
-the APK and its `SHA256SUMS` to a GitHub release. Versions below 1.0.0 are marked as prereleases.
+signs the APK with the keystore in the repository secrets, checks that its certificate is listed in
+`android/signing.json`, and attaches the APK and its `SHA256SUMS` to a GitHub release. Versions
+below 1.0.0 are marked as prereleases.
+
+### Signing key
+
+Android accepts updates only when they are signed with the same key as the installed app, so the
+key must never be lost. It lives in the repository as `android/signing-key.age`, encrypted with
+[age](https://age-encryption.org) to every SSH key that the maintainers listed in
+`scripts/android-signing-key.mjs` publish on GitHub. Any one of those private keys can decrypt it.
+`android/signing.json` holds the public certificate fingerprint, which the site serves at
+`/.well-known/assetlinks.json` so the app can open site links and use passkeys.
+
+Restore the Actions secrets from the backup, for example after they are deleted:
+
+```sh
+node scripts/android-signing-key.mjs upload ~/.ssh/id_ed25519
+```
+
+After a maintainer joins or rotates an SSH key, re-encrypt the backup and commit it:
+
+```sh
+node scripts/android-signing-key.mjs reseal ~/.ssh/id_ed25519
+```

@@ -5,6 +5,7 @@ const signing = JSON.parse(
   await readFile(new URL('../android/signing.json', import.meta.url), 'utf8'),
 )
 const gradle = await readFile(new URL('../android/app/build.gradle.kts', import.meta.url), 'utf8')
+const backup = await readFile(new URL('../android/signing-key.age', import.meta.url), 'utf8')
 const workflow = await readFile(
   new URL('../.github/workflows/android.yml', import.meta.url),
   'utf8',
@@ -15,6 +16,7 @@ assert.ok(signing.certificateSha256.length > 0, 'android/signing.json must list 
 for (const fingerprint of signing.certificateSha256) {
   assert.match(fingerprint, /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/)
 }
+assert.match(backup, /^-----BEGIN AGE ENCRYPTED FILE-----\n/)
 assert.match(
   workflow,
   /signing\.json/,
