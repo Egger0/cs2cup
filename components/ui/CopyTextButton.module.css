@@ -10,17 +10,22 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   padding: 8px 12px;
-  border: 1px solid currentColor;
+  border: 1px solid var(--line-strong);
   color: inherit;
   background: transparent;
   font-size: var(--text-subhead);
+  font-weight: var(--weight-medium);
   cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
 }
 @media (hover: hover) {
   .control button:hover {
-    background: rgb(128 128 128 / 12%);
+    border-color: var(--accent);
+    background: var(--accent-dim);
   }
 }
 .control button:focus-visible,

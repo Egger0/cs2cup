@@ -1,23 +1,39 @@
 .group {
   display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: rgb(242 239 232 / 4%);
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
 }
 
 .group button {
   min-width: 44px;
   min-height: 44px;
   padding-inline: 14px;
-  color: inherit;
+  color: var(--muted);
   font: inherit;
   font-size: var(--text-footnote);
+  font-weight: var(--weight-medium);
   background: none;
-  border: 0;
-  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   cursor: pointer;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease;
 }
 
 .group button[aria-pressed='true'] {
   color: var(--ink);
-  background: var(--line);
+  background: rgb(126 196 242 / 14%);
+  border-color: rgb(126 196 242 / 32%);
+  font-weight: var(--weight-semibold);
+}
+
+@media (hover: hover) {
+  .group button:hover:not([aria-pressed='true']) {
+    color: var(--ink);
+  }
 }

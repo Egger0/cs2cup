@@ -1,6 +1,7 @@
 .empty {
-  padding: 40px 24px;
+  padding: 44px 24px;
   background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   display: grid;
   justify-items: center;

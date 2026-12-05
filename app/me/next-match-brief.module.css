@@ -1,7 +1,10 @@
 .brief {
   margin-bottom: clamp(20px, 3vw, 32px);
-  border: 1px solid var(--line-strong);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   background: var(--surface);
+  box-shadow: 0 1px 2px rgb(17 18 16 / 4%);
 }
 
 .header {
@@ -10,8 +13,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  padding: 10px clamp(18px, 2.4vw, 26px);
-  border-bottom: 1px solid var(--line-strong);
+  padding: 12px clamp(18px, 2.4vw, 26px);
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line);
 }
 
 .header h2 {
@@ -125,6 +129,7 @@
   gap: 5px;
   padding: 12px 14px;
   border: 1px solid var(--line);
+  border-radius: var(--radius-md);
 }
 
 .team[data-owned] {

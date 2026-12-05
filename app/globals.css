@@ -1,34 +1,41 @@
 :root {
-  --void: #111210;
-  --bg: #f1efe8;
-  --bg-2: #e9e6dc;
-  --surface: #f7f5ee;
-  --surface-2: #dfdcd2;
-  --line: rgba(23, 24, 23, 0.15);
-  --line-strong: #aaa69b;
-  --ink: #171817;
-  --muted: #5f605a;
-  --muted-2: #62645d;
-  --ct: #0b4d87;
-  --ct-dim: rgba(11, 77, 135, 0.1);
+  --void: #07080b;
+  --bg: #f6f4ef;
+  --bg-2: #edeae2;
+  --surface: #ffffff;
+  --surface-2: #e6e2d8;
+  --line: rgba(20, 22, 27, 0.12);
+  --line-strong: rgba(20, 22, 27, 0.28);
+  --ink: #14161b;
+  --muted: #4f5561;
+  --muted-2: #5b616e;
+  --ct: #0c4f8a;
+  --ct-dim: rgba(12, 79, 138, 0.09);
   --t: var(--ct);
   --t-dim: var(--ct-dim);
-  --c4: #b52b3b;
-  --honour: #8d661f;
+  --c4: #b92b3b;
+  --honour: #8a6219;
   --accent: var(--ct);
   --accent-dim: var(--ct-dim);
-  --button-ink: #f1efe8;
-  --danger-dim: rgba(181, 43, 59, 0.12);
+  --accent-strong: #083863;
+  --button-ink: #f6f4ef;
+  --danger-dim: rgba(185, 43, 59, 0.1);
   --toast-ink: var(--ink);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --space: #06070a;
-  --space-ink: #f1efe8;
-  --space-muted: #9fb3bb;
-  --space-accent: #9bcaeb;
-  --space-line: rgb(155 202 235 / 16%);
+  --space: #07080b;
+  --space-ink: #f2efe8;
+  --space-muted: #98a6b8;
+  --space-accent: #7ec4f2;
+  --space-line: rgb(126 196 242 / 16%);
   --space-serif:
     'NLC Serif', 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
+  --font-body:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif;
+  --font-heavy:
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC',
+    sans-serif;
   color-scheme: light;
 }
 
@@ -71,15 +78,6 @@ body:has([data-solar-home]) {
   syntax: '<number>';
   initial-value: 0;
   inherits: false;
-}
-
-:root {
-  --font-body:
-    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
-    'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif;
-  --font-heavy:
-    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC',
-    sans-serif;
 }
 
 body {
@@ -130,7 +128,7 @@ button {
 
 ::selection {
   background: var(--ct);
-  color: var(--void);
+  color: var(--button-ink);
 }
 
 .wrap {
@@ -279,7 +277,7 @@ button {
   z-index: 60;
   transform-origin: left;
   transform: scaleX(0);
-  background: linear-gradient(90deg, #3d9be9, #8fc8fa);
+  background: linear-gradient(90deg, #0c4f8a, #7ec4f2);
   pointer-events: none;
 }
 
@@ -297,7 +295,7 @@ body:has([data-solar-ready='true']) [data-solar-home] {
 
 body:has([data-solar-home]) header :focus-visible,
 body:has([data-solar-home]) main :focus-visible {
-  outline-color: #9bcaeb;
+  outline-color: #7ec4f2;
 }
 
 @supports (animation-timeline: scroll()) {
@@ -325,9 +323,10 @@ body:has([data-solar-home]) main :focus-visible {
   left: 8px;
   z-index: 200;
   padding: 12px 18px;
-  border: 1px solid #6da5d3;
-  background: #171817;
-  color: #f1efe8;
+  border: 1px solid #7ec4f2;
+  border-radius: var(--radius-sm);
+  background: #0c0e13;
+  color: #f2efe8;
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
