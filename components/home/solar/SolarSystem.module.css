@@ -151,6 +151,21 @@
   opacity: 0;
 }
 .overlay[data-solar-fallback='true'] .anchors {
+  inset: calc(var(--header-height) + 24px) var(--pad) auto auto;
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+}
+.overlay[data-solar-fallback='true'] .anchor {
+  position: static;
+  justify-items: end;
+  padding: 6px 2px 6px 6px;
+  opacity: 1;
+  text-align: right;
+  transform: none;
+}
+.overlay[data-solar-fallback='true'] .anchor[data-satellite='true'],
+.overlay[data-solar-fallback='true']:not([data-solar-focus='overview']) .anchors {
   display: none;
 }
 @media (max-width: 700px) {
