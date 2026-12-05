@@ -1,8 +1,8 @@
 import type { Viewport } from 'next'
 import { HomeBackdrop } from '@/components/home/HomeBackdrop'
-import { HomeEvidence } from '@/components/home/HomeEvidence'
 import { HomeHero } from '@/components/home/HomeHero'
 import { HomeHub } from '@/components/home/HomeHub'
+import { HomeRoad } from '@/components/home/HomeRoad'
 import { HomeReveal } from '@/components/home/HomeReveal'
 import { HomeScenes } from '@/components/home/HomeScenes'
 import { HomeStatement } from '@/components/home/HomeStatement'
@@ -11,6 +11,7 @@ import { SolarSystem } from '@/components/home/solar/SolarSystem'
 import type { UpcomingMatch } from '@/components/home/HomePulse'
 import { isCompletedMatch } from '@/lib/bracket'
 import { currentTimeMillis } from '@/lib/current-time'
+import { homeRoad } from '@/lib/home-road'
 import { homeTournamentSignal } from '@/lib/home-tournament-signal'
 import {
   getCurrentTournament,
@@ -22,17 +23,17 @@ import {
   listPosts,
   safely,
 } from '@/lib/queries/public'
-import type { Tournament } from '@/lib/types'
+import type { Match, PublicTeam, Tournament } from '@/lib/types'
 
 export const metadata = { alternates: { canonical: '/' } }
 export const viewport: Viewport = { themeColor: '#06070a' }
 
-async function upcomingMatches(tournament: Tournament | null): Promise<UpcomingMatch[]> {
+function upcomingMatches(
+  tournament: Tournament | null,
+  matches: Match[],
+  teams: PublicTeam[],
+): UpcomingMatch[] {
   if (!tournament) return []
-  const [matches, teams] = await Promise.all([
-    getMatches(tournament.id),
-    getPublicTeams(tournament.id),
-  ])
   const names = new Map(teams.map(team => [team.id, team.name]))
   const now = currentTimeMillis()
   return matches
@@ -58,7 +59,12 @@ export default async function HomePage() {
     safely(listTournaments, []),
     safely(() => getPhotos(), []),
   ])
-  const upcoming = await safely(() => upcomingMatches(tournament), [])
+  const [matches, teams] = tournament
+    ? await Promise.all([
+        safely(() => getMatches(tournament.id), []),
+        safely(() => getPublicTeams(tournament.id), []),
+      ])
+    : [[], []]
 
   return (
     <>
@@ -79,8 +85,12 @@ export default async function HomePage() {
         photo={photos.find(photo => photo.width > photo.height) ?? photos[0] ?? null}
       />
       <HomeWall photos={photos} tournaments={tournaments} />
-      <HomeHub tournament={tournament} posts={posts} upcoming={upcoming} />
-      <HomeEvidence slug={tournament?.slug} />
+      <HomeRoad road={homeRoad(tournament, matches, teams, tournaments)} />
+      <HomeHub
+        tournament={tournament}
+        posts={posts}
+        upcoming={upcomingMatches(tournament, matches, teams)}
+      />
     </>
   )
 }
