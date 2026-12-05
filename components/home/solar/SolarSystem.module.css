@@ -70,7 +70,8 @@
 }
 :global(html[data-home-entry='intro']:not([data-solar-arrived]))
   .overlay:not([data-solar-fallback='true'])
-  .anchors {
+  .anchors,
+.overlay:not([data-solar-fallback='true']) .anchor:not([data-visible]) {
   opacity: 0;
   visibility: hidden;
 }
