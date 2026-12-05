@@ -16,9 +16,9 @@
 
 .header h2 {
   color: var(--ink);
-  font-size: 1.25rem;
-  font-weight: 620;
-  letter-spacing: -0.02em;
+  font-size: var(--text-title3);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
 }
 
 .verified {
@@ -28,7 +28,7 @@
   color: var(--muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .verified i {
@@ -44,15 +44,15 @@
 .overline {
   display: block;
   color: var(--ink);
-  font-size: 1rem;
-  font-weight: 620;
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
 }
 
 .summary {
   max-width: 62ch;
   margin-top: 8px;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   line-height: 1.75;
 }
 
@@ -80,15 +80,15 @@
 
 .facts dt {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .facts dd {
   margin-top: 5px;
   overflow-wrap: anywhere;
   color: var(--ink);
-  font-size: 0.9375rem;
-  font-weight: 580;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
 }
 
 .primaryFact dd {
@@ -107,20 +107,20 @@
   color: var(--muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .device strong {
   color: var(--ink);
-  font-size: 0.9375rem;
-  font-weight: 580;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
 }
 
 .device p {
   max-width: 62ch;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   line-height: 1.75;
 }
 
@@ -136,27 +136,27 @@
   color: var(--muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .recoveryBoundary p {
   max-width: 72ch;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   line-height: 1.75;
 }
 
 .recoveryBoundary strong {
   margin-right: 0.35em;
   color: var(--ink);
-  font-weight: 620;
+  font-weight: var(--weight-semibold);
 }
 
 .sessionNote {
   padding: 14px clamp(18px, 2.4vw, 26px);
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   line-height: 1.75;
 }
 

@@ -16,9 +16,9 @@
   align-items: center;
   padding-inline: 8px;
   color: var(--header-muted);
-  font-size: 0.9375rem;
-  font-weight: 560;
-  letter-spacing: 0.04em;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-wide);
   white-space: nowrap;
   transition: color 180ms ease;
 }

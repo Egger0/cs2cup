@@ -18,7 +18,7 @@
   border: 2px solid #0b0d10;
   border-radius: 50%;
   color: #0b0d10;
-  font: 700 12px/1 var(--font-body);
+  font: var(--weight-bold) var(--text-caption)/1 var(--font-body);
   font-variant-numeric: tabular-nums;
   background: #ffd166;
 }
@@ -37,9 +37,9 @@
   max-width: 240px;
   padding: 8px 12px;
   border: 1px solid rgb(255 209 102 / 45%);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   color: var(--space-ink);
-  font: 500 13px/1.5 var(--font-body);
+  font: var(--weight-medium) var(--text-footnote)/1.5 var(--font-body);
   text-align: left;
   background: rgb(9 11 14 / 92%);
 }
@@ -53,7 +53,7 @@
 
 .player span {
   color: var(--space-muted);
-  font-size: 13px;
+  font-size: var(--text-footnote);
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -63,9 +63,9 @@
   min-height: 32px;
   padding: 0 12px;
   border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--space-ink);
-  font: 500 13px/1 var(--font-body);
+  font: var(--weight-medium) var(--text-footnote)/1 var(--font-body);
   background: none;
   cursor: pointer;
 }
@@ -99,7 +99,7 @@
   border: 1px solid rgb(255 209 102 / 55%);
   border-radius: 50%;
   color: #ffd166;
-  font: 700 12px/1 var(--font-body);
+  font: var(--weight-bold) var(--text-caption)/1 var(--font-body);
   font-variant-numeric: tabular-nums;
   background: none;
   cursor: pointer;
@@ -116,9 +116,9 @@
   min-height: 32px;
   padding: 0 10px;
   border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--space-ink);
-  font: 400 13px var(--font-body);
+  font: var(--weight-regular) var(--text-footnote) var(--font-body);
   background: rgb(255 255 255 / 4%);
 }
 
@@ -130,7 +130,7 @@
 
 .stops small {
   color: var(--space-muted);
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -149,7 +149,7 @@
 .submit p {
   grid-column: 1 / -1;
   color: #f0757b;
-  font-size: 13px;
+  font-size: var(--text-footnote);
   line-height: 1.6;
 }
 
@@ -168,7 +168,7 @@
   width: 100%;
   padding: 10px 12px;
   border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--space-ink);
   text-align: left;
   background: none;
@@ -195,15 +195,15 @@
   display: flex;
   gap: 8px;
   align-items: baseline;
-  font: 600 14px/1.4 var(--font-body);
+  font: var(--weight-semibold) var(--text-subhead)/1.4 var(--font-body);
 }
 
 .plan em {
   color: #ffd166;
-  font: 500 11px var(--font-body);
+  font: var(--weight-medium) 11px var(--font-body);
 }
 
 .plan small {
   color: var(--space-muted);
-  font-size: 12px;
+  font-size: var(--text-caption);
 }

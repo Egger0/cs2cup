@@ -21,15 +21,15 @@
 .passHeader h2 {
   font-family: var(--font-body);
   font-size: clamp(1.75rem, 2.1vw, 2.25rem);
-  font-weight: 740;
-  letter-spacing: -0.025em;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
   line-height: 1.25;
 }
 
 .passHeader > p:last-of-type {
   margin-top: 12px;
   color: #59615f;
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   line-height: 1.7;
 }
 
@@ -46,12 +46,12 @@
   gap: 14px;
   padding: 10px 16px;
   border: 1px solid #8a9699;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: #f7f5ee;
   color: #324f5d;
   cursor: pointer;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
   text-align: left;
   transition:
     border-color 180ms ease,
@@ -72,7 +72,7 @@
 }
 
 .buttonArrow {
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 .passFooter {
@@ -83,7 +83,7 @@
   padding-top: 22px;
   border-top: 1px solid #d5d2c8;
   color: #59615f;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .backLink {
@@ -92,7 +92,7 @@
   gap: 8px;
   min-height: 44px;
   color: var(--pass-blue);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .recoveryHelp {
@@ -121,7 +121,7 @@
 
 @media (max-width: 820px) {
   .passHeader h2 {
-    font-size: 1.5rem;
+    font-size: var(--text-title2);
   }
 
   .loginControl {

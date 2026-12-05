@@ -51,8 +51,8 @@
   bottom: 10px;
   left: 12px;
   color: var(--space-muted);
-  font: 0.75rem var(--font-body);
-  letter-spacing: 0.06em;
+  font: var(--text-caption) var(--font-body);
+  letter-spacing: var(--tracking-caps);
   text-align: center;
 }
 
@@ -113,9 +113,9 @@
   padding: 4px 8px;
   background: var(--honour);
   color: #fff8e8;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
 }
 
 .mode {
@@ -123,8 +123,8 @@
   border: 1px solid var(--space-line);
   background: rgb(6 7 10 / 62%);
   color: var(--space-ink);
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
 }
 
 .mode[data-mode='warfare'] {
@@ -134,17 +134,17 @@
 .price {
   color: var(--space-ink);
   font:
-    600 1.5rem / 1 var(--font-display),
+    var(--weight-semibold) var(--text-title2) / 1 var(--font-display),
     sans-serif;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-tight);
   text-shadow: 0 1px 8px rgb(0 0 0 / 70%);
 }
 
 .price small {
   margin-inline-end: 4px;
   color: var(--space-muted);
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
 }
 
 .body {
@@ -160,22 +160,22 @@
   align-items: baseline;
   gap: 4px 10px;
   color: var(--accent);
-  font: 700 0.875rem var(--font-body);
-  letter-spacing: 0.06em;
+  font: var(--weight-bold) var(--text-subhead) var(--font-body);
+  letter-spacing: var(--tracking-caps);
 }
 
 .weaponMeta {
   color: var(--muted);
-  font-weight: 500;
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
+  font-weight: var(--weight-medium);
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-loose);
 }
 
 .status {
   margin-inline-start: auto;
   color: var(--muted);
   font:
-    0.8125rem var(--font-body),
+    var(--text-footnote) var(--font-body),
     sans-serif;
 }
 
@@ -189,9 +189,9 @@
 
 .title {
   color: var(--ink);
-  font-size: 1.25rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-size: var(--text-title3);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -206,9 +206,9 @@
 .tags li {
   padding: 2px 8px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 
@@ -216,7 +216,7 @@
   display: -webkit-box;
   overflow: hidden;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   line-height: 1.7;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
@@ -237,8 +237,8 @@
   bottom: 10px;
   left: 12px;
   color: var(--space-muted);
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
   text-shadow: 0 1px 8px rgb(0 0 0 / 70%);
   pointer-events: none;
 }
@@ -247,9 +247,9 @@
   margin-inline-end: 4px;
   color: var(--space-ink);
   font:
-    600 1rem var(--font-display),
+    var(--weight-semibold) var(--text-body) var(--font-display),
     sans-serif;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--tracking-tight);
 }
 
 .meta {
@@ -257,7 +257,7 @@
   flex-wrap: wrap;
   gap: 4px 14px;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   align-items: center;
 }
 
@@ -265,8 +265,8 @@
   padding: 1px 6px;
   border: 1px solid var(--honour);
   color: var(--honour);
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
 }
 
 .meta a {
@@ -293,7 +293,7 @@
   overflow: hidden;
   color: var(--ink);
   font:
-    0.8125rem / 1.6 var(--font-code),
+    var(--text-footnote) / 1.6 var(--font-code),
     monospace;
   white-space: nowrap;
   text-overflow: ellipsis;

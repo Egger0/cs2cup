@@ -50,13 +50,13 @@
 
 .seal text {
   fill: currentcolor;
-  font: 700 9px var(--font-body);
+  font: var(--weight-bold) 9px var(--font-body);
   letter-spacing: 1.4px;
 }
 
 .seal .sealCenter {
   font:
-    800 13px var(--font-display),
+    var(--weight-heavy) var(--text-footnote) var(--font-display),
     sans-serif;
   letter-spacing: 0;
   text-anchor: middle;
@@ -71,7 +71,7 @@
 
 .back dt {
   font: 3.4cqi / 1 var(--font-body);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-caps);
   opacity: 0.65;
 }
 
@@ -79,7 +79,7 @@
   margin-top: 1.2cqi;
   overflow: hidden;
   font-size: 4.6cqi;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -94,6 +94,6 @@
 
 .org {
   font-size: 3.2cqi;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-caps);
   opacity: 0.6;
 }

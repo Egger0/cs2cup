@@ -16,8 +16,8 @@
 }
 .head h2 {
   font-size: clamp(2.2rem, 4.6vw, 4rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tighter);
   line-height: 1.1;
 }
 .head a {
@@ -26,8 +26,8 @@
   align-items: center;
   gap: 14px;
   color: #9bcaeb;
-  font-size: 0.875rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-subhead);
+  letter-spacing: var(--tracking-wide);
 }
 .columns {
   display: grid;
@@ -74,8 +74,8 @@
   background: linear-gradient(rgb(6 7 10 / 0%), rgb(6 7 10 / 72%));
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
 }
 @media (max-width: 700px) {
   .columns {
@@ -90,7 +90,7 @@
   .column figcaption {
     flex-direction: column;
     gap: 2px;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--tracking-caps);
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -17,15 +17,15 @@
 
 .status dt {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .status dd {
   margin-top: 4px;
   overflow-wrap: anywhere;
   color: var(--ink);
-  font-size: 0.9375rem;
-  font-weight: 580;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
 }
 
 .editor {
@@ -40,9 +40,9 @@
   padding-bottom: 14px;
   border-bottom: 1px solid var(--line);
   color: var(--ink);
-  font-size: 1.25rem;
-  font-weight: 620;
-  letter-spacing: -0.02em;
+  font-size: var(--text-title3);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
 }
 
 .locked {
@@ -52,13 +52,13 @@
 
 .locked > strong {
   color: var(--ink);
-  font-size: 1rem;
-  font-weight: 620;
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
 }
 
 .locked > p {
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   line-height: 1.75;
 }
 
@@ -76,14 +76,14 @@
 
 .locked dt {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .locked dd {
   margin-top: 4px;
   overflow-wrap: anywhere;
   color: var(--ink);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
 }
 
 @media (min-width: 720px) {

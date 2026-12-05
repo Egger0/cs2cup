@@ -34,8 +34,8 @@
 .roundLabel {
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--muted-2);
   padding-bottom: 10px;
@@ -49,7 +49,7 @@
   overflow: hidden;
   color: var(--ink);
   background: var(--surface);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   transition: background-color 160ms ease;
 }
 
@@ -94,7 +94,7 @@
 }
 
 .name {
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -106,7 +106,7 @@
 
 .winner .name {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .winner {
@@ -120,7 +120,7 @@
 
 .score {
   font-family: var(--font-body);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
   min-width: 1.2em;
@@ -129,7 +129,7 @@
 
 .winner .score {
   color: var(--ct);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 .meta {
@@ -140,8 +140,8 @@
   border-top: 1px solid var(--line);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   color: var(--muted-2);
 }
 
@@ -178,8 +178,8 @@
     color: var(--muted-2);
     font-family: var(--font-body);
     font-variant-numeric: tabular-nums;
-    font-size: 0.75rem;
-    letter-spacing: 0.05em;
+    font-size: var(--text-caption);
+    letter-spacing: var(--tracking-caps);
   }
 
   .scrollHint span {

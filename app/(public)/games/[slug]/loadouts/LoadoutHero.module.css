@@ -29,8 +29,8 @@
   right: clamp(24px, 6vw, 110px);
   bottom: 24%;
   color: #9fb3bb;
-  font: 0.75rem var(--font-body);
-  letter-spacing: 0.06em;
+  font: var(--text-caption) var(--font-body);
+  letter-spacing: var(--tracking-caps);
 }
 
 .plate {
@@ -41,7 +41,7 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border: 1px solid rgb(155 202 235 / 24%);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   box-shadow:
     0 40px 90px rgb(0 0 0 / 70%),
     0 0 80px color-mix(in srgb, var(--tone) 28%, transparent);
@@ -130,15 +130,15 @@
   color: var(--muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
 }
 
 .stat b {
   color: var(--ink);
   font-family: var(--font-display), sans-serif;
-  font-size: 2.25rem;
-  font-weight: 570;
-  letter-spacing: -0.02em;
+  font-size: var(--text-display);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
   line-height: 1;
 }

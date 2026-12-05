@@ -4,8 +4,8 @@
   color: var(--ink);
 }
 .journey p {
-  font-size: 0.9375rem;
-  font-weight: 650;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
 }
 .journey ol {
   display: flex;
@@ -13,19 +13,19 @@
   gap: 6px 18px;
   margin-top: 8px;
   list-style: none;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   color: var(--muted);
 }
 .journey [aria-current] {
   color: var(--ct);
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
 }
 .journey a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   color: var(--ct);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -37,5 +37,5 @@
   margin-top: 8px;
 }
 .actions span {
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }

@@ -21,7 +21,7 @@
 
 .panel {
   border: 1px solid rgb(155 202 235 / 14%);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: rgb(9 11 14 / 94%);
 }
 
@@ -42,9 +42,9 @@
   gap: 10px;
   padding: 6px 12px 6px 6px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--space-muted);
-  font: 500 14px var(--font-body);
+  font: var(--weight-medium) var(--text-subhead) var(--font-body);
   text-align: left;
   background: none;
   cursor: pointer;
@@ -53,7 +53,7 @@
 .rail img {
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   object-fit: cover;
   opacity: 0.6;
   transition: opacity 160ms ease;
@@ -107,9 +107,9 @@
   width: 50px;
   padding: 5px 0 3px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--space-muted);
-  font: 600 10px/1.2 var(--font-body);
+  font: var(--weight-semibold) 10px/1.2 var(--font-body);
   background: none;
   cursor: pointer;
 }
@@ -119,9 +119,9 @@
   bottom: calc(100% + 10px);
   left: 50%;
   padding: 4px 8px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--space-ink);
-  font-size: 12px;
+  font-size: var(--text-caption);
   white-space: nowrap;
   background: #0b0d10;
   opacity: 0;
@@ -170,7 +170,7 @@
   height: 38px;
   place-items: center;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--space-ink);
   background: none;
   cursor: pointer;
@@ -209,9 +209,9 @@
   top: 96px;
   left: 50%;
   padding: 6px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--space-ink);
-  font-size: 13px;
+  font-size: var(--text-footnote);
   background: rgb(9 11 14 / 84%);
   pointer-events: none;
   transform: translateX(-50%);
@@ -234,7 +234,7 @@
   .rail button {
     flex: none;
     padding-right: 10px;
-    font-size: 13px;
+    font-size: var(--text-footnote);
   }
 
   .rail img {

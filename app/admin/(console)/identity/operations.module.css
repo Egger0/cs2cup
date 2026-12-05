@@ -9,7 +9,7 @@
 .incomingTransfer p {
   flex: 1;
   color: var(--admin-blue-strong);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .incomingTransfer button,
@@ -26,13 +26,13 @@
   width: 100%;
   min-height: 44px;
   border: 1px solid var(--admin-line-strong);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   outline: none;
   background: var(--admin-paper-deep);
   padding: 9px 11px;
   color: var(--ink);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .transferControls select {
@@ -57,7 +57,7 @@
   border-top: 1px solid var(--admin-line);
   padding-top: 14px;
   color: var(--admin-muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .history summary {
@@ -87,7 +87,7 @@
   align-items: center;
   justify-content: space-between;
   color: var(--admin-muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .pagination a {
@@ -114,20 +114,20 @@
 
 .sectionHeading p {
   color: var(--admin-blue);
-  font: 0.75rem var(--font-body);
-  letter-spacing: 0.06em;
+  font: var(--text-caption) var(--font-body);
+  letter-spacing: var(--tracking-caps);
 }
 
 .sectionHeading h2 {
   margin-top: 4px;
   font-family: var(--font-display), sans-serif;
-  font-size: 1.0625rem;
+  font-size: var(--text-headline);
 }
 
 .sectionHeading > span,
 .listNote {
   color: var(--admin-muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .accessForm {
@@ -141,7 +141,7 @@
   display: grid;
   gap: 6px;
   color: var(--admin-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .recoveryForm {
@@ -162,13 +162,13 @@
 .roster button {
   min-height: 44px;
   border: 1px solid var(--admin-line-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   padding: 9px 13px;
   color: var(--ink);
   cursor: pointer;
-  font-size: 0.8125rem;
-  font-weight: 700;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-bold);
 }
 
 .accessPanel button:disabled,
@@ -202,7 +202,7 @@
 .accessList span,
 .rosterList span {
   color: var(--admin-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .accessList form,
@@ -215,7 +215,7 @@
 .rosterList small {
   max-width: 680px;
   color: #d8a887;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .auditList {
@@ -232,7 +232,7 @@
   gap: 12px;
   border-bottom: 1px solid var(--admin-line);
   padding: 10px 0;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .auditList time,

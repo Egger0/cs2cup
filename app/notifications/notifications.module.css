@@ -39,7 +39,7 @@
   color: var(--muted-2);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 @media (hover: hover) {

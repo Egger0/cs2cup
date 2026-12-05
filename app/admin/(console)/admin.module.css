@@ -14,7 +14,7 @@
   display: grid;
   gap: 8px;
   color: var(--admin-muted, var(--muted));
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .checkLabel {
@@ -28,7 +28,7 @@
   background: var(--admin-paper-deep, var(--bg-2));
   color: var(--ink);
   cursor: pointer;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .checkLabel input {
@@ -44,11 +44,11 @@
   min-height: 44px;
   padding: 11px 13px;
   border: 1px solid var(--admin-line-strong, var(--line-strong));
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--surface) 68%, transparent);
   color: var(--ink);
   font-family: var(--font-body), sans-serif;
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
 }
 
 .select:focus-visible,
@@ -88,13 +88,13 @@
   padding: 8px 12px;
   border: 1px solid var(--admin-line-strong, var(--line-strong));
   color: var(--admin-blue-strong, var(--ink));
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .fileName {
   overflow: hidden;
   color: var(--admin-muted, var(--muted));
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -113,7 +113,7 @@
 }
 
 .listTitle {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .listMeta {
@@ -122,14 +122,14 @@
   color: var(--admin-muted, var(--muted-2));
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.07em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
 }
 
 .messageBody {
   margin-top: 9px;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   line-height: 1.7;
   white-space: pre-wrap;
 }
@@ -146,7 +146,7 @@
   resize: vertical;
   padding: 10px 12px;
   border: 1px solid var(--admin-line-strong, var(--line-strong));
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--admin-paper-deep, var(--bg-2));
   color: var(--ink);
   line-height: 1.5;
@@ -155,7 +155,7 @@
 .ok,
 .warning,
 .error {
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .warning {
@@ -175,7 +175,7 @@
   margin-bottom: 24px;
   padding: clamp(20px, 3vw, 32px);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
 }
 
@@ -192,9 +192,9 @@
 .panelHead {
   margin-bottom: 20px;
   font-family: var(--font-display), sans-serif;
-  font-size: 1.0625rem;
-  font-weight: 660;
-  letter-spacing: -0.01em;
+  font-size: var(--text-headline);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
 }
 
 .panelHeading {
@@ -221,7 +221,7 @@
 .panelActions > a {
   min-height: 44px;
   padding: 8px 13px;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .panelAction {
@@ -231,9 +231,9 @@
   align-items: center;
   padding: 7px 11px;
   border: 1px solid var(--admin-line-strong, var(--line-strong));
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--admin-blue-strong, var(--ink));
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 @media (hover: hover) {
@@ -257,8 +257,8 @@
   color: var(--admin-blue, var(--t));
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
 }
 
 .saveBar {
@@ -296,7 +296,7 @@
   }
 
   .listMeta {
-    letter-spacing: 0.035em;
+    letter-spacing: var(--tracking-wide);
   }
 
   .officialReply {

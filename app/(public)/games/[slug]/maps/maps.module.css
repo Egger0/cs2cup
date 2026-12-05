@@ -26,34 +26,34 @@
 
 .card h3 {
   font-family: var(--space-serif);
-  font-size: 26px;
+  font-size: var(--text-title2);
 }
 
 .card header span {
   color: var(--muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .regions {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-footnote);
   line-height: 1.7;
 }
 
 .boss {
   color: var(--c4);
-  font-size: 13px;
+  font-size: var(--text-footnote);
 }
 
 .exits {
   display: grid;
   gap: 6px;
   list-style: none;
-  font-size: 14px;
+  font-size: var(--text-subhead);
 }
 
 .exits li {
@@ -65,12 +65,12 @@
 
 .exits small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-caption);
 }
 
 .exits em {
   color: var(--honour);
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-style: normal;
 }
 

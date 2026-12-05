@@ -11,12 +11,12 @@
   padding: 14px 16px;
   color: var(--muted);
   background: var(--ct-dim);
-  border-radius: 12px;
-  font-size: 0.875rem;
+  border-radius: var(--radius-md);
+  font-size: var(--text-subhead);
 }
 
 .notice a {
   margin-left: 8px;
   color: var(--ct);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }

@@ -12,7 +12,7 @@
   border-left: 3px solid var(--admin-blue);
   background: rgba(109, 165, 211, 0.09);
   color: var(--admin-blue-strong);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .welcome span {
@@ -32,14 +32,14 @@
   color: var(--admin-blue);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
 }
 
 .heading h1 {
   font-family: var(--font-display), sans-serif;
   font-size: clamp(1.4rem, 2.2vw, 1.8rem);
-  letter-spacing: -0.015em;
+  letter-spacing: var(--tracking-tight);
   line-height: 1;
 }
 
@@ -57,20 +57,20 @@
 
 .heading dt {
   color: var(--admin-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .heading dd {
   color: var(--admin-blue-strong);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 1.5rem;
+  font-size: var(--text-title2);
 }
 
 .guidance {
   max-width: 780px;
   color: var(--admin-muted);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .queue {
@@ -107,7 +107,7 @@
   margin-top: 5px;
   font-family: var(--font-display), sans-serif;
   font-size: clamp(1.15rem, 1.6vw, 1.4rem);
-  letter-spacing: -0.015em;
+  letter-spacing: var(--tracking-tight);
   overflow-wrap: anywhere;
 }
 
@@ -118,7 +118,7 @@
   color: var(--admin-blue-strong);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .card dl {
@@ -139,13 +139,13 @@
 
 .card dt {
   color: var(--admin-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .card dd {
   margin-top: 5px;
   overflow-wrap: anywhere;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .card > footer {
@@ -158,7 +158,7 @@
   justify-content: space-between;
   gap: 8px 16px;
   color: var(--admin-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .meta strong {
@@ -169,13 +169,13 @@
   min-height: 44px;
   margin-top: 17px;
   border: 1px solid var(--admin-line-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   padding: 9px 15px;
   color: var(--ink);
   cursor: pointer;
-  font-size: 0.8125rem;
-  font-weight: 700;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-bold);
 }
 
 .card button:disabled {
@@ -195,7 +195,7 @@
   display: grid;
   gap: 6px;
   color: var(--admin-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .decision select,
@@ -203,13 +203,13 @@
   width: 100%;
   min-height: 44px;
   border: 1px solid var(--admin-line-strong);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   outline: none;
   background: var(--admin-paper-deep);
   padding: 9px 11px;
   color: var(--ink);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .decision textarea {
@@ -229,7 +229,7 @@
 .assigned {
   margin-top: 18px;
   color: var(--admin-muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .error {
@@ -238,7 +238,7 @@
   border-left: 2px solid var(--c4);
   background: rgba(229, 72, 77, 0.08);
   color: #ef8b8e;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .empty {

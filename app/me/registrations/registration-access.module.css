@@ -9,9 +9,9 @@
 
 .panel h2 {
   color: var(--ink);
-  font-size: 1.25rem;
-  font-weight: 620;
-  letter-spacing: -0.02em;
+  font-size: var(--text-title3);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
 }
 
 .error {
@@ -32,15 +32,15 @@
 
 .danger strong {
   color: var(--ink);
-  font-size: 0.9375rem;
-  font-weight: 620;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
 }
 
 .danger p {
   max-width: 56ch;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   line-height: 1.7;
 }
 

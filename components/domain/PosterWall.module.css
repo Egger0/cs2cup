@@ -14,7 +14,7 @@
 
 .year {
   font-family: var(--font-display), sans-serif;
-  font-weight: 800;
+  font-weight: var(--weight-heavy);
   font-size: clamp(2.4rem, 6vw, 4.4rem);
   line-height: 0.86;
   color: var(--t);
@@ -23,7 +23,7 @@
 
 .name {
   font-family: var(--font-body), sans-serif;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   font-size: clamp(1.05rem, 2vw, 1.4rem);
   margin-left: 16px;
 }
@@ -31,8 +31,8 @@
 .count {
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--muted-2);
   white-space: nowrap;
@@ -94,8 +94,8 @@
   border-top: 1px solid var(--line);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   color: var(--muted);
   text-align: left;
 }
@@ -104,7 +104,7 @@
   padding: clamp(38px, 6vw, 64px) 0;
   color: var(--muted);
   border-bottom: 1px solid var(--line-strong);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   text-align: center;
 }
 

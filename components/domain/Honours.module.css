@@ -10,7 +10,7 @@
   overflow: hidden;
   color: inherit;
   background: var(--surface);
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   transition: background-color 160ms ease;
 }
 
@@ -27,17 +27,17 @@
 .year {
   color: var(--muted-2);
   font-family: var(--font-display), sans-serif;
-  font-size: 1.5rem;
+  font-size: var(--text-title2);
   font-variant-numeric: tabular-nums;
-  font-weight: 560;
-  letter-spacing: -0.02em;
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-tight);
   line-height: 1;
 }
 
 .edition {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .cup {
@@ -57,20 +57,20 @@
 .champion {
   color: var(--ink);
   font-size: clamp(1.2rem, 2.1vw, 1.6rem);
-  font-weight: 650;
-  letter-spacing: -0.03em;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tighter);
 }
 
 .pending {
   color: var(--muted-2);
-  font-size: 1rem;
-  font-weight: 500;
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
 }
 
 .note {
   margin-top: 14px;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 @media (max-width: 640px) {

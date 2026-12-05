@@ -34,8 +34,8 @@
   color: var(--admin-muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   white-space: nowrap;
 }
 
@@ -49,9 +49,9 @@
   min-height: 44px;
   align-items: center;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   white-space: nowrap;
   transition:
     color 180ms ease,

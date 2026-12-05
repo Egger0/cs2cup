@@ -8,9 +8,9 @@
 
 .switcher h2 {
   color: var(--ink);
-  font-size: 1.25rem;
-  font-weight: 620;
-  letter-spacing: -0.02em;
+  font-size: var(--text-title3);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
 }
 
 .switcher header > span {
@@ -18,7 +18,7 @@
   max-width: 56ch;
   margin-top: 8px;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   line-height: 1.75;
 }
 
@@ -64,23 +64,23 @@
   color: var(--muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .copy strong {
   margin-top: 3px;
   overflow: hidden;
   color: var(--ink);
-  font-size: 1rem;
-  font-weight: 580;
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .action {
   color: var(--accent);
-  font-size: 0.9375rem;
-  font-weight: 580;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
 }
 
 .pagination {
@@ -89,7 +89,7 @@
   align-items: center;
   justify-content: space-between;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .pagination a {
@@ -97,7 +97,7 @@
   min-height: 44px;
   align-items: center;
   color: var(--accent);
-  font-weight: 580;
+  font-weight: var(--weight-semibold);
   text-decoration: underline;
   text-underline-offset: 4px;
 }

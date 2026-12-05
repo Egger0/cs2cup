@@ -13,7 +13,7 @@ summary::-webkit-details-marker {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .disclosure > summary::after {

@@ -23,8 +23,8 @@
   border-bottom-color: var(--line-strong);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
   color: var(--muted-2);
 }
@@ -39,7 +39,7 @@
 }
 
 .name {
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   position: relative;
   white-space: nowrap;
   overflow: hidden;
@@ -49,7 +49,7 @@
 .num {
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   text-align: right;
   position: relative;
 }
@@ -64,7 +64,7 @@
 
 .played {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 .unplayed {

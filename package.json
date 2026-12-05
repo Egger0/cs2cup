@@ -121,7 +121,8 @@
     "test:account-navigation": "node --experimental-strip-types scripts/account-navigation-test.mjs",
     "test:role-management": "node --conditions=react-server --experimental-strip-types scripts/identity-role-management-test.mjs",
     "test:rule-links": "node --experimental-strip-types scripts/rule-link-test.mjs",
-    "test:android-signing": "node --experimental-strip-types scripts/android-signing-test.mjs"
+    "test:android-signing": "node --experimental-strip-types scripts/android-signing-test.mjs",
+    "test:design-tokens": "node scripts/design-token-test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/big-shoulders": "5.3.0",

@@ -101,8 +101,8 @@
 
 .meta {
   color: color-mix(in srgb, var(--tone) 40%, #fff);
-  font-size: 0.875rem;
-  font-weight: 560;
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-medium);
 }
 
 .title {
@@ -110,8 +110,8 @@
   font-family:
     'NLC Serif', 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
   font-size: clamp(2.6rem, 5.2vw, 4.75rem);
-  font-weight: 800;
-  letter-spacing: -0.045em;
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-tighter);
   line-height: 1.04;
   text-shadow: 0 12px 60px rgb(0 0 0 / 55%);
   text-wrap: balance;

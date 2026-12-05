@@ -86,7 +86,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 1.65;
   font-kerning: normal;
   text-rendering: optimizeLegibility;
@@ -152,7 +152,7 @@ button {
 }
 
 .readout {
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   color: var(--muted-2);
 }
 
@@ -330,9 +330,9 @@ body:has([data-solar-home]) main :focus-visible {
   color: #f1efe8;
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
   transform: translateY(-160%);
   transition: transform 0.2s var(--ease);
 }

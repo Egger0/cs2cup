@@ -82,8 +82,8 @@
 }
 
 .brandline strong {
-  font-size: 0.9375rem;
-  letter-spacing: 0.02em;
+  font-size: var(--text-callout);
+  letter-spacing: var(--tracking-loose);
 }
 
 .hero {
@@ -95,8 +95,8 @@
   max-width: 16ch;
   font-family: 'NLC Serif', 'Songti SC', serif;
   font-size: clamp(2.125rem, 3.5vw, 3rem);
-  font-weight: 800;
-  letter-spacing: -0.045em;
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-tighter);
   line-height: 1.12;
   text-shadow: 0 12px 60px rgb(0 0 0 / 55%);
 }
@@ -105,7 +105,7 @@
   max-width: 34ch;
   margin-top: 10px;
   color: #c3cbcf;
-  font-size: 1rem;
+  font-size: var(--text-body);
   line-height: 1.8;
 }
 
@@ -117,7 +117,7 @@
   padding-top: 12px;
   border-top: 1px solid rgb(155 202 235 / 22%);
   color: #c3cbcf;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .page :focus-visible {

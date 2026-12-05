@@ -10,7 +10,7 @@
   display: inline-flex;
   padding: 3px;
   background: color-mix(in srgb, var(--ink) 7%, transparent);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .segments a {
@@ -21,9 +21,9 @@
   justify-content: center;
   padding-inline: 14px;
   color: var(--muted);
-  border-radius: 9px;
-  font-size: 0.875rem;
-  font-weight: 600;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-semibold);
   transition:
     background-color 160ms ease,
     color 160ms ease;
@@ -48,8 +48,8 @@
   color: var(--ink);
   background-color: color-mix(in srgb, var(--ink) 7%, transparent);
   border: 0;
-  border-radius: 12px;
-  font-size: 0.9375rem;
+  border-radius: var(--radius-md);
+  font-size: var(--text-callout);
 }
 
 .apply {
@@ -58,7 +58,7 @@
   color: var(--button-ink);
   background: var(--accent);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 @media (max-width: 560px) {

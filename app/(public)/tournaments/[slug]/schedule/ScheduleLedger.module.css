@@ -22,20 +22,20 @@
 .dayCount {
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .dayTitle {
   min-width: 0;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   color: var(--ink);
 }
 
 .dayCount {
   flex: 0 0 auto;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
   color: var(--muted-2);
 }
 
@@ -55,11 +55,11 @@
   min-height: 44px;
   padding-inline: 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   color: var(--ct);
   background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
@@ -70,7 +70,7 @@
   }
 
   .dayTitle {
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
+    font-size: var(--text-caption);
+    letter-spacing: var(--tracking-caps);
   }
 }

@@ -4,7 +4,7 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid rgb(155 202 235 / 14%);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: rgb(9 11 14 / 94%);
 }
 
@@ -15,14 +15,14 @@
 
 .head h2 {
   font-family: var(--space-serif);
-  font-size: 30px;
+  font-size: var(--text-title1);
   line-height: 1.15;
 }
 
 .head p {
   margin-top: 2px;
   color: var(--space-muted);
-  font-size: 13px;
+  font-size: var(--text-footnote);
 }
 
 .levels {
@@ -36,9 +36,9 @@
   min-height: 32px;
   padding: 0 12px;
   border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--space-muted);
-  font: 500 13px var(--font-body);
+  font: var(--weight-medium) var(--text-footnote) var(--font-body);
   background: none;
   cursor: pointer;
 }
@@ -68,7 +68,7 @@
   border: 0;
   border-bottom: 2px solid transparent;
   color: var(--space-muted);
-  font: 600 14px var(--font-body);
+  font: var(--weight-semibold) var(--text-subhead) var(--font-body);
   background: none;
   cursor: pointer;
 }
@@ -98,22 +98,22 @@
   gap: 10px;
   margin-bottom: 18px;
   padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 14px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-subhead);
   background: rgb(240 117 123 / 10%);
 }
 
 .boss span {
   flex: none;
   color: #f0757b;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 .caption {
   margin-bottom: 6px;
   color: var(--space-muted);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-semibold);
 }
 
 .exits {
@@ -130,9 +130,9 @@
   gap: 12px;
   padding: 7px 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--space-ink);
-  font: 14px var(--font-body);
+  font: var(--text-subhead) var(--font-body);
   text-align: left;
   background: none;
   cursor: pointer;
@@ -155,7 +155,7 @@
 
 .exits small {
   color: var(--space-muted);
-  font-size: 12px;
+  font-size: var(--text-caption);
 }
 
 .loadouts {
@@ -163,9 +163,9 @@
   margin-top: 20px;
   padding: 12px 14px;
   border: 1px solid rgb(216 177 105 / 35%);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--honour);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   text-decoration: none;
 }
 
@@ -178,7 +178,7 @@
 .credit {
   margin-top: 16px;
   color: rgb(159 179 187 / 70%);
-  font-size: 12px;
+  font-size: var(--text-caption);
   line-height: 1.6;
 }
 

@@ -28,8 +28,8 @@
   color: var(--admin-muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

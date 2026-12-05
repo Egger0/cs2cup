@@ -6,7 +6,7 @@
   border: 1px solid var(--line-strong);
   color: var(--ink);
   font:
-    400 1rem / 1.65 var(--font-body),
+    var(--weight-regular) var(--text-body) / 1.65 var(--font-body),
     sans-serif;
   text-align: start;
   background:
@@ -42,8 +42,8 @@
   align-items: center;
   gap: 10px;
   color: var(--honour);
-  font: 600 0.75rem var(--font-body);
-  letter-spacing: 0.06em;
+  font: var(--weight-semibold) var(--text-caption) var(--font-body);
+  letter-spacing: var(--tracking-caps);
 }
 
 .stamp img {
@@ -76,15 +76,15 @@
 .title {
   margin: 4px 0 0;
   font-size: clamp(1.75rem, 6vw, 2.5rem);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   line-height: 1.2;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--tracking-tighter);
 }
 
 .lede {
   max-width: 34em;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   line-height: 1.8;
 }
 
@@ -95,8 +95,8 @@
 
 .label {
   color: var(--muted-2);
-  font: 600 0.75rem var(--font-body);
-  letter-spacing: 0.06em;
+  font: var(--weight-semibold) var(--text-caption) var(--font-body);
+  letter-spacing: var(--tracking-caps);
 }
 
 .actions {
@@ -114,8 +114,8 @@
   gap: 10px;
   min-height: 44px;
   padding: 10px 18px;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
   text-decoration: none;
   cursor: pointer;
 }

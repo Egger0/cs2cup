@@ -1,7 +1,7 @@
 .empty {
   padding: 40px 24px;
   background: var(--surface);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   display: grid;
   justify-items: center;
   gap: 18px;
@@ -10,7 +10,7 @@
 
 .line {
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   line-height: 1.8;
   max-width: 44ch;
 }

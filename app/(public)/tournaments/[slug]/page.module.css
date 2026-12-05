@@ -33,7 +33,7 @@
   align-items: center;
   min-height: 44px;
   color: var(--ct);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 .teamHeading {
   display: flex;
@@ -44,7 +44,7 @@
   margin-bottom: 16px;
 }
 .teamHeading h2 {
-  font-size: 1.5rem;
+  font-size: var(--text-title2);
 }
 .teamList {
   display: grid;
@@ -60,11 +60,11 @@
 }
 .teamList strong {
   color: var(--ct);
-  font-size: 1.25rem;
+  font-size: var(--text-title3);
 }
 .teamList span:first-of-type {
   grid-column: 1;
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   overflow-wrap: anywhere;
 }
 .teamList span:last-child {
@@ -75,7 +75,7 @@
 .note {
   margin-top: 16px;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
 }
 .pool {
   composes: sheet from '@/components/ui/Surface.module.css';
@@ -87,7 +87,7 @@
   min-height: 44px;
   align-content: center;
   cursor: pointer;
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
 }
 .poolList {
   list-style: none;
@@ -99,8 +99,8 @@
 .poolList li {
   padding: 4px 10px;
   background: color-mix(in srgb, var(--ink) 6%, transparent);
-  border-radius: 8px;
-  font-size: 0.875rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-subhead);
 }
 @media (max-width: 940px) {
   .overview {

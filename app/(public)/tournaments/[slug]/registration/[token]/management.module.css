@@ -17,9 +17,9 @@
   color: var(--ct);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
-  border-radius: 999px;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
+  border-radius: var(--radius-pill);
 }
 
 .statusPanel h2 {
@@ -32,7 +32,7 @@
   display: grid;
   gap: 6px;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   text-align: right;
 }
 
@@ -45,13 +45,13 @@
   color: var(--muted-2);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
 }
 
 .checkIn > strong {
   color: var(--ink);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .checkIn[data-state='checked-in'] > strong {
@@ -62,7 +62,7 @@
   color: var(--muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .locked {
@@ -94,7 +94,7 @@
 
 .summaryGrid dt {
   color: var(--muted-2);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .summaryGrid dd {
@@ -221,9 +221,9 @@
   color: var(--ct);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-caps);
 }
 
 .accountHandoff > div {
@@ -232,12 +232,12 @@
 }
 
 .accountHandoff strong {
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .accountHandoff p {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .accountHandoff > a,
@@ -245,8 +245,8 @@
   width: fit-content;
   border-bottom: 1px solid currentColor;
   color: var(--ct);
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
 }
 
 .attachError {

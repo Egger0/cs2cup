@@ -87,9 +87,9 @@
 .code {
   color: color-mix(in srgb, var(--tone) 70%, #f1efe8);
   font:
-    700 0.75rem var(--font-code),
+    var(--weight-bold) var(--text-caption) var(--font-code),
     monospace;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
@@ -97,7 +97,7 @@
   font:
     800 clamp(1.4rem, 3vw, 1.75rem) / 1.15 var(--font-heavy, var(--font-body)),
     sans-serif;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-tight);
 }
 
 .count {
@@ -118,7 +118,7 @@
 
 .count span {
   color: #c0c1ba;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .emblems {
@@ -147,7 +147,7 @@
 }
 
 .emblem b {
-  font: 700 0.8125rem var(--font-body);
+  font: var(--weight-bold) var(--text-footnote) var(--font-body);
 }
 
 .plate {
@@ -160,14 +160,14 @@
 
 .plate strong {
   overflow: hidden;
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .plate span {
   color: #b0b2ac;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .badges {
@@ -213,12 +213,12 @@
 
 .badgeCopy strong {
   color: var(--ink);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
 }
 
 .badgeCopy small {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 @media (prefers-reduced-motion: reduce) {

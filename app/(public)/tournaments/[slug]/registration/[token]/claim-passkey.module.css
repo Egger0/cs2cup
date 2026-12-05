@@ -44,13 +44,13 @@
 .complete a {
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--tracking-caps);
 }
 
 .kicker {
   color: var(--pass-blue);
-  font-size: 0.75rem;
-  font-weight: 750;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
 }
 
 .header h2 {
@@ -58,8 +58,8 @@
   margin-top: 8px;
   font-family: 'NLC Serif', 'Songti SC', serif;
   font-size: clamp(1.85rem, 4vw, 3.25rem);
-  font-weight: 800;
-  letter-spacing: -0.045em;
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-tighter);
   line-height: 1.02;
 }
 
@@ -68,8 +68,8 @@
   padding: 7px 9px;
   border: 1px solid var(--pass-blue);
   color: var(--pass-blue);
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
   transform: rotate(1.5deg);
 }
 
@@ -96,14 +96,14 @@
 
 .facts dt {
   color: var(--pass-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .facts dd {
   margin-top: 5px;
   overflow-wrap: anywhere;
-  font-size: 0.75rem;
-  font-weight: 650;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
   line-height: 1.35;
 }
 
@@ -115,7 +115,7 @@
   gap: 22px;
   padding: 20px 26px 26px;
   color: var(--pass-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .notes p {
@@ -127,7 +127,7 @@
   display: block;
   margin-bottom: 5px;
   color: var(--pass-blue);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .action {
@@ -150,12 +150,12 @@
   gap: 11px;
   padding: 9px 12px;
   border: 1px solid var(--pass-blue);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--pass-blue);
   color: #f7f5eb;
   cursor: pointer;
-  font-size: 0.75rem;
-  font-weight: 720;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
   text-align: left;
   transition:
     background-color 160ms ease,
@@ -183,16 +183,16 @@
   border: 1px solid currentColor;
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
 }
 
 .actionStatus {
   min-height: 44px;
   margin-top: 11px;
   color: var(--pass-muted);
-  font-size: 0.75rem;
-  letter-spacing: 0.03em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
   line-height: 1.5;
 }
 
@@ -214,12 +214,12 @@
 
 .recovery strong {
   color: var(--pass-ink);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .recovery p {
   color: #4b595d;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   line-height: 1.45;
 }
 
@@ -244,20 +244,20 @@
   border: 3px double var(--pass-blue);
   color: var(--pass-blue);
   font-family: 'NLC Role Sans', var(--font-body);
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-caps);
   transform: rotate(-2deg);
 }
 
 .complete strong {
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
 }
 
 .complete p {
   margin-top: 4px;
   color: var(--pass-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .complete a {
@@ -265,8 +265,8 @@
   padding-bottom: 3px;
   border-bottom: 1px solid currentColor;
   color: var(--pass-blue);
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
 }
 
 @media (max-width: 760px) {

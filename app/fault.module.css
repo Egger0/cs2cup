@@ -39,11 +39,11 @@
 
 .code {
   font-family: var(--font-display), sans-serif;
-  font-weight: 620;
+  font-weight: var(--weight-semibold);
   font-size: clamp(8rem, 24vw, 19rem);
   line-height: 0.72;
   color: transparent;
-  letter-spacing: -0.07em;
+  letter-spacing: var(--tracking-display);
   font-variant-numeric: tabular-nums;
   -webkit-text-stroke: 1px rgb(155 202 235 / 55%);
 }
@@ -51,9 +51,9 @@
 .line {
   margin-top: clamp(30px, 5vw, 54px);
   font-family: 'NLC Serif', 'Songti SC', serif;
-  font-weight: 760;
+  font-weight: var(--weight-bold);
   font-size: clamp(2.2rem, 5vw, 4.5rem);
-  letter-spacing: -0.07em;
+  letter-spacing: var(--tracking-display);
   line-height: 0.95;
 }
 

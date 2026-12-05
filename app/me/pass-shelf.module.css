@@ -5,14 +5,14 @@
 }
 
 .head h2 {
-  font-size: 1.25rem;
-  font-weight: 680;
+  font-size: var(--text-title3);
+  font-weight: var(--weight-bold);
 }
 
 .head p {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .row {

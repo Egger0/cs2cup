@@ -7,8 +7,8 @@
   color: var(--muted-2);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-wide);
 }
 
 .breadcrumb a {
@@ -50,8 +50,8 @@
   color: var(--muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.875rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-subhead);
+  letter-spacing: var(--tracking-wide);
   transition:
     color 160ms ease,
     transform 180ms var(--ease);

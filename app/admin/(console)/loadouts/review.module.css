@@ -23,7 +23,7 @@
 
 .note {
   margin-block: 6px;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 @media (max-width: 760px) {

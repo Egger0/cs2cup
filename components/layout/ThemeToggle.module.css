@@ -1,7 +1,7 @@
 .group {
   display: inline-flex;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .group button {
@@ -10,10 +10,10 @@
   padding-inline: 14px;
   color: inherit;
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   background: none;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
 }
 

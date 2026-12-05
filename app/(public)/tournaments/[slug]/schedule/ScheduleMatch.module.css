@@ -28,7 +28,7 @@
 
 .nextMatch {
   background: var(--ct-dim);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .when,
@@ -61,16 +61,16 @@
 }
 
 .time {
-  font-size: 1rem;
-  font-weight: 650;
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
 
 .matchNumber {
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   color: var(--muted);
 }
 
@@ -84,8 +84,8 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
   color: var(--muted);
 }
 
@@ -96,7 +96,7 @@
   padding-inline: 8px;
   color: var(--button-ink);
   background: var(--ct);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .teams {
@@ -116,9 +116,9 @@
   max-width: 12ch;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
   white-space: nowrap;
   color: var(--ink);
 }
@@ -127,7 +127,7 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   white-space: nowrap;
   color: var(--muted);
 }
@@ -135,8 +135,8 @@
 .score {
   min-width: 2ch;
   text-align: right;
-  font-size: 0.9375rem;
-  font-weight: 700;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
@@ -161,10 +161,10 @@
   min-height: 28px;
   padding-inline: 8px;
   background: color-mix(in srgb, currentColor 12%, transparent);
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
   white-space: nowrap;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .status[data-status='completed'] {
@@ -185,8 +185,8 @@
 }
 
 .open {
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -238,7 +238,7 @@
 
 @media (max-width: 420px) {
   .open {
-    font-size: 0.75rem;
+    font-size: var(--text-caption);
   }
 }
 

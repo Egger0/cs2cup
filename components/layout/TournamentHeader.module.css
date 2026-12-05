@@ -98,7 +98,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   color: var(--ct);
 }
 .dot {
@@ -117,8 +117,8 @@
   max-width: 100%;
   font-family: var(--font-body);
   font-size: clamp(2.2rem, 5vw, 4.5rem);
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-tighter);
   line-height: 1.1;
   text-shadow: 0 10px 50px rgb(0 0 0 / 50%);
   overflow-wrap: anywhere;
@@ -133,15 +133,15 @@
   display: block;
   margin-top: 12px;
   color: var(--muted);
-  font-size: 0.875rem;
-  font-weight: 400;
-  letter-spacing: 0.02em;
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-loose);
 }
 .tagline {
   max-width: 54ch;
   margin-top: 16px;
   color: var(--muted);
-  font-size: 1rem;
+  font-size: var(--text-body);
   line-height: 1.7;
 }
 .controls {
@@ -157,15 +157,15 @@
   justify-content: center;
   gap: 10px;
   min-height: 44px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 10px 14px;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   color: var(--ct);
 }
 .controls .primary {
   color: #06070a;
   background: #f1efe8;
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
 }
 @media (hover: hover) {
   .controls .primary:hover {
@@ -185,20 +185,20 @@
   gap: 4px;
 }
 .railValue {
-  font-size: 1.25rem;
-  font-weight: 650;
+  font-size: var(--text-title3);
+  font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 .railTotal {
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
 }
 .railKey {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 .deadline {
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   line-height: 1.8;
 }
 .compact .inner {
@@ -231,9 +231,9 @@
   color: #f1efe8;
   background: rgb(241 239 232 / 12%);
   border: 0;
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 600;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-semibold);
 }
 @media (hover: hover) {
   .toolGroup :is(a, button):hover {
@@ -255,10 +255,10 @@
     padding-block: 26px;
   }
   .cjk {
-    font-size: 2.125rem;
+    font-size: var(--text-display);
   }
   .status {
-    font-size: 0.75rem;
+    font-size: var(--text-caption);
   }
   .rail {
     gap: 14px 24px;

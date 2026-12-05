@@ -34,6 +34,6 @@
   gap: 8px;
   margin-bottom: 24px;
   color: var(--ct);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   white-space: nowrap;
 }

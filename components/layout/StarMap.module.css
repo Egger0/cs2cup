@@ -54,8 +54,8 @@
 .group h2 {
   margin-bottom: 10px;
   color: rgb(241 239 232 / 52%);
-  font-size: 0.8125rem;
-  font-weight: 560;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-medium);
 }
 
 .group ul {
@@ -68,8 +68,8 @@
   min-height: 44px;
   align-items: center;
   color: rgb(241 239 232 / 86%);
-  font-size: 1.25rem;
-  font-weight: 620;
+  font-size: var(--text-title3);
+  font-weight: var(--weight-semibold);
   transition: color 160ms ease;
 }
 
@@ -120,7 +120,7 @@
   }
 
   .group a {
-    font-size: 1.0625rem;
+    font-size: var(--text-headline);
   }
 }
 

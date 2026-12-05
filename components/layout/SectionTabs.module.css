@@ -48,8 +48,8 @@
   gap: 8px;
   padding: 10px 0;
   color: var(--muted);
-  font-size: 0.9375rem;
-  letter-spacing: 0.01em;
+  font-size: var(--text-callout);
+  letter-spacing: var(--tracking-loose);
   white-space: nowrap;
   transition: color 180ms ease;
 }
@@ -86,8 +86,8 @@
   color: var(--muted-2);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
 }
 
 .count {
@@ -108,7 +108,7 @@
 
   .tab {
     min-height: 44px;
-    font-size: 0.875rem;
+    font-size: var(--text-subhead);
   }
 }
 

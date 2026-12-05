@@ -30,9 +30,9 @@
 .index {
   color: var(--accent);
   font-family: var(--font-display), sans-serif;
-  font-size: 1.5rem;
-  font-weight: 560;
-  letter-spacing: -0.05em;
+  font-size: var(--text-title2);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 
 .copy {
@@ -43,8 +43,8 @@
 
 .copy strong {
   font-size: clamp(1.05rem, 1.6vw, 1.3rem);
-  font-weight: 660;
-  letter-spacing: -0.03em;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tighter);
 }
 
 .copy span {
@@ -56,14 +56,14 @@
   color: var(--muted-2);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   white-space: nowrap;
 }
 
 .action {
   color: var(--accent);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   white-space: nowrap;
 }
 

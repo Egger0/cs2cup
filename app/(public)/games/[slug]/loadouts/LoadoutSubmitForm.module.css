@@ -19,7 +19,7 @@
 
 .success,
 .error {
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .success {
@@ -39,7 +39,7 @@
 .detected {
   margin-top: -8px;
   color: var(--muted);
-  font: 0.8125rem / 1.6 var(--font-body);
+  font: var(--text-footnote) / 1.6 var(--font-body);
   overflow-wrap: anywhere;
 }
 
@@ -83,8 +83,8 @@
   min-height: 44px;
   padding: 8px 16px;
   border: 0;
-  border-radius: 999px;
-  font-size: 0.9375rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-callout);
   background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 
@@ -97,7 +97,7 @@
 .tagPicker label > span {
   min-height: 44px;
   padding: 6px 12px;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .segmented input:checked + span,
@@ -139,7 +139,7 @@
 
 .shotField input {
   min-height: 44px;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .composer {
@@ -158,8 +158,8 @@
 
 .previewLabel {
   color: var(--muted);
-  font: 0.75rem var(--font-body);
-  letter-spacing: 0.04em;
+  font: var(--text-caption) var(--font-body);
+  letter-spacing: var(--tracking-wide);
 }
 
 @media (max-width: 960px) {

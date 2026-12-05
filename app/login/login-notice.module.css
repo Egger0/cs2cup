@@ -10,12 +10,12 @@
 
 .notice strong {
   font-family: 'NLC Role Sans', var(--font-body);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
 }
 
 .notice p {
   color: #626b6d;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   line-height: 1.55;
 }
 

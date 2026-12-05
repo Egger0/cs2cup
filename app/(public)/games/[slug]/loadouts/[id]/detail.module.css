@@ -52,12 +52,12 @@
   align-items: baseline;
   gap: 4px 12px;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .commentMeta :is(a, b) {
   color: var(--ink);
-  font-weight: 620;
+  font-weight: var(--weight-semibold);
 }
 
 @media (hover: hover) {
@@ -73,7 +73,7 @@
   border: 0;
   background: none;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   text-decoration: underline;
   text-underline-offset: 4px;
   cursor: pointer;
@@ -94,7 +94,7 @@
 
 .quiet {
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
 }
 
 .quiet a {
@@ -124,7 +124,7 @@
   min-height: 44px;
   padding-inline: 20px;
   border-color: var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .build {
@@ -134,7 +134,7 @@
 
 .maps {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .feature {
@@ -148,10 +148,10 @@
   min-height: 44px;
   padding-inline: 18px;
   border: 1px dashed rgb(241 239 232 / 40%);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: #f1efe8;
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   cursor: pointer;
 }
 
@@ -163,5 +163,5 @@
 
 .feature [role='alert'] {
   color: #f0a3ab;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }

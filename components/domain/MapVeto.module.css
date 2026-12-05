@@ -13,7 +13,7 @@
 
 .empty p {
   max-width: 48ch;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   line-height: 1.7;
 }
 
@@ -49,7 +49,7 @@
 
 .order {
   font-family: var(--font-body);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   color: var(--muted-2);
   font-variant-numeric: tabular-nums;
 }
@@ -64,7 +64,7 @@
 .mapName {
   color: var(--ink);
   font-family: var(--font-body), sans-serif;
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -73,13 +73,13 @@
 .actor {
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   padding: 2px 6px;
   background: color-mix(in srgb, currentColor 12%, transparent);
   flex: none;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .banned .mapName {
@@ -123,15 +123,15 @@
 
 .score {
   font-family: var(--font-body);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
+  letter-spacing: var(--tracking-loose);
   white-space: nowrap;
 }
 
 .scoreWin {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 .scoreLose {
@@ -141,8 +141,8 @@
 .unplayed {
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   color: var(--muted-2);
 }
 

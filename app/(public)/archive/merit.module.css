@@ -19,7 +19,7 @@
 .year,
 .summary {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .summary strong {
@@ -36,7 +36,7 @@
   padding-bottom: 20px;
   text-align: left;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .table th,
@@ -49,12 +49,12 @@
 .table thead {
   background: var(--surface);
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .table tbody th {
   width: 30%;
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   overflow-wrap: anywhere;
 }
 
@@ -66,13 +66,13 @@
 .note {
   margin-top: 8px;
   max-width: 42ch;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   color: var(--muted);
 }
 
 .date {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -81,11 +81,11 @@
   .table th,
   .table td {
     padding: 18px 8px;
-    font-size: 0.8125rem;
+    font-size: var(--text-footnote);
   }
 
   .table .date,
   .note {
-    font-size: 0.75rem;
+    font-size: var(--text-caption);
   }
 }
