@@ -42,6 +42,11 @@
   list-style: none;
 }
 
+.rounds:focus-visible {
+  outline: 2px solid #9bcaeb;
+  outline-offset: 6px;
+}
+
 .rounds > li {
   --on: clamp(0, (var(--step) - var(--i)) * 2, 1);
   --past: clamp(0, var(--step) - var(--i) - 1, 1);

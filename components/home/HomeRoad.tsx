@@ -23,7 +23,7 @@ export function HomeRoad({ road }: { road: Road | null }) {
           <h2 id="route-title">{live ? '每一轮，都有人留下。' : '上一届，他们走到了最后。'}</h2>
         </header>
         {live ? (
-          <ol className={styles.rounds}>
+          <ol className={styles.rounds} tabIndex={0} aria-label="各轮对阵">
             {rounds.map((round, index) => (
               <li key={round.label} style={{ '--i': index } as CSSProperties}>
                 <h3>{round.label}</h3>
