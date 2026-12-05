@@ -45,8 +45,8 @@
 .copy h1 {
   font-family: 'NLC Serif', 'Songti SC', serif;
   font-size: clamp(3.6rem, 8.2vw, 7.4rem);
-  font-weight: 800;
-  letter-spacing: -0.055em;
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-display);
   line-height: 0.94;
   text-shadow: 0 2px 40px rgb(0 0 0 / 50%);
 }
@@ -67,8 +67,8 @@
 }
 .tagline {
   color: #c9d4d8;
-  font-size: 1.0625rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-headline);
+  letter-spacing: var(--tracking-caps);
 }
 .actions {
   display: flex;
@@ -81,11 +81,11 @@
 .secondary {
   display: inline-flex;
   min-height: 44px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   align-items: center;
   gap: 14px;
-  font-size: 0.875rem;
-  letter-spacing: 0.05em;
+  font-size: var(--text-subhead);
+  letter-spacing: var(--tracking-caps);
   transition:
     color 180ms ease,
     background-color 180ms ease,
@@ -127,8 +127,8 @@
   color: rgb(241 239 232 / 62%);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   opacity: calc(1 - var(--solar-progress, 0) * 3);
   transform: translateX(-50%);
   transition: opacity 120ms linear;
@@ -227,8 +227,8 @@
 }
 @media (max-width: 700px) {
   .tagline {
-    font-size: 0.9375rem;
-    letter-spacing: 0.06em;
+    font-size: var(--text-callout);
+    letter-spacing: var(--tracking-caps);
   }
   .actions {
     gap: 8px 22px;
@@ -252,7 +252,7 @@
     display: none;
   }
   .copy h1 {
-    font-size: 2.6rem;
+    font-size: var(--text-display);
   }
 }
 @media (prefers-reduced-motion: reduce) {

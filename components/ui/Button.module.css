@@ -8,9 +8,9 @@
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 7%, transparent);
   border: 0;
-  border-radius: 999px;
-  font-weight: 600;
-  font-size: 0.9375rem;
+  border-radius: var(--radius-pill);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-callout);
   cursor: pointer;
   transition:
     background-color 160ms ease,
@@ -71,7 +71,7 @@
 
 .mini {
   padding: 8px 14px;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 @media (prefers-reduced-motion: reduce) {

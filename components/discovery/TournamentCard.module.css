@@ -9,7 +9,7 @@
   flex-wrap: wrap;
   gap: 12px;
   padding-top: 14px;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   color: var(--muted);
 }
 .status {
@@ -55,7 +55,7 @@
 }
 .mainLink h3 {
   font-size: clamp(1.3rem, 2.1vw, 1.7rem);
-  letter-spacing: -0.04em;
+  letter-spacing: var(--tracking-tighter);
 }
 .mainLink p {
   display: -webkit-box;
@@ -65,14 +65,14 @@
   overflow: hidden;
   margin-top: 10px;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 .details {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
   padding-block: 12px;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   color: var(--muted);
   border-top: 1px solid var(--line);
 }
@@ -93,7 +93,7 @@
   align-items: center;
   gap: 12px;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 @media (hover: hover) {
   .footer > a:hover {

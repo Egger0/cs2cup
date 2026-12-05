@@ -19,8 +19,8 @@
   color: var(--ops-blue);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
 }
 
 .summary strong {
@@ -28,7 +28,7 @@
   margin-top: 4px;
   font-family: var(--font-display), sans-serif;
   font-size: clamp(2.4rem, 7vw, 4.5rem);
-  font-weight: 620;
+  font-weight: var(--weight-semibold);
   line-height: 1;
 }
 
@@ -38,7 +38,7 @@
 
 .summary small {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .progress {
@@ -89,7 +89,7 @@
   border-left: 3px solid var(--ops-blue);
   background: rgba(102, 181, 223, 0.08);
   color: var(--ops-blue-bright);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .error {
@@ -150,8 +150,8 @@
 .teamLead p {
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
 }
 
 .checked {
@@ -179,15 +179,15 @@
   color: var(--muted-2);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
 }
 
 .details dd {
   margin-top: 3px;
   overflow-wrap: anywhere;
   color: #c8d0d1;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .team button {

@@ -14,7 +14,7 @@
   background: none;
   color: var(--muted);
   cursor: pointer;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   transition: color 180ms ease;
 }
 
@@ -44,7 +44,7 @@
   background: var(--surface);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
   color: var(--c4);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   line-height: 1.5;
   white-space: normal;
 }

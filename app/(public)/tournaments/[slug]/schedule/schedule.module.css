@@ -4,12 +4,12 @@
   gap: 12px;
   margin-block: 16px 8px;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .calendarLink {
   color: var(--ct);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 @media (hover: hover) {

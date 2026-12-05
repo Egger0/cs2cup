@@ -10,12 +10,12 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 8px 12px;
   border: 1px solid currentColor;
   color: inherit;
   background: transparent;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   cursor: pointer;
 }
 @media (hover: hover) {
@@ -31,16 +31,16 @@
 .control .feedback {
   margin: 0;
   color: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   letter-spacing: normal;
 }
 .control input {
   width: 100%;
   min-height: 44px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 8px;
   border: 1px solid currentColor;
   color: inherit;
   background: transparent;
-  font-size: 1rem;
+  font-size: var(--text-body);
 }

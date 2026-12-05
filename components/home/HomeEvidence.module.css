@@ -25,13 +25,13 @@
 .head h2 {
   margin-top: 10px;
   font-size: clamp(1.4rem, 2.4vw, 2rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
 }
 .head strong {
   font-family: var(--font-display), sans-serif;
   font-size: 1.3em;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .head strong:last-child {
   color: #9bcaeb;
@@ -105,8 +105,8 @@
   overflow: hidden;
   font-family: var(--font-display), sans-serif;
   font-size: min(24svh, 30vw);
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-tighter);
   line-height: 1;
   transform: translateY(-50%);
 }
@@ -163,15 +163,15 @@
 .stages strong {
   color: color-mix(in srgb, #f1efe8 calc(var(--on) * 100%), #7c878d);
   font-family: var(--font-display), sans-serif;
-  font-size: 1.9rem;
-  font-weight: 700;
+  font-size: var(--text-title1);
+  font-weight: var(--weight-bold);
   line-height: 1;
 }
 .stages em {
   color: color-mix(in srgb, #c9d4d8 calc(var(--on) * 100%), #8c9aa0);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   font-style: normal;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-caps);
 }
 .stages li:last-child strong,
 .stages li:last-child em {
@@ -194,8 +194,8 @@
   justify-content: space-between;
   gap: 36px;
   border-bottom: 1px solid rgb(241 239 232 / 34%);
-  font-size: 0.8125rem;
-  letter-spacing: 0.05em;
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-caps);
   transition: border-color 200ms ease;
 }
 @media (hover: hover) {

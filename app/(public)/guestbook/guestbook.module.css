@@ -32,8 +32,8 @@
 .panelHead h2 {
   color: var(--ink);
   font-size: clamp(1.25rem, 2vw, 1.65rem);
-  font-weight: 660;
-  letter-spacing: -0.04em;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tighter);
 }
 
 .form {
@@ -57,13 +57,13 @@
 
 .hint {
   color: var(--muted-2);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   line-height: 1.6;
 }
 
 .error {
   color: var(--c4);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .list {
@@ -85,7 +85,7 @@
 .message strong {
   color: var(--accent);
   font-family: var(--font-display), sans-serif;
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 .message time {
@@ -93,8 +93,8 @@
   color: var(--muted-2);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
 }
 
 .message p {
@@ -121,8 +121,8 @@
   color: var(--accent);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
 }
 
 .pinned {
@@ -132,8 +132,8 @@
   color: var(--bg);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
 }
 
 .replyComposer {
@@ -148,7 +148,7 @@
   width: fit-content;
   cursor: pointer;
   color: var(--accent);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .replyComposer[open] summary {

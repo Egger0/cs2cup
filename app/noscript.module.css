@@ -5,7 +5,7 @@
   border-bottom: 3px solid #0b4d87;
   color: #171817;
   background: #f1efe8;
-  font-size: 1rem;
+  font-size: var(--text-body);
   line-height: 1.7;
 }
 .notice p {

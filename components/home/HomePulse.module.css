@@ -15,8 +15,8 @@
 
 .pulse h3 {
   color: var(--space-ink);
-  font-size: 1.0625rem;
-  font-weight: 650;
+  font-size: var(--text-headline);
+  font-weight: var(--weight-semibold);
 }
 
 .pulse header a {
@@ -25,7 +25,7 @@
   align-items: center;
   gap: 8px;
   color: var(--space-accent);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .cards {
@@ -54,19 +54,19 @@
   gap: 10px;
   min-height: 180px;
   padding: 20px 20px 22px;
-  border-radius: 22px;
+  border-radius: var(--radius-lg);
 }
 
 .card time {
   color: var(--space-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .card strong {
   padding-right: 20px;
   color: var(--space-ink);
-  font-size: 1.0625rem;
-  font-weight: 650;
+  font-size: var(--text-headline);
+  font-weight: var(--weight-semibold);
   line-height: 1.4;
 }
 
@@ -74,7 +74,7 @@
   display: -webkit-box;
   overflow: hidden;
   color: var(--space-muted);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   line-height: 1.65;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -98,13 +98,13 @@
   gap: 6px;
   min-height: 44px;
   padding: 14px 18px;
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
 }
 
 .round {
   color: var(--space-accent);
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
 }
 
 .teams {
@@ -113,25 +113,25 @@
   gap: 10px;
   overflow: hidden;
   color: var(--space-ink);
-  font-size: 1rem;
+  font-size: var(--text-body);
   white-space: nowrap;
 }
 
 .teams b {
   overflow: hidden;
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
   text-overflow: ellipsis;
 }
 
 .teams i {
   color: var(--space-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   font-style: normal;
 }
 
 .matches time {
   color: var(--space-muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 @media (hover: hover) {

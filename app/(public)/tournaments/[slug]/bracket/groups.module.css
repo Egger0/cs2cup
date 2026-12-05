@@ -24,14 +24,14 @@
   color: var(--ct);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
 }
 
 .date {
   color: var(--ink);
   font-size: clamp(1.4rem, 2vw, 2rem);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 .teams {

@@ -35,8 +35,8 @@
   color: #06070a;
   background: linear-gradient(135deg, #cfe8f8, #6da5d3);
   border-radius: 50%;
-  font-size: 1.375rem;
-  font-weight: 700;
+  font-size: var(--text-title2);
+  font-weight: var(--weight-bold);
 }
 
 .heading {
@@ -46,8 +46,8 @@
 
 .heading h1 {
   font-size: clamp(1.5rem, 2.4vw, 2rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
   line-height: 1.2;
 }
 
@@ -55,7 +55,7 @@
   margin-top: 4px;
   overflow: hidden;
   color: rgb(241 239 232 / 64%);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -68,6 +68,6 @@
   .avatar {
     width: 44px;
     height: 44px;
-    font-size: 1.125rem;
+    font-size: var(--text-headline);
   }
 }

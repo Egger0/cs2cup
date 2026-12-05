@@ -18,9 +18,9 @@
 
 .section h2 {
   color: var(--ink);
-  font-size: 1.25rem;
-  font-weight: 620;
-  letter-spacing: -0.02em;
+  font-size: var(--text-title3);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
 }
 
 .section header > span {
@@ -28,15 +28,15 @@
   color: var(--muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
-  letter-spacing: 0.02em;
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-loose);
 }
 
 .explanation {
   max-width: 62ch;
   margin-top: 10px;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   line-height: 1.75;
 }
 
@@ -68,8 +68,8 @@
 .sessionList strong {
   overflow-wrap: anywhere;
   color: var(--ink);
-  font-size: 0.9375rem;
-  font-weight: 580;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
 }
 
 .passkeyList span,
@@ -78,7 +78,7 @@
 .sessionList small {
   overflow-wrap: anywhere;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .passkeyList button,
@@ -90,12 +90,12 @@
   min-height: 44px;
   padding: 9px 18px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--ink) 7%, transparent);
   color: var(--ink);
   cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 580;
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-semibold);
   transition:
     background 0.2s ease,
     border-color 0.2s ease,
@@ -137,7 +137,7 @@
   color: var(--muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .securityForm input,
@@ -146,10 +146,10 @@
   min-height: 44px;
   padding: 11px 13px;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   outline: none;
   background: color-mix(in srgb, var(--surface) 68%, transparent);
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 .securityForm input:focus,
@@ -160,7 +160,7 @@
 
 .securityForm small {
   color: var(--muted-2);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .securityForm button,
@@ -195,7 +195,7 @@
 
 .codeReceipt > strong {
   color: var(--ink);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
 }
 
 .codeReceipt ol {
@@ -206,15 +206,15 @@
   padding-left: 26px;
   color: var(--ink);
   font-family: var(--font-code), monospace;
-  font-size: 0.875rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-subhead);
+  letter-spacing: var(--tracking-caps);
 }
 
 .success {
   composes: callout from '@/components/ui/Surface.module.css';
   margin-top: 16px;
   color: var(--ink);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .inlineLink {
@@ -241,7 +241,7 @@
   color: var(--muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .enroll button {
@@ -262,14 +262,14 @@
   padding: 18px;
   border: 1px dashed var(--line-strong);
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
 }
 
 .error {
   composes: dangerCallout from '@/components/ui/Surface.module.css';
   margin-top: 16px;
   color: var(--ink);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 @media (max-width: 620px) {

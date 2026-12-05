@@ -25,7 +25,7 @@
 
 .cardHint {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 @media (max-width: 760px) {
@@ -43,8 +43,8 @@
   padding: 1px 6px;
   border: 1px solid var(--honour);
   color: var(--honour);
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
 }
 
 .entries {
@@ -71,17 +71,17 @@
   color: var(--muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
 }
 
 .role {
   color: var(--muted-2);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .tournament {
-  font-size: 1rem;
+  font-size: var(--text-body);
   border-bottom: 1px solid transparent;
 }
 
@@ -96,7 +96,7 @@
   align-items: baseline;
   gap: var(--space-1);
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
 }
 
 @media (hover: hover) {
@@ -109,15 +109,15 @@
   color: var(--accent);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
 }
 
 .nickname {
   color: var(--ink);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   justify-self: end;
 }
 

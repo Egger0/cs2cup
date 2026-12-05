@@ -5,8 +5,8 @@
 
 .eyebrow {
   color: var(--accent);
-  font: 600 0.75rem var(--font-body);
-  letter-spacing: 0.06em;
+  font: var(--weight-semibold) var(--text-caption) var(--font-body);
+  letter-spacing: var(--tracking-caps);
 }
 
 .inbox,
@@ -27,16 +27,16 @@
 .create h2 {
   margin-top: 6px;
   color: var(--ink);
-  font-size: 1.25rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-size: var(--text-title3);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
 }
 
 .create p {
   max-width: 56ch;
   margin-top: 6px;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
 }
 
 .inbox ul,
@@ -69,13 +69,13 @@
 .entries small,
 .hint {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   overflow-wrap: anywhere;
 }
 
 .inbox strong {
   color: var(--ink);
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 .inboxActions {
@@ -88,9 +88,9 @@
   min-height: 44px;
   padding: 9px 18px;
   border: 0;
-  border-radius: 999px;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
 }
 
@@ -136,7 +136,7 @@
   font:
     800 clamp(1.5rem, 4vw, 2.2rem) / 1.15 var(--font-heavy, var(--font-body)),
     sans-serif;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--tracking-tighter);
   overflow-wrap: anywhere;
 }
 
@@ -149,7 +149,7 @@
   padding: 4px 10px;
   border: 1px solid var(--ct);
   color: var(--ct);
-  font: 700 0.75rem var(--font-body);
+  font: var(--weight-bold) var(--text-caption) var(--font-body);
 }
 
 .seats {
@@ -184,7 +184,7 @@
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
   background: var(--ink);
   color: var(--bg);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 .empty .avatar {
@@ -196,7 +196,7 @@
   display: grid;
   min-width: 0;
   color: var(--ink);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   overflow-wrap: anywhere;
 }
 
@@ -209,7 +209,7 @@
 
 .seatName small {
   color: var(--honour);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .invite,
@@ -227,7 +227,7 @@
   flex: 1 1 200px;
   gap: 6px;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .guests {
@@ -241,7 +241,7 @@
 .guests legend {
   margin-bottom: 6px;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .invite input,
@@ -252,10 +252,10 @@
   min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--ink);
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 .register input {
@@ -269,8 +269,8 @@
 
 .entries h3 {
   color: var(--ink);
-  font-size: 1rem;
-  font-weight: 650;
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
 }
 
 .entryTitle {
@@ -280,12 +280,12 @@
 
 .entryTitle a {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .status {
   color: var(--ct);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .cardFoot {
@@ -299,7 +299,7 @@
 
 .success,
 .error {
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .success {

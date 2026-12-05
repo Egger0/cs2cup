@@ -5,7 +5,7 @@
   padding: 10px 13px;
   margin-bottom: 18px;
   border: 1px solid var(--admin-line-strong, var(--line-strong));
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--admin-paper-deep, var(--bg-2));
 }
 
@@ -27,16 +27,16 @@
   width: 100%;
   min-width: 1040px;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   white-space: nowrap;
 }
 
 .table th {
   text-align: left;
   color: var(--admin-muted, var(--muted));
-  font-weight: 500;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  font-weight: var(--weight-medium);
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   padding: 11px 12px;
   border-bottom: 1px solid var(--admin-line-strong, var(--line-strong));
   background: rgba(20, 21, 20, 0.86);
@@ -64,9 +64,9 @@
   padding: 2px 8px;
   color: var(--t);
   background: color-mix(in srgb, currentColor 12%, transparent);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   white-space: nowrap;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .roster {
@@ -80,9 +80,9 @@
   min-height: 34px;
   padding: 5px 8px;
   border: 1px solid var(--admin-line-strong, var(--line-strong));
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--admin-paper-deep, var(--bg-2));
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .seedInput {
@@ -90,12 +90,12 @@
   padding: 5px 7px;
   min-height: 34px;
   border: 1px solid var(--admin-line-strong, var(--line-strong));
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--admin-paper-deep, var(--bg-2));
   color: var(--ink);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .seedInput:disabled {
@@ -109,8 +109,8 @@
   color: var(--admin-muted, var(--muted));
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
 }
 
 @media (max-width: 680px) {

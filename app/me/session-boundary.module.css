@@ -23,15 +23,15 @@
   color: var(--ink);
   font-family: 'NLC Serif', 'Songti SC', 'Noto Serif CJK SC', serif;
   font-size: clamp(1.8rem, 5vw, 2.6rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-tighter);
   line-height: 1.2;
 }
 
 .safeShell > p:last-of-type {
   max-width: 56ch;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   line-height: 1.75;
 }
 
@@ -49,12 +49,12 @@
   align-items: center;
   padding: 11px 22px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--ink) 7%, transparent);
   color: var(--ink);
   cursor: pointer;
-  font-size: 0.9375rem;
-  font-weight: 580;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
 }
 
 .actions button:first-child {

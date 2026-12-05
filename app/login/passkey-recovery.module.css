@@ -2,7 +2,7 @@
   min-height: 44px;
   margin-top: 13px;
   color: #59615f;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   line-height: 1.5;
 }
 
@@ -44,7 +44,7 @@
 .recovery > strong {
   color: var(--paper-ink);
   font-family: 'NLC Role Sans', var(--font-body);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   line-height: 1.25;
 }
 
@@ -65,8 +65,8 @@
   color: var(--pass-blue);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.875rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-subhead);
+  letter-spacing: var(--tracking-wide);
 }
 
 .receiptReturn span:last-child {

@@ -6,10 +6,10 @@
   height: 18px;
   padding-inline: 5px;
   color: #fff;
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
   line-height: 18px;
   text-align: center;
   background: #d6334a;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
 }

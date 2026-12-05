@@ -16,9 +16,9 @@
 
 .header h2 {
   color: var(--ink);
-  font-size: 1.25rem;
-  font-weight: 620;
-  letter-spacing: -0.02em;
+  font-size: var(--text-title3);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
 }
 
 .header > span {
@@ -28,7 +28,7 @@
   color: var(--muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .header i {
@@ -58,7 +58,7 @@
   color: var(--muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .clock > time {
@@ -87,8 +87,8 @@
   font-family: var(--font-display), sans-serif;
   font-size: clamp(1.9rem, 5vw, 3.4rem);
   font-variant-numeric: tabular-nums;
-  font-weight: 620;
-  letter-spacing: -0.05em;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-display);
   line-height: 0.95;
 }
 
@@ -96,7 +96,7 @@
   color: var(--muted-2);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .pending {
@@ -115,8 +115,8 @@
   color: var(--muted-2);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-wide);
 }
 
 .team {
@@ -139,8 +139,8 @@
   gap: 8px;
   overflow: hidden;
   color: var(--ink);
-  font-size: 1.0625rem;
-  font-weight: 580;
+  font-size: var(--text-headline);
+  font-weight: var(--weight-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -150,7 +150,7 @@
   color: var(--accent);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .footer {
@@ -171,15 +171,15 @@
 .footer p > strong {
   overflow: hidden;
   color: var(--ink);
-  font-size: 0.9375rem;
-  font-weight: 580;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .footer p > span {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .footer a {
@@ -188,8 +188,8 @@
   flex: none;
   align-items: center;
   color: var(--accent);
-  font-size: 0.9375rem;
-  font-weight: 580;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -204,15 +204,15 @@
 
 .emptyBody strong {
   color: var(--ink);
-  font-size: 1rem;
-  font-weight: 620;
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
 }
 
 .emptyBody p {
   max-width: 62ch;
   margin-top: 8px;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   line-height: 1.75;
 }
 

@@ -33,7 +33,7 @@
   overflow-y: auto;
   scrollbar-width: none;
   color: var(--space-ink);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   line-height: 1.7;
   text-shadow: 0 1px 12px rgb(6 7 10 / 60%);
   pointer-events: auto;
@@ -48,8 +48,8 @@
 .panel h2 {
   font-family: var(--space-serif);
   font-size: clamp(2rem, 3.2vw, 3.1rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-tighter);
   line-height: 1.12;
   text-wrap: balance;
 }
@@ -66,8 +66,8 @@
   color: var(--space-muted);
   background: transparent;
   border: 0;
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-wide);
   cursor: pointer;
   transition: color 180ms ease;
 }
@@ -79,11 +79,11 @@
 .back kbd {
   padding: 1px 6px;
   border: 1px solid var(--space-line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font: inherit;
   font-family: var(--font-code);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
 }
 @media (hover: none) {
   .back kbd {
@@ -98,8 +98,8 @@
   color: var(--space-accent);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 .kicker::before {
@@ -111,8 +111,8 @@
 }
 .facts {
   color: var(--space-accent);
-  font-size: 0.875rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-subhead);
+  letter-spacing: var(--tracking-wide);
 }
 .facts span {
   color: var(--space-muted);
@@ -121,7 +121,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 3px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--space-line);
 }
 .zoom button {
@@ -129,9 +129,9 @@
   color: var(--space-muted);
   background: transparent;
   border: 0;
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  letter-spacing: 0.06em;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-caps);
   cursor: pointer;
   transition:
     color 180ms ease,
@@ -157,8 +157,8 @@
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--space-line);
-  font-size: 0.9375rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-callout);
+  letter-spacing: var(--tracking-caps);
   transition:
     color 180ms ease,
     border-color 180ms ease;
@@ -178,10 +178,10 @@
   padding: 10px 20px;
   color: var(--space);
   background: var(--space-accent);
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 650;
-  letter-spacing: 0.06em;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
   text-shadow: none;
   transition: background-color 180ms ease;
 }
@@ -202,8 +202,8 @@
 }
 .roles strong {
   color: var(--space-accent);
-  font-size: 1.6rem;
-  font-weight: 400;
+  font-size: var(--text-title2);
+  font-weight: var(--weight-regular);
   transition: transform 260ms var(--ease-out);
 }
 @media (hover: hover) {
@@ -214,7 +214,7 @@
 .roles small {
   display: block;
   color: var(--space-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 .champion {
   padding-left: 12px;
@@ -250,7 +250,7 @@
     gap: 14px;
   }
   .panel h2 {
-    font-size: 1.9rem;
+    font-size: var(--text-title1);
   }
   .back {
     margin-bottom: 0;
@@ -268,7 +268,7 @@
     gap: 10px;
   }
   .panel h2 {
-    font-size: 1.5rem;
+    font-size: var(--text-title2);
   }
   .back {
     margin-bottom: 0;

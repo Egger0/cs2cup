@@ -8,7 +8,7 @@
 .choice > div:first-child strong,
 .attachLead strong,
 .confirmation strong {
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .choice > div:first-child p,
@@ -17,7 +17,7 @@
 .switchNotice p {
   margin-top: 4px;
   color: var(--pass-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   line-height: 1.5;
 }
 
@@ -29,10 +29,10 @@
   gap: 12px;
   padding: 10px 12px;
   border: 1px solid var(--pass-blue);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--pass-blue);
-  font-size: 0.75rem;
-  font-weight: 750;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
   transition:
     background-color 160ms ease,
     transform 160ms ease;
@@ -53,9 +53,9 @@
   color: var(--pass-muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
 }
 
@@ -95,12 +95,12 @@
   min-height: 44px;
   padding: 8px 11px;
   border: 1px solid var(--pass-blue);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--pass-blue);
   cursor: pointer;
-  font-size: 0.75rem;
-  font-weight: 740;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
 }
 
 .confirmActions .confirmButton {
@@ -126,14 +126,14 @@
   padding: 0;
   border: 0;
   border-bottom: 1px solid currentColor;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--pass-blue);
   cursor: pointer;
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
 }
 
 .switchNotice button:disabled {
@@ -147,11 +147,11 @@
   justify-content: space-between;
   padding: 9px 11px;
   border: 1px solid var(--pass-blue);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   font-family: 'NLC Role Sans', var(--font-body);
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-loose);
 }
 
 @media (hover: hover) {
@@ -165,7 +165,7 @@
   color: var(--pass-muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .switchFeedback p {
@@ -180,7 +180,7 @@
 
 .otherOwner small {
   color: var(--pass-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   line-height: 1.45;
 }
 

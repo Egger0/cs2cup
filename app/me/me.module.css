@@ -9,7 +9,7 @@
   border-left: 3px solid var(--accent);
   background: var(--accent-dim);
   color: var(--ink);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
 }
 
 .empty {
@@ -19,16 +19,16 @@
 
 .empty h2 {
   color: var(--ink);
-  font-size: 1.25rem;
-  font-weight: 620;
-  letter-spacing: -0.02em;
+  font-size: var(--text-title3);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
 }
 
 .empty p {
   max-width: 56ch;
   margin-top: 10px;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   line-height: 1.75;
 }
 
@@ -39,11 +39,11 @@
   margin-top: 18px;
   padding: 11px 22px;
   border: 1px solid var(--accent);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--button-ink);
-  font-size: 0.9375rem;
-  font-weight: 580;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
   transition:
     background 0.2s ease,
     border-color 0.2s ease,
@@ -65,7 +65,7 @@
 }
 
 .loadout b {
-  font-weight: 580;
+  font-weight: var(--weight-semibold);
 }
 
 .loadout[data-status='approved'] b {

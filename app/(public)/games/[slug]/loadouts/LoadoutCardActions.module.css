@@ -21,11 +21,11 @@
   min-height: 44px;
   padding: 8px 16px;
   border: 1px solid var(--accent);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--button-ink);
-  font-size: 0.875rem;
-  font-weight: 580;
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
   transition:
     background 180ms ease,
@@ -67,7 +67,7 @@
 
 .hint {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .silent {
@@ -84,10 +84,10 @@
   min-height: 44px;
   padding: 8px 10px;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--ink);
-  font: 0.8125rem var(--font-body);
+  font: var(--text-footnote) var(--font-body);
 }
 
 .feedback {
@@ -104,16 +104,16 @@
   min-height: 44px;
   padding: 8px 14px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--ink) 7%, transparent);
   color: var(--ink);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   cursor: pointer;
 }
 
 .like b {
   font-variant-numeric: tabular-nums;
-  font-weight: 620;
+  font-weight: var(--weight-semibold);
 }
 
 @media (hover: hover) {
@@ -137,7 +137,7 @@
   border: 0;
   background: none;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   line-height: 1.4;
 }
 
@@ -179,7 +179,7 @@
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--ink) 7%, transparent);
   color: var(--muted);
   cursor: pointer;

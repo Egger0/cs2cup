@@ -12,9 +12,9 @@
   gap: 12px;
   padding: 7px 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--space-ink);
-  font: 14px var(--font-body);
+  font: var(--text-subhead) var(--font-body);
   text-align: left;
   background: none;
   cursor: pointer;
@@ -41,7 +41,7 @@
 .region small {
   overflow: hidden;
   color: var(--space-muted);
-  font-size: 12px;
+  font-size: var(--text-caption);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -51,9 +51,9 @@
   min-height: 44px;
   padding: 0 14px;
   border: 1px solid rgb(255 255 255 / 16%);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--space-ink);
-  font: 15px var(--font-body);
+  font: var(--text-callout) var(--font-body);
   background: rgb(255 255 255 / 4%);
 }
 
@@ -64,7 +64,7 @@
 
 .empty {
   color: var(--space-muted);
-  font-size: 13px;
+  font-size: var(--text-footnote);
   line-height: 1.6;
 }
 
@@ -85,10 +85,10 @@
   min-height: 32px;
   padding: 0 12px;
   border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   line-height: 1;
   color: var(--space-ink);
-  font: 500 13px var(--font-body);
+  font: var(--weight-medium) var(--text-footnote) var(--font-body);
   background: none;
   cursor: pointer;
 }
@@ -104,7 +104,7 @@
 .buildings small,
 .floors small {
   color: var(--space-muted);
-  font-size: 12px;
+  font-size: var(--text-caption);
 }
 
 .buildings button[aria-pressed='true'],
@@ -114,7 +114,7 @@
 }
 
 .floors button {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 .surface {
@@ -131,8 +131,8 @@
   justify-content: space-between;
   margin: 4px 0;
   color: var(--space-muted);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-semibold);
 }
 
 .readout {
@@ -152,13 +152,13 @@
 
 .readout span {
   color: #ffd166;
-  font-size: 15px;
+  font-size: var(--text-callout);
 }
 
 .readout p {
   flex-basis: 100%;
   color: var(--space-muted);
-  font-size: 13px;
+  font-size: var(--text-footnote);
 }
 
 .actions button:disabled {
@@ -183,7 +183,7 @@
   gap: 10px;
   margin: 0 12px 12px;
   padding: 12px 8px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: rgb(255 255 255 / 5%);
 }
 
@@ -200,12 +200,12 @@
 }
 
 .pickedHead b {
-  font-size: 16px;
+  font-size: var(--text-body);
 }
 
 .pickedHead small {
   color: var(--space-muted);
-  font-size: 12px;
+  font-size: var(--text-caption);
 }
 
 .pickedHead button {
@@ -214,7 +214,7 @@
   border: 0;
   border-radius: 50%;
   color: var(--space-muted);
-  font-size: 20px;
+  font-size: var(--text-title3);
   background: none;
   cursor: pointer;
 }
@@ -235,14 +235,14 @@
 
 .chips li {
   padding: 2px 8px;
-  border-radius: 8px;
-  font-size: 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-caption);
   background: rgb(255 255 255 / 8%);
 }
 
 .link {
   color: #7fe0a8;
-  font-size: 13px;
+  font-size: var(--text-footnote);
 }
 
 .nearest {
@@ -258,9 +258,9 @@
   min-height: 28px;
   padding: 0 10px;
   border: 1px solid rgb(255 209 102 / 50%);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: #ffd166;
-  font: 12px var(--font-body);
+  font: var(--text-caption) var(--font-body);
   background: none;
   cursor: pointer;
 }

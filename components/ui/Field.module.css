@@ -11,8 +11,8 @@
   color: var(--muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.875rem;
-  letter-spacing: 0.02em;
+  font-size: var(--text-subhead);
+  letter-spacing: var(--tracking-loose);
 }
 
 .required {
@@ -21,16 +21,16 @@
 
 .hint {
   color: var(--muted-2);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .control {
-  font-size: 1rem;
+  font-size: var(--text-body);
   width: 100%;
   min-height: 44px;
   padding: 11px 13px;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--surface) 68%, transparent);
   transition:
     border-color 0.2s ease,
@@ -56,7 +56,7 @@
 
 .error {
   color: var(--c4);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   min-height: 1.2em;
 }
 

@@ -14,13 +14,13 @@
 .head h2 {
   color: var(--ink);
   font-size: clamp(1.35rem, 3vw, 1.9rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tighter);
 }
 
 .head p {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .pool {
@@ -43,7 +43,7 @@
   font:
     700 clamp(1.6rem, 5vw, 2.6rem) / 1 var(--font-display, var(--font-body)),
     sans-serif;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-tight);
 }
 
 .sideA strong {
@@ -56,26 +56,26 @@
 
 .side[data-winner] strong::after {
   content: ' 胜';
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   letter-spacing: 0;
 }
 
 .sideName {
   overflow: hidden;
   color: var(--ink);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .figures {
   color: var(--muted);
-  font: 0.8125rem var(--font-body);
+  font: var(--text-footnote) var(--font-body);
 }
 
 .figures b {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 .bar {
@@ -108,7 +108,7 @@
 .pick legend {
   margin-bottom: 8px;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .pick label {
@@ -129,9 +129,9 @@
   justify-content: center;
   min-height: 52px;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   color: var(--ink);
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
   cursor: pointer;
   transition:
     background 160ms ease,
@@ -167,7 +167,7 @@
   display: grid;
   gap: 6px;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .stake input {
@@ -175,10 +175,10 @@
   min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--ink);
-  font: 1rem var(--font-body);
+  font: var(--text-body) var(--font-body);
 }
 
 .preset {
@@ -186,10 +186,10 @@
   min-height: 44px;
   padding: 8px 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--ink) 7%, transparent);
   color: var(--ink);
-  font: 0.875rem var(--font-body);
+  font: var(--text-subhead) var(--font-body);
   cursor: pointer;
 }
 
@@ -207,11 +207,11 @@
   min-height: 44px;
   padding: 10px 22px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--ink);
   color: var(--bg);
-  font-size: 0.9375rem;
-  font-weight: 650;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
 }
 
@@ -225,7 +225,7 @@
   flex-wrap: wrap;
   gap: 12px;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .balance a,
@@ -238,15 +238,15 @@
 .receipt,
 .gate {
   color: var(--ink);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
 }
 
 .receipt span {
   margin-inline-end: 10px;
   padding: 2px 8px;
   background: color-mix(in srgb, currentColor 12%, transparent);
-  font: 600 0.75rem var(--font-body);
-  border-radius: 999px;
+  font: var(--weight-semibold) var(--text-caption) var(--font-body);
+  border-radius: var(--radius-pill);
 }
 
 .receipt[data-status='won'] span {
@@ -259,7 +259,7 @@
 
 .success,
 .error {
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .success {
@@ -274,7 +274,7 @@
   padding-top: 14px;
   border-top: 1px solid var(--line);
   color: var(--muted-2);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 @media (max-width: 560px) {
@@ -307,7 +307,7 @@
   min-height: 44px;
   padding-inline: 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
   font: inherit;

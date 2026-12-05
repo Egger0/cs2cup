@@ -6,11 +6,11 @@
   background: color-mix(in srgb, currentColor 12%, transparent);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .neutral {

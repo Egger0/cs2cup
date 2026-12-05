@@ -18,18 +18,18 @@
 .boundary header p {
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .contextNav span {
   color: var(--admin-blue);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .contextNav strong {
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-semibold);
 }
 
 .contextActions {
@@ -54,15 +54,15 @@
 
 .boundary header p {
   color: var(--admin-blue);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .boundary h2 {
   margin-top: 8px;
   font-family: var(--font-display), sans-serif;
   font-size: clamp(1.45rem, 3vw, 2.35rem);
-  font-weight: 680;
-  letter-spacing: -0.035em;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tighter);
 }
 
 .boundary dl {
@@ -79,14 +79,14 @@
 
 .boundary dt {
   color: var(--admin-blue-strong);
-  font-size: 0.75rem;
-  font-weight: 650;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
 }
 
 .boundary dd {
   margin-top: 8px;
   color: var(--admin-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   line-height: 1.65;
 }
 

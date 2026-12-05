@@ -23,8 +23,8 @@
 .role {
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
@@ -41,14 +41,14 @@
   color: var(--ink);
   font-family: var(--font-display), sans-serif;
   font-size: clamp(1.8rem, 4.4vw, 3.4rem);
-  font-weight: 650;
-  letter-spacing: 0.02em;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-loose);
   line-height: 0.9;
 }
 
 .name {
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
   margin-top: 6px;
   white-space: nowrap;
   overflow: hidden;
@@ -62,11 +62,11 @@
 
 .score {
   font-family: var(--font-display), sans-serif;
-  font-weight: 800;
+  font-weight: var(--weight-heavy);
   font-size: clamp(2rem, 5vw, 3.6rem);
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
+  letter-spacing: var(--tracking-loose);
   white-space: nowrap;
 }
 
@@ -86,15 +86,15 @@
 .pendingScore {
   color: var(--muted);
   font-size: 0.8em;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-caps);
 }
 
 .meta {
   margin-top: 10px;
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   color: var(--muted-2);
 }
 
@@ -112,11 +112,11 @@
   }
 
   .tag {
-    font-size: 1.5rem;
+    font-size: var(--text-title2);
   }
 
   .name {
-    font-size: 0.75rem;
+    font-size: var(--text-caption);
   }
 }
 

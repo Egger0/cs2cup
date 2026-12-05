@@ -13,9 +13,9 @@
 .views a {
   padding: 10px 15px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 .calendar,
@@ -23,7 +23,7 @@
 .eventGroup,
 .empty {
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
 
@@ -35,8 +35,8 @@
 .calendar h2,
 .events h2 {
   color: var(--muted);
-  font-size: 0.86rem;
-  font-weight: 750;
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-bold);
 }
 
 .dates,
@@ -54,7 +54,7 @@
 .dates a,
 .eventLinks a {
   min-height: 44px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--line);
   color: var(--ink);
 }
@@ -73,7 +73,7 @@
 .dates a span,
 .eventLinks small {
   color: var(--muted);
-  font-size: 0.77rem;
+  font-size: var(--text-caption);
 }
 
 .views a[aria-current],
@@ -121,13 +121,13 @@
   justify-content: space-between;
   gap: 8px;
   padding: 8px 10px;
-  font-size: 0.88rem;
-  font-weight: 700;
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-bold);
 }
 
 .eventLinks small {
   flex-shrink: 0;
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .day + .day {
@@ -136,8 +136,8 @@
 
 .day > h2 {
   padding: 0 4px 9px;
-  font-size: 1rem;
-  font-weight: 750;
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
 }
 
 .eventGroup {
@@ -153,8 +153,8 @@
   background: var(--accent-dim);
   padding: 9px 14px;
   color: var(--ink);
-  font-weight: 750;
-  font-size: 0.86rem;
+  font-weight: var(--weight-bold);
+  font-size: var(--text-subhead);
 }
 
 .rows {
@@ -182,15 +182,15 @@
 
 .kickoff time {
   color: var(--accent);
-  font-size: 1rem;
-  font-weight: 750;
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
 }
 
 .kickoff small,
 .stage,
 .versus {
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
 }
 
 .matchup {
@@ -198,8 +198,8 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 8px;
-  font-size: 0.93rem;
-  font-weight: 750;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-bold);
   overflow-wrap: anywhere;
 }
 
@@ -226,19 +226,19 @@
 .versus {
   grid-column: 2;
   grid-row: 1;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   white-space: nowrap;
 }
 
 .score {
   color: var(--ink);
-  font-size: 0.96rem;
+  font-size: var(--text-callout);
   font-variant-numeric: tabular-nums;
 }
 
 .live,
 .finished {
-  font-size: 0.8rem;
+  font-size: var(--text-footnote);
 }
 
 .live {
@@ -251,10 +251,10 @@
   width: 36px;
   height: 36px;
   place-items: center;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   background: #f3f3ee;
   color: #505550;
-  font-size: 0.7rem;
+  font-size: var(--text-caption);
 }
 
 .logo img {
@@ -279,7 +279,7 @@
   padding-inline: 4px;
   margin-top: 16px;
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: var(--text-footnote);
 }
 
 @media (max-width: 760px) {

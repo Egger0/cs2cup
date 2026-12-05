@@ -6,8 +6,8 @@
 
 .title {
   margin-bottom: 8px;
-  font-size: 1.0625rem;
-  font-weight: 650;
+  font-size: var(--text-headline);
+  font-weight: var(--weight-semibold);
 }
 
 .board {
@@ -29,7 +29,7 @@
   min-height: 44px;
   align-items: center;
   overflow: hidden;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -38,7 +38,7 @@
   color: var(--accent);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .score {
@@ -49,7 +49,7 @@
 .score small {
   margin-left: 4px;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 @media (hover: hover) {

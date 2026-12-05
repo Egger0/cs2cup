@@ -1,7 +1,7 @@
 .list {
   overflow: hidden;
   background: var(--surface);
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
 }
 
 .item {
@@ -34,7 +34,7 @@
   gap: 8px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .content {
@@ -46,30 +46,30 @@
   padding: 2px 7px;
   color: var(--accent);
   background: color-mix(in srgb, currentColor 12%, transparent);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  border-radius: 999px;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
+  border-radius: var(--radius-pill);
 }
 
 .title {
   color: var(--ink);
   font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
 }
 
 .summary {
   max-width: 62ch;
   margin-top: 6px;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   line-height: 1.6;
 }
 
 .arrow {
   justify-self: end;
   color: var(--muted-2);
-  font-size: 1.125rem;
+  font-size: var(--text-headline);
   line-height: 1;
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }

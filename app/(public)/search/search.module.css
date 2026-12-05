@@ -8,7 +8,7 @@
   color: var(--muted);
   background: var(--surface);
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   transition:
     border-color 180ms ease,
     box-shadow 180ms ease;
@@ -27,7 +27,7 @@
   background: none;
   border: 0;
   outline: 0;
-  font-size: 1.0625rem;
+  font-size: var(--text-headline);
 }
 
 .form input::-webkit-search-cancel-button {
@@ -40,9 +40,9 @@
   color: var(--button-ink);
   background: var(--ct);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .output {
@@ -53,7 +53,7 @@
 .count {
   margin-bottom: 8px;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 
 .results {
@@ -92,7 +92,7 @@
 
 .kind {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .identity {
@@ -103,8 +103,8 @@
 
 .title {
   overflow: hidden;
-  font-size: 1.0625rem;
-  font-weight: 620;
+  font-size: var(--text-headline);
+  font-weight: var(--weight-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -112,7 +112,7 @@
 .subtitle {
   overflow: hidden;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

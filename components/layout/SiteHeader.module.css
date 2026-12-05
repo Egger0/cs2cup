@@ -124,9 +124,9 @@
 .names {
   min-width: 0;
   overflow: hidden;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

@@ -65,7 +65,7 @@
   left: 50%;
   width: 20cqi;
   height: 3.6cqi;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgb(0 0 0 / 14%);
   box-shadow: inset 0 0.6cqi 1cqi rgb(0 0 0 / 25%);
   translate: -50% 0;
@@ -75,7 +75,7 @@
   display: flex;
   justify-content: space-between;
   font: 700 3.4cqi / 1 var(--font-body);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-caps);
 }
 
 .word {
@@ -85,7 +85,7 @@
   font:
     800 15cqi / 0.98 var(--font-display),
     sans-serif;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-tight);
   word-break: keep-all;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
@@ -101,18 +101,18 @@
 
 .holder strong {
   font-size: 7cqi;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   line-height: 1.15;
 }
 
 .tag {
   justify-self: start;
   padding: 0.8cqi 2.6cqi;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: #fff;
   background: var(--pass-ink);
   font: 700 3.4cqi / 1.4 var(--font-body);
-  letter-spacing: 0.05em;
+  letter-spacing: var(--tracking-caps);
 }
 
 .facts {
@@ -125,13 +125,13 @@
 .facts dt {
   color: rgb(0 0 0 / 50%);
   font: 3cqi / 1 var(--font-body);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-caps);
 }
 
 .facts dd {
   margin-top: 1.4cqi;
   font-size: 4.2cqi;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .stamp {
@@ -190,7 +190,7 @@
   border-top: 0.5cqi dashed rgb(0 0 0 / 22%);
   border-radius: 0 0 6cqi 6cqi;
   font: 700 3.2cqi / 1.2 var(--font-body);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-caps);
   transition:
     translate 700ms var(--spring),
     rotate 700ms var(--spring),
@@ -200,7 +200,7 @@
 .stub b {
   font-family: var(--font-body), sans-serif;
   font-size: 4cqi;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-wide);
 }
 
 button.stub {

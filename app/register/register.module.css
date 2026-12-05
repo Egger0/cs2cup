@@ -1,7 +1,7 @@
 .form small {
   color: #59615f;
-  font-size: 0.8125rem;
-  font-weight: 450;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-regular);
   line-height: 1.45;
 }
 
@@ -15,14 +15,14 @@
 .optional {
   margin-left: var(--space-1);
   color: #59615f;
-  font-size: 0.75rem;
-  font-weight: 400;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-regular);
 }
 
 .sectionTitle {
   margin: 0;
   color: var(--paper-ink);
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 .reason {
@@ -30,11 +30,11 @@
   min-width: 0;
   padding: 10px 14px;
   border: 1px solid #b0aca1;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: #fff;
   color: var(--paper-ink);
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--text-body);
   resize: vertical;
 }
 
@@ -58,7 +58,7 @@
 
 .after {
   color: #59615f;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   line-height: 1.5;
 }
 

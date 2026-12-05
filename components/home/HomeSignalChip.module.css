@@ -8,7 +8,7 @@
   width: min(420px, 100%);
   padding: 20px 22px 22px;
   border: 1px solid rgb(155 202 235 / 18%);
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   color: var(--space-ink);
   background: rgb(12 17 21 / 48%);
   box-shadow:
@@ -39,8 +39,8 @@
   color: var(--space-muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
 }
 .beacon {
   width: 6px;
@@ -76,7 +76,7 @@
   align-items: center;
   gap: 12px;
   font-size: clamp(1.25rem, 1.6vw, 1.5rem);
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
   line-height: 1.4;
 }
 .signalTitle svg {
@@ -92,15 +92,15 @@
 .signalAction {
   display: flex;
   min-height: 44px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   align-items: center;
   justify-content: space-between;
   padding: 0 16px;
   color: var(--space);
   background: var(--space-accent);
-  font-size: 0.875rem;
-  font-weight: 650;
-  letter-spacing: 0.04em;
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
   transition: background-color 180ms ease;
 }
 @media (hover: hover) {
@@ -118,14 +118,14 @@
   padding-top: 12px;
   border-top: 1px solid rgb(155 202 235 / 14%);
   color: var(--space-ink);
-  font-size: 0.9375rem;
+  font-size: var(--text-callout);
 }
 .latest small {
   color: var(--space-accent);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
 }
 .latest span {
   overflow: hidden;

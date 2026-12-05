@@ -39,8 +39,8 @@
 
 .meta small {
   color: #62635e;
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-loose);
 }
 
 .links {
@@ -78,9 +78,9 @@
 }
 
 .links strong {
-  font-size: 0.8125rem;
-  font-weight: 610;
-  letter-spacing: 0.05em;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
 }
 
 .links i {

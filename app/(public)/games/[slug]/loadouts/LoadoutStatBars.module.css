@@ -9,7 +9,7 @@
   grid-template-columns: 6.5em 1fr;
   align-items: center;
   gap: 12px;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .stat dt {
@@ -26,18 +26,18 @@
 
 .stat dd b {
   color: var(--ink);
-  font-weight: 620;
+  font-weight: var(--weight-semibold);
   text-align: end;
 }
 
 .stat dd b small {
   margin-inline-start: 2px;
   color: var(--muted);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
 }
 
 .stat dd i {
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   font-style: normal;
   text-align: end;
 }
@@ -68,7 +68,7 @@
   grid-template-columns: 1fr auto;
   gap: 8px;
   padding-bottom: 8px;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .stats[data-compact] dd {
@@ -78,7 +78,7 @@
 
 .stats[data-compact] dd b {
   grid-column: 1;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 
 .stats[data-compact] .bar {

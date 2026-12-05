@@ -15,7 +15,7 @@
   padding-inline: 16px;
   color: var(--muted);
   background: color-mix(in srgb, var(--ink) 6%, transparent);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 .search:focus-within,
 .select:focus-within {
@@ -30,14 +30,14 @@
   background: transparent;
   border: 0;
   outline: 0;
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 .search input::placeholder {
   color: var(--muted-2);
 }
 .select > span {
   flex: none;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
 }
 .select option {
   background: var(--surface);
@@ -64,7 +64,7 @@
   overflow-x: auto;
   padding: 3px;
   background: color-mix(in srgb, var(--ink) 6%, transparent);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   scrollbar-width: none;
 }
 .tabs a {
@@ -74,9 +74,9 @@
   align-items: center;
   padding-inline: 14px;
   color: var(--muted);
-  border-radius: 9px;
-  font-size: 0.875rem;
-  font-weight: 600;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-semibold);
 }
 .tabs a[aria-current] {
   color: var(--ink);
@@ -93,9 +93,9 @@
   color: var(--muted);
   background: transparent;
   border: 0;
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 600;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
 }
 .followed[aria-pressed='true'] {
@@ -109,7 +109,7 @@
   min-height: 1px;
   margin-block: 12px 4px;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
 }
 .grid {
   display: grid;
@@ -125,17 +125,17 @@
   padding: 56px 24px;
   text-align: center;
   background: var(--surface);
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
 }
 .empty > svg {
   color: var(--ct);
 }
 .empty h3 {
-  font-size: 1.25rem;
+  font-size: var(--text-title3);
 }
 .empty p {
   max-width: 48ch;
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   color: var(--muted);
 }
 .empty button {
@@ -147,7 +147,7 @@
   margin-top: 4px;
   padding: 10px 18px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--ct);
   background: var(--ct-dim);
   cursor: pointer;

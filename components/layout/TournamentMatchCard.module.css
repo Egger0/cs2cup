@@ -29,8 +29,8 @@
   color: var(--muted-2);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
-  letter-spacing: 0.02em;
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-loose);
   grid-column: 1 / -1;
   background: no-repeat linear-gradient(to right, var(--line-strong), rgb(241 239 232 / 0%));
 }
@@ -55,8 +55,8 @@
 .cardTag {
   color: var(--ink);
   font-family: var(--font-display), sans-serif;
-  font-size: 2.4rem;
-  font-weight: 650;
+  font-size: var(--text-display);
+  font-weight: var(--weight-semibold);
   line-height: 1.1;
   transition: color 180ms ease;
 }
@@ -70,7 +70,7 @@
 .cardName {
   overflow: hidden;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-subhead);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -80,8 +80,8 @@
   color: var(--ct);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
   text-align: center;
 }
 
@@ -104,8 +104,8 @@
   color: var(--muted-2);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-wide);
 }
 
 .scheduleLink:focus-visible {

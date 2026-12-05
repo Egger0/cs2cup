@@ -38,9 +38,9 @@
   align-items: center;
   gap: 12px;
   font-family: 'NLC Role Sans', var(--font-body);
-  font-size: 0.8125rem;
-  font-weight: 720;
-  letter-spacing: 0.06em;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-caps);
 }
 
 .brand img {
@@ -65,9 +65,9 @@
   color: var(--muted-2);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-caps);
 }
 
 .session {
@@ -75,7 +75,7 @@
   align-items: center;
   gap: 10px;
   color: var(--ops-blue-bright);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .session > span {
@@ -106,7 +106,7 @@
   background: transparent;
   color: #b4c2c7;
   cursor: pointer;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 @media (hover: hover) {
@@ -139,20 +139,20 @@
 .footer {
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-caps);
 }
 
 .event > span {
   color: var(--ops-blue);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .masthead h1 {
   margin-top: 8px;
   font-family: var(--font-display), 'NLC Role Sans', sans-serif;
   font-size: clamp(4.2rem, 12vw, 8.8rem);
-  font-weight: 690;
-  letter-spacing: -0.055em;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-display);
   line-height: 0.82;
 }
 
@@ -172,7 +172,7 @@
 .event p {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .footer {
@@ -184,7 +184,7 @@
   padding-top: 18px;
   border-top: 1px solid var(--ops-line);
   color: var(--muted-2);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 @keyframes ops-enter {
