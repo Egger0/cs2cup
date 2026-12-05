@@ -43,18 +43,14 @@
     visibility 0s;
 }
 .copy h1 {
-  font-family: 'NLC Serif', 'Songti SC', serif;
-  font-size: clamp(3.6rem, 8.2vw, 7.4rem);
-  font-weight: var(--weight-heavy);
-  letter-spacing: var(--tracking-display);
-  line-height: 0.94;
+  font-size: clamp(3.5rem, 7.4vw, 6rem);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.02;
   text-shadow: 0 2px 40px rgb(0 0 0 / 50%);
 }
 .copy h1 > span {
-  display: block;
-}
-.copy h1 > span + span {
-  margin-left: 0.62em;
+  display: inline-block;
 }
 .point {
   display: inline-block;
@@ -66,9 +62,8 @@
   box-shadow: 0 0 18px rgb(155 202 235 / 80%);
 }
 .tagline {
-  color: #c9d4d8;
-  font-size: var(--text-headline);
-  letter-spacing: var(--tracking-caps);
+  color: #a9b6bb;
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
 }
 .actions {
   display: flex;

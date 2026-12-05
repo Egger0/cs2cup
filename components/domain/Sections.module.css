@@ -35,11 +35,9 @@
   grid-column: 1;
   margin-top: 12px;
   color: var(--ink);
-  font-family:
-    'NLC Serif', 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
-  font-weight: var(--weight-heavy);
+  font-weight: var(--weight-light);
   letter-spacing: var(--tracking-tight);
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .pageTitle {

@@ -19,10 +19,9 @@
 .title {
   display: grid;
   justify-items: center;
-  font-family: 'NLC Serif', 'Songti SC', serif;
-  font-size: clamp(4.2rem, 14vw, 13rem);
-  font-weight: var(--weight-heavy);
-  letter-spacing: var(--tracking-display);
+  font-size: clamp(4rem, 13vw, 12rem);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-tighter);
   line-height: 1.02;
 }
 .line {
