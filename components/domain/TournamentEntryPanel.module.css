@@ -4,15 +4,12 @@
   gap: 16px;
   composes: emphasisSheet from '@/components/ui/Surface.module.css';
   padding-top: 22px;
-  border: 1px solid color-mix(in srgb, var(--ct) 26%, var(--line));
-  box-shadow: 0 12px 32px -24px rgb(17 18 16 / 20%);
 }
 .heading h2 {
   margin-top: 10px;
   font-size: var(--text-title2);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-tight);
-  line-height: 1.4;
+  letter-spacing: var(--tracking-tighter);
+  line-height: 1.5;
 }
 .capacity p {
   display: flex;
@@ -22,37 +19,31 @@
 .capacity strong {
   color: var(--ct);
   font:
-    var(--weight-semibold) 3rem/1 var(--font-display),
+    var(--weight-medium) 3rem/1 var(--font-display),
     sans-serif;
 }
 .capacity p > span {
   color: var(--muted);
-  font-family: var(--font-code), var(--font-body);
   font-size: var(--text-footnote);
 }
 .capacity progress {
   display: block;
   width: 100%;
-  height: 6px;
-  margin-block: 12px 10px;
+  height: 4px;
+  margin-block: 14px 10px;
   appearance: none;
   border: 0;
-  border-radius: var(--radius-pill);
-  overflow: hidden;
   background: var(--bg-2);
   color: var(--ct);
 }
 .capacity progress::-webkit-progress-bar {
   background: var(--bg-2);
-  border-radius: var(--radius-pill);
 }
 .capacity progress::-webkit-progress-value {
   background: var(--ct);
-  border-radius: var(--radius-pill);
 }
 .capacity progress::-moz-progress-bar {
   background: var(--ct);
-  border-radius: var(--radius-pill);
 }
 .capacity > span {
   font-size: var(--text-footnote);
@@ -60,31 +51,25 @@
 }
 .dates {
   display: grid;
-  gap: 12px;
-  padding-block: 14px;
-  border-block: 1px solid var(--line);
+  gap: 14px;
 }
 .dates > div {
   display: grid;
-  gap: 3px;
+  gap: 4px;
 }
 .dates dt {
-  font-family: var(--font-code), var(--font-body);
-  font-size: var(--text-caption);
-  letter-spacing: var(--tracking-wide);
+  font-size: var(--text-footnote);
   color: var(--muted-2);
 }
 .dates dd {
-  font-family: var(--font-code), var(--font-body);
-  font-variant-numeric: tabular-nums;
   font-size: var(--text-callout);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
 }
 .timezone {
-  margin-top: -6px;
+  margin-top: -8px;
   color: var(--muted);
   font-size: var(--text-caption);
-  line-height: 1.7;
+  line-height: 1.8;
 }
 .panel > a {
   min-height: 44px;
@@ -95,43 +80,39 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: -10px;
+  margin-top: -12px;
   color: var(--ct);
   font-size: var(--text-footnote);
-  font-weight: var(--weight-semibold);
 }
 .steps {
   border-top: 1px solid var(--line);
-  padding-top: 16px;
+  padding-top: 20px;
 }
 .steps summary {
   cursor: pointer;
   min-height: 44px;
   align-content: center;
   font-size: var(--text-subhead);
-  font-weight: var(--weight-semibold);
 }
 .steps ol {
   list-style: none;
   counter-reset: step;
   display: grid;
   gap: 16px;
-  margin-top: 16px;
+  margin-top: 20px;
 }
 .steps li {
   position: relative;
-  padding-left: 34px;
+  padding-left: 32px;
   counter-increment: step;
 }
 .steps li::before {
   content: counter(step, decimal-leading-zero);
   position: absolute;
-  top: 2px;
+  top: 3px;
   left: 0;
   color: var(--ct);
-  font-family: var(--font-code), var(--font-body);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-bold);
+  font: var(--text-caption) var(--font-body);
 }
 .steps a {
   display: inline-flex;

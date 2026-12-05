@@ -31,9 +31,7 @@ export function HomeSignalChip({
     >
       <p className={styles.signalMeta}>
         <i className={styles.beacon} aria-hidden="true" />
-        <span className={styles.season}>
-          {signal ? `S${String(signal.edition).padStart(2, '0')} // ${signal.season}` : 'NEXT UP'}
-        </span>
+        当前赛事 / {signal?.season ?? 'NEXT UP'}
         <span className={styles.state}>{signal?.statusLabel ?? '敬请期待'}</span>
       </p>
       <Link
@@ -46,8 +44,7 @@ export function HomeSignalChip({
             : '查看全部赛事'
         }
       >
-        <span>{signal?.title ?? '下一场，等你一起'}</span>
-        <Icon name="diagonal" size={16} />
+        {signal?.title ?? '下一场，等你一起'} <Icon name="diagonal" size={16} />
       </Link>
       <Link
         className={styles.signalAction}
@@ -64,7 +61,7 @@ export function HomeSignalChip({
         <Link href={`/news/${latest.slug}`} className={styles.latest}>
           <small>最新动态</small>
           <span>{latest.title}</span>
-          <Icon name="arrow" size={14} />
+          <Icon name="arrow" size={16} />
         </Link>
       ) : null}
     </aside>

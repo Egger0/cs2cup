@@ -1,36 +1,29 @@
 .panel {
   composes: sheet from '@/components/ui/Surface.module.css';
   padding-top: clamp(20px, 3vw, 28px);
-  border: 1px solid var(--line);
-  box-shadow: 0 1px 2px rgb(17 18 16 / 4%);
 }
 
 .header {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
+  gap: 20px;
 }
 
 .header h2 {
   color: var(--ink);
   font-size: var(--text-title3);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-tight);
 }
 
 .state {
   flex: 0 0 auto;
-  padding: 4px 12px;
-  border: 1px solid color-mix(in srgb, currentColor 26%, transparent);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, currentColor 10%, transparent);
   color: var(--muted);
-  font-family: var(--font-code), var(--font-body);
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-caption);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-wide);
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-loose);
 }
 
 .state[data-state='approved'] {
@@ -65,29 +58,26 @@
 .timeline {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--bg);
-  overflow: hidden;
+  margin-top: 26px;
+  border-block: 1px solid var(--line);
 }
 
 .timeline div {
   display: grid;
   gap: 6px;
-  padding: 14px 16px;
+  padding: 14px 16px 14px 0;
 }
 
 .timeline div + div {
+  padding-left: 16px;
   border-left: 1px solid var(--line);
 }
 
 .timeline small {
   color: var(--muted-2);
-  font-family: var(--font-code), var(--font-body);
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-caption);
-  letter-spacing: var(--tracking-wide);
+  font-size: var(--text-footnote);
 }
 
 .timeline strong {

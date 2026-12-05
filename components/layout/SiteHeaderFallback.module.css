@@ -11,35 +11,34 @@
 }
 
 .fallback summary:focus-visible {
-  outline-color: #7ec4f2;
+  outline-color: #8fc8fa;
 }
 
 .panel {
   position: absolute;
   z-index: 4;
-  top: calc(100% + 14px);
+  top: calc(100% + 17px);
   right: 0;
   width: min(420px, calc(100vw - 44px));
   max-height: calc(100dvh - 90px);
   overflow: auto;
-  color: #14161b;
+  color: #171817;
   background:
-    linear-gradient(90deg, rgba(12, 79, 138, 0.05) 1px, transparent 1px) 0 0 / 48px 100%,
-    #f6f4ef;
-  border: 1px solid rgba(20, 22, 27, 0.24);
-  border-radius: var(--radius-md);
-  box-shadow: 0 20px 52px rgba(7, 8, 11, 0.32);
+    linear-gradient(90deg, rgba(11, 77, 135, 0.055) 1px, transparent 1px) 0 0 / 48px 100%,
+    #f1efe8;
+  border: 1px solid #aaa69b;
+  box-shadow: 0 18px 50px rgba(5, 7, 12, 0.24);
 }
 
 .meta {
   display: grid;
   gap: 4px;
   padding: 14px 16px;
-  border-bottom: 1px solid rgba(20, 22, 27, 0.16);
+  border-bottom: 1px solid #aaa69b;
 }
 
 .meta small {
-  color: #5b616e;
+  color: #62635e;
   font-size: var(--text-caption);
   letter-spacing: var(--tracking-loose);
 }
@@ -51,7 +50,7 @@
 }
 
 .links li:nth-child(odd) {
-  border-right: 1px solid rgba(20, 22, 27, 0.12);
+  border-right: 1px solid #c8c4b9;
 }
 
 .links a {
@@ -59,21 +58,21 @@
   min-height: 44px;
   align-items: center;
   padding: 0 12px;
-  border-bottom: 1px solid rgba(20, 22, 27, 0.12);
+  border-bottom: 1px solid #c8c4b9;
 }
 
 .links a:focus-visible {
-  color: #f2efe8;
-  background: #0c0e13;
-  outline-color: #7ec4f2;
+  color: #f1efe8;
+  background: #171817;
+  outline-color: #6da5d3;
   outline-offset: -3px;
 }
 
 @media (hover: hover) {
   .links a:hover {
-    color: #f2efe8;
-    background: #0c0e13;
-    outline-color: #7ec4f2;
+    color: #f1efe8;
+    background: #171817;
+    outline-color: #6da5d3;
     outline-offset: -3px;
   }
 }
@@ -85,17 +84,17 @@
 }
 
 .links i {
-  color: #0c4f8a;
+  color: #0b4d87;
   font-style: normal;
 }
 
 .links a:focus-visible i {
-  color: #7ec4f2;
+  color: #8fc8fa;
 }
 
 @media (hover: hover) {
   .links a:hover i {
-    color: #7ec4f2;
+    color: #8fc8fa;
   }
 }
 

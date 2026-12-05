@@ -2,10 +2,10 @@
   position: sticky;
   top: var(--header-height);
   z-index: 20;
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  border-bottom: 1px solid var(--line);
-  -webkit-backdrop-filter: blur(20px) saturate(1.5);
-  backdrop-filter: blur(20px) saturate(1.5);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  border-bottom: 1px solid var(--line-strong);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
 }
 
 .row {
@@ -83,12 +83,16 @@
 }
 
 .count {
-  margin-left: 2px;
-  color: var(--ct);
-  font-family: var(--font-code), var(--font-body);
+  color: var(--muted-2);
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
   letter-spacing: var(--tracking-wide);
+}
+
+.count {
+  margin-left: 1px;
+  color: var(--ct);
 }
 
 @media (max-width: 640px) {

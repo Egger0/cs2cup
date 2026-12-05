@@ -12,7 +12,6 @@
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-subhead);
-  font-weight: var(--weight-medium);
   letter-spacing: var(--tracking-loose);
 }
 
@@ -29,14 +28,14 @@
   font-size: var(--text-body);
   width: 100%;
   min-height: 44px;
-  padding: 11px 14px;
+  padding: 11px 13px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 68%, transparent);
   transition:
     border-color 0.2s ease,
-    background-color 0.2s ease,
-    box-shadow 0.35s var(--spring);
+    background 0.2s ease,
+    box-shadow 0.5s var(--spring);
 }
 
 .control::placeholder {
@@ -48,7 +47,7 @@
   background: var(--surface);
   outline: 1px solid var(--accent);
   outline-offset: 0;
-  box-shadow: 0 0 0 4px var(--accent-dim);
+  box-shadow: 0 0 0 5px var(--accent-dim);
 }
 
 .invalid {

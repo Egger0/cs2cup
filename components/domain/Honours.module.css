@@ -1,55 +1,35 @@
 .wall {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
 }
 
 .entry {
   position: relative;
-  padding: 22px clamp(20px, 2.6vw, 30px) 24px;
+  padding: 22px clamp(20px, 3vw, 36px) 26px;
   overflow: hidden;
   color: inherit;
-  border: 1px solid var(--line);
   background: var(--surface);
   border-radius: var(--radius-lg);
-  box-shadow: 0 1px 2px rgb(17 18 16 / 4%);
-  transition:
-    background-color 160ms ease,
-    border-color 180ms ease,
-    transform 200ms var(--ease-out),
-    box-shadow 200ms ease;
-}
-
-.entry::before {
-  position: absolute;
-  top: 0;
-  left: 20px;
-  right: 20px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--honour), transparent 72%);
-  content: '';
-  opacity: 0.7;
+  transition: background-color 160ms ease;
 }
 
 .entry:focus-visible {
-  border-color: var(--ct);
   background: var(--ct-dim);
 }
 
 @media (hover: hover) {
   .entry:hover {
-    border-color: color-mix(in srgb, var(--honour) 52%, var(--line-strong));
-    box-shadow: 0 14px 30px -22px rgb(17 18 16 / 26%);
-    transform: translateY(-2px);
+    background: var(--ct-dim);
   }
 }
 
 .year {
   color: var(--muted-2);
   font-family: var(--font-display), sans-serif;
-  font-size: var(--text-title1);
+  font-size: var(--text-title2);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
   letter-spacing: var(--tracking-tight);
   line-height: 1;
 }
@@ -57,16 +37,14 @@
 .edition {
   margin-top: 6px;
   color: var(--muted);
-  font-family: var(--font-code), var(--font-body);
-  font-size: var(--text-caption);
-  letter-spacing: var(--tracking-wide);
+  font-size: var(--text-footnote);
 }
 
 .cup {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 20px;
 }
 
 .trophy {
@@ -78,8 +56,8 @@
 
 .champion {
   color: var(--ink);
-  font-size: clamp(1.2rem, 2vw, 1.55rem);
-  font-weight: var(--weight-bold);
+  font-size: clamp(1.2rem, 2.1vw, 1.6rem);
+  font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-tighter);
 }
 
@@ -91,27 +69,12 @@
 
 .note {
   margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: var(--text-footnote);
-  line-height: 1.55;
+  font-size: var(--text-subhead);
 }
 
 @media (max-width: 640px) {
   .wall {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .entry {
-    transition: none;
-  }
-
-  @media (hover: hover) {
-    .entry:hover {
-      transform: none;
-    }
   }
 }

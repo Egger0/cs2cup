@@ -4,8 +4,8 @@
   inset: 0;
   pointer-events: none;
   background:
-    var(--stars), radial-gradient(ellipse 75% 50% at 58% 36%, rgb(24 44 62 / 34%), transparent 70%),
-    radial-gradient(ellipse 55% 38% at 18% 82%, rgb(16 38 50 / 24%), transparent 70%), #06070a;
+    var(--stars), radial-gradient(ellipse 80% 55% at 62% 38%, rgb(28 51 66 / 42%), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 20% 80%, rgb(18 48 58 / 30%), transparent 70%), #06070a;
 }
 .star {
   position: absolute;
@@ -17,8 +17,8 @@
   border-radius: 50%;
   background: #e4f3ff;
   box-shadow:
-    0 0 10px 3px rgb(155 202 235 / 70%),
-    0 0 56px 18px rgb(36 119 185 / 28%);
+    0 0 10px 3px rgb(155 202 235 / 75%),
+    0 0 64px 20px rgb(36 119 185 / 32%);
   animation: breathe 2.6s ease-in-out infinite;
 }
 @keyframes breathe {

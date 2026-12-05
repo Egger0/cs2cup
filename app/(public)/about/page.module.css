@@ -30,11 +30,8 @@
 }
 
 .facts {
-  padding: 6px 22px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: 0 1px 2px rgb(17 18 16 / 4%);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .fact {
@@ -50,24 +47,21 @@
 }
 
 .factKey {
-  font-family: var(--font-code), var(--font-body);
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-caption);
+  font-size: var(--text-footnote);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
   color: var(--muted-2);
 }
 
 .factValue {
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
   text-align: right;
 }
 
 .roles {
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
+  border-top: 1px solid var(--line);
 }
 
 .role {
@@ -75,31 +69,23 @@
   grid-template-columns: minmax(126px, 180px) minmax(160px, 0.7fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(20px, 4vw, 56px);
-  min-height: 108px;
-  padding: 22px clamp(18px, 2.5vw, 28px);
-  border-bottom: 1px solid var(--line);
-  transition:
-    background-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.role:last-child {
-  border-bottom: 0;
+  min-height: 116px;
+  padding-block: 24px;
+  border-bottom: 1px solid var(--line-strong);
+  transition: background 0.24s ease;
 }
 
 @media (hover: hover) {
   .role:hover {
     background: var(--ct-dim);
-    box-shadow: inset 3px 0 0 var(--ct);
   }
 }
 
 .roleName {
-  font-family: var(--font-code), var(--font-body);
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-caption);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-caps);
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
   color: var(--accent);
 }
@@ -113,19 +99,13 @@
 .roleIntro {
   color: var(--muted);
   font-size: var(--text-subhead);
-  line-height: 1.65;
 }
 
 .join {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgb(155 202 235 / 22%);
-  border-radius: var(--radius-xl);
-  background:
-    linear-gradient(rgb(155 202 235 / 4%) 1px, transparent 1px) 0 0 / 40px 40px,
-    linear-gradient(90deg, rgb(155 202 235 / 4%) 1px, transparent 1px) 0 0 / 40px 40px,
-    radial-gradient(ellipse 55% 100% at 88% 0%, rgb(36 119 185 / 26%), transparent 70%),
-    #0b0d10;
+  border: 1px solid var(--line-strong);
+  background: #171817;
   color: #f1efe8;
   padding: clamp(28px, 4vw, 48px);
   display: flex;
@@ -139,9 +119,9 @@
   position: absolute;
   top: 0;
   left: clamp(28px, 4vw, 48px);
-  width: 64px;
-  height: 3px;
-  background: var(--space-accent);
+  width: 58px;
+  height: 4px;
+  background: #6da5d3;
   content: '';
 }
 
@@ -151,14 +131,14 @@
 
 .joinText h2 {
   color: #f1efe8;
-  font-family: 'NLC Serif', 'Songti SC', var(--font-heavy), var(--font-body);
+  font-family: var(--font-heavy), var(--font-body);
   font-weight: var(--weight-heavy);
-  font-size: clamp(1.45rem, 3vw, 2.15rem);
+  font-size: clamp(1.4rem, 3vw, 2rem);
   letter-spacing: var(--tracking-tight);
 }
 
 .joinText p {
-  color: rgb(241 239 232 / 72%);
+  color: rgba(241, 239, 232, 0.64);
   margin-top: 10px;
   max-width: 46ch;
 }
@@ -174,7 +154,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  font-family: var(--font-code), var(--font-body);
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-callout);
   color: #f1efe8;

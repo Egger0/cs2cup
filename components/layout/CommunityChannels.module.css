@@ -2,9 +2,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  justify-content: flex-end;
   gap: 10px;
-  margin-top: 2px;
+  margin-top: 12px;
 }
 
 .chip {
@@ -12,11 +11,11 @@
   min-height: 44px;
   align-items: center;
   gap: 8px;
-  padding: 8px 13px;
-  border: 1px solid rgb(242 239 232 / 16%);
+  padding: 8px 12px;
+  border: 1px solid rgba(241, 239, 232, 0.2);
   border-radius: var(--radius-md);
-  background: rgb(242 239 232 / 4%);
-  color: #c9d0dc;
+  background: transparent;
+  color: #b2b5ac;
   cursor: pointer;
   font:
     var(--weight-semibold) var(--text-caption) var(--font-body),
@@ -25,23 +24,18 @@
   text-decoration: none;
   transition:
     border-color 0.2s ease,
-    background-color 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s ease;
+    color 0.2s ease;
 }
 
 .chip:focus-visible {
   border-color: var(--ct);
-  background: rgb(126 196 242 / 10%);
-  color: #f2efe8;
+  color: #f1efe8;
 }
 
 @media (hover: hover) {
   .chip:hover {
     border-color: var(--ct);
-    background: rgb(126 196 242 / 10%);
-    color: #f2efe8;
-    transform: translateY(-1px);
+    color: #f1efe8;
   }
 }
 
@@ -65,11 +59,9 @@
 
 .chip small {
   padding-left: 8px;
-  border-left: 1px solid rgb(242 239 232 / 16%);
-  color: #f2efe8;
-  font:
-    var(--weight-semibold) var(--text-caption) var(--font-code),
-    var(--font-body);
+  border-left: 1px solid rgba(241, 239, 232, 0.2);
+  color: #f1efe8;
+  font: var(--weight-semibold) var(--text-caption) var(--font-body);
 }
 
 .qqControl {
@@ -95,17 +87,15 @@
 
 .qr {
   position: absolute;
-  z-index: 4;
+  z-index: 2;
   bottom: calc(100% + 10px);
   left: 50%;
   display: none;
   width: max-content;
   padding: 12px 12px 10px;
-  border: 1px solid rgb(20 22 27 / 14%);
   border-radius: var(--radius-md);
-  background: #f6f4ef;
-  color: #14161b;
-  box-shadow: 0 18px 40px rgb(0 0 0 / 48%);
+  background: #f1efe8;
+  color: #171817;
   font:
     var(--weight-semibold) var(--text-caption) var(--font-body),
     sans-serif;
@@ -117,12 +107,6 @@
   display: block;
   margin-bottom: 8px;
   border-radius: var(--radius-sm);
-}
-
-@media (max-width: 960px) {
-  .channels {
-    justify-content: flex-start;
-  }
 }
 
 @media (hover: hover) {

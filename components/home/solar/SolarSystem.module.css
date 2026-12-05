@@ -21,9 +21,9 @@
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 38%, rgb(6 7 10 / 74%), rgb(6 7 10 / 95%));
+  background: radial-gradient(ellipse at 50% 42%, rgb(6 7 10 / 62%), rgb(6 7 10 / 92%));
   opacity: 0;
-  transition: opacity 720ms ease;
+  transition: opacity 900ms ease;
 }
 :global(html[data-solar-chapter='far']) .veil {
   opacity: 1;
@@ -33,17 +33,6 @@
   z-index: 2;
   inset: 0;
   pointer-events: none;
-  transition:
-    opacity 320ms ease,
-    visibility 0s;
-}
-:global(html[data-solar-chapter='far']) .front,
-:global(body:has([data-solar-overlay]:not([data-solar-focus='overview']))) .front {
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 320ms ease,
-    visibility 0s linear 320ms;
 }
 .front canvas {
   position: absolute;
@@ -59,23 +48,18 @@
 }
 .anchors {
   position: absolute;
-  z-index: 2;
   inset: 0;
   pointer-events: none;
   transition:
-    opacity 420ms ease,
+    opacity 500ms ease,
     visibility 0s;
-}
-.overlay:not([data-solar-focus='overview']) .anchors {
-  right: calc(min(400px, 36vw) + var(--pad) + 20px);
-  overflow: hidden;
 }
 :global(html[data-solar-chapter='far']) .anchors {
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 420ms ease,
-    visibility 0s linear 420ms;
+    opacity 500ms ease,
+    visibility 0s linear 500ms;
 }
 :global(html[data-home-entry='intro']:not([data-solar-arrived]))
   .overlay:not([data-solar-fallback='true'])
@@ -89,38 +73,33 @@
   left: 0;
   display: grid;
   align-content: center;
-  gap: 3px;
+  gap: 5px;
   min-height: 44px;
-  max-width: 230px;
-  padding: 6px 10px;
-  color: var(--space-ink);
-  background: rgb(10 13 19 / 58%);
-  border: 1px solid rgb(155 202 235 / 16%);
-  border-radius: var(--radius-sm);
-  opacity: calc(0.45 + var(--depth, 1) * 0.55);
+  max-width: 240px;
+  padding: 6px 6px 6px 2px;
+  color: #f1efe8;
+  background: none;
+  border: 0;
+  opacity: calc(0.35 + var(--depth, 1) * 0.65);
   text-align: left;
-  text-shadow: 0 1px 10px rgb(0 0 0 / 80%);
+  text-shadow: 0 1px 14px rgb(0 0 0 / 80%);
   white-space: nowrap;
   cursor: pointer;
   pointer-events: auto;
   transform: translate(var(--sx, 50vw), var(--sy, 45vh));
   will-change: transform;
   transition:
-    opacity 220ms ease,
-    color 180ms ease,
-    border-color 180ms ease,
-    background-color 180ms ease;
+    opacity 240ms ease,
+    color 180ms ease;
 }
 .anchor > span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: var(--text-subhead);
+  font-size: var(--text-callout);
   font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-wide);
 }
 .anchor small {
-  color: var(--space-accent);
-  font-family: var(--font-code), monospace;
+  color: #9bcaeb;
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
   letter-spacing: var(--tracking-caps);
@@ -132,10 +111,8 @@
 }
 .anchor:focus-visible,
 .anchor[data-hovered='true'] {
-  z-index: 3;
+  z-index: 5;
   color: #fff;
-  background: rgb(14 19 28 / 88%);
-  border-color: var(--space-accent);
   opacity: 1;
 }
 .anchor[data-satellite='true'] > span:first-child {
@@ -145,24 +122,19 @@
 }
 .anchor[data-side='left'] {
   justify-items: end;
+  padding: 6px 2px 6px 6px;
   text-align: right;
 }
 .hint {
   position: absolute;
-  bottom: 24px;
+  bottom: 28px;
   left: var(--pad);
-  z-index: 6;
-  padding: 6px 12px;
-  border: 1px solid rgb(155 202 235 / 18%);
-  border-radius: var(--radius-pill);
-  background: rgb(10 13 19 / 76%);
-  color: rgb(241 239 232 / 80%);
-  font-family: var(--font-code), monospace;
+  color: rgb(241 239 232 / 72%);
   font-size: var(--text-caption);
-  letter-spacing: var(--tracking-wide);
+  letter-spacing: var(--tracking-caps);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 500ms ease;
+  transition: opacity 800ms ease;
   white-space: nowrap;
 }
 .hint[data-visible='true'] {
@@ -174,17 +146,18 @@
 .overlay[data-solar-fallback='true'] .anchors {
   display: none;
 }
-@media (max-width: 768px) {
-  .overlay:not([data-solar-focus='overview']) .anchors {
-    right: 0;
-    bottom: calc(
-      min(420px, 52svh) + var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + 22px
-    );
-  }
+@media (max-width: 700px) {
   .anchor > span:first-child {
     font-size: var(--text-footnote);
   }
+  .anchor small {
+    font-size: var(--text-caption);
+  }
   .hint {
+    bottom: 10px;
+    font-size: var(--text-caption);
+  }
+  .overlay:not([data-solar-focus='overview']) .hint {
     display: none;
   }
 }
@@ -198,7 +171,6 @@
     animation: none;
   }
   .veil,
-  .front,
   .anchor,
   .hint {
     transition: none;

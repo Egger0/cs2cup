@@ -8,63 +8,41 @@
   isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 14px 16px;
-  padding: 18px 20px;
-  border: 1px solid rgb(155 202 235 / 22%);
-  border-radius: var(--radius-lg);
-  background: rgb(12 16 22 / 80%);
-  backdrop-filter: blur(12px);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 8%),
-    0 20px 44px -24px rgb(0 0 0 / 75%);
+  gap: 16px;
   color: inherit;
-  transition:
-    border-color 180ms ease,
-    transform 200ms var(--ease-out),
-    background-color 180ms ease;
 }
 
 .card::before {
   position: absolute;
-  top: 0;
-  left: 20px;
-  right: 20px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--ct), rgb(155 202 235 / 0%));
+  z-index: -1;
+  inset: -48px -64px;
+  background: radial-gradient(closest-side, rgb(6 7 10 / 70%), rgb(6 7 10 / 0%));
   content: '';
   pointer-events: none;
-}
-
-@media (hover: hover) {
-  .card:hover {
-    border-color: rgb(155 202 235 / 52%);
-    background: rgb(16 22 30 / 88%);
-    transform: translateY(-2px);
-  }
 }
 
 .cardHead,
 .cardFoot {
   display: flex;
   justify-content: space-between;
-  align-items: center;
   gap: 12px;
   color: var(--muted-2);
-  font-family: var(--font-code), var(--font-body);
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-caption);
-  letter-spacing: var(--tracking-wide);
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-loose);
   grid-column: 1 / -1;
+  background: no-repeat linear-gradient(to right, var(--line-strong), rgb(241 239 232 / 0%));
 }
 
 .cardHead {
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgb(241 239 232 / 12%);
+  padding-bottom: 14px;
+  background-position: bottom;
+  background-size: 100% 1px;
 }
 
 .cardHead > :first-child {
   color: var(--ct);
-  font-weight: var(--weight-semibold);
 }
 
 .cardSide {
@@ -74,16 +52,12 @@
   padding: 4px 0;
 }
 
-.cardSide:nth-of-type(4) {
-  text-align: right;
-}
-
 .cardTag {
   color: var(--ink);
   font-family: var(--font-display), sans-serif;
   font-size: var(--text-display);
   font-weight: var(--weight-semibold);
-  line-height: 1.05;
+  line-height: 1.1;
   transition: color 180ms ease;
 }
 
@@ -96,29 +70,25 @@
 .cardName {
   overflow: hidden;
   color: var(--muted);
-  font-size: var(--text-footnote);
+  font-size: var(--text-subhead);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .cardVs {
   align-self: center;
-  padding: 4px 8px;
-  border: 1px solid rgb(155 202 235 / 26%);
-  border-radius: var(--radius-sm);
-  background: rgb(155 202 235 / 10%);
   color: var(--ct);
-  font-family: var(--font-code), var(--font-body);
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
-  font-weight: var(--weight-bold);
   letter-spacing: var(--tracking-caps);
   text-align: center;
 }
 
 .cardFoot {
-  padding-top: 12px;
-  border-top: 1px solid rgb(241 239 232 / 12%);
+  padding-top: 14px;
+  background-position: top;
+  background-size: 100% 1px;
 }
 
 .cardFoot > :last-child {
@@ -130,13 +100,12 @@
   min-height: 44px;
   align-items: center;
   justify-self: end;
-  padding-inline: 10px;
+  padding-inline: 8px;
   color: var(--muted-2);
-  font-family: var(--font-code), var(--font-body);
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-footnote);
   letter-spacing: var(--tracking-wide);
-  transition: color 160ms ease;
 }
 
 .scheduleLink:focus-visible {
@@ -149,22 +118,31 @@
   }
 }
 
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 @media (max-width: 980px) {
   .nextBlock {
     max-width: none;
   }
 }
 
+@media (max-width: 700px) {
+  .card::before {
+    inset: -32px calc(-1 * var(--pad));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .card,
-  .cardTag,
-  .scheduleLink {
-    transition: none;
+  .nextBlock {
+    animation: none;
   }
 
-  @media (hover: hover) {
-    .card:hover {
-      transform: none;
-    }
+  .cardTag {
+    transition: none;
   }
 }

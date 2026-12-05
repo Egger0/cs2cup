@@ -40,15 +40,14 @@ export function AccountPortal({
   return (
     <Link
       href={href}
+      aria-label={label}
       title={label}
       className={hidden ? `${styles.portal} ${styles.hidden}` : styles.portal}
-      data-signed-in={href !== '/login' || undefined}
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
       onClick={enter}
     >
-      <Icon name="user" size={16} />
-      <span className={styles.label}>{label}</span>
+      <Icon name="user" size={20} />
     </Link>
   )
 }
