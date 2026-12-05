@@ -102,70 +102,72 @@ export default async function ParticipantLoginPage({
       </section>
 
       <section className={bandStyles.passBand} aria-labelledby="passkey-action-title">
-        <header className={bandStyles.passHeader}>
-          <h2 id="passkey-action-title">登录</h2>
-          <p>登录后，继续填写报名或查看已保存的资料。</p>
-        </header>
+        <div className={bandStyles.authCard}>
+          <header className={bandStyles.passHeader}>
+            <h2 id="passkey-action-title">登录</h2>
+            <p>登录后，继续填写报名或查看已保存的资料。</p>
+          </header>
 
-        {entrySlug ? <RegistrationJourney slug={entrySlug} /> : null}
+          {entrySlug ? <RegistrationJourney slug={entrySlug} /> : null}
 
-        {notice ? (
-          <aside
-            className={noticeStyles.notice}
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            <strong>{notice.title}</strong>
-            <p>{notice.description}</p>
-          </aside>
-        ) : null}
+          {notice ? (
+            <aside
+              className={noticeStyles.notice}
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              <strong>{notice.title}</strong>
+              <p>{notice.description}</p>
+            </aside>
+          ) : null}
 
-        <div className={bandStyles.loginControl}>
-          <PasswordLoginForm
-            redirectKey={redirectKey}
-            tournamentSlug={tournamentSlug}
-            returnTo={unifiedReturnTo}
-            initialError={typeof params.error === 'string' ? params.error : undefined}
-          />
-          <div className={formStyles.alternative}>
-            <span>或</span>
-          </div>
-          {requiresLegacyReset ? (
-            <LegacySessionConflictRecovery destination={conflictDestination} />
-          ) : (
-            <OAuthSignIn
-              from="login"
+          <div className={bandStyles.loginControl}>
+            <PasswordLoginForm
               redirectKey={redirectKey}
               tournamentSlug={tournamentSlug}
               returnTo={unifiedReturnTo}
-              error={params.oauthError}
-              enableProviders={!params.reauth}
-              passkey={{ returnTo, unifiedReturnTo, redirectKey, tournamentSlug }}
+              initialError={typeof params.error === 'string' ? params.error : undefined}
             />
-          )}
-        </div>
+            <div className={formStyles.alternative}>
+              <span>或</span>
+            </div>
+            {requiresLegacyReset ? (
+              <LegacySessionConflictRecovery destination={conflictDestination} />
+            ) : (
+              <OAuthSignIn
+                from="login"
+                redirectKey={redirectKey}
+                tournamentSlug={tournamentSlug}
+                returnTo={unifiedReturnTo}
+                error={params.oauthError}
+                enableProviders={!params.reauth}
+                passkey={{ returnTo, unifiedReturnTo, redirectKey, tournamentSlug }}
+              />
+            )}
+          </div>
 
-        <footer className={bandStyles.passFooter}>
-          {!isStaffReturn ? (
+          <footer className={bandStyles.passFooter}>
+            {!isStaffReturn ? (
+              <Link
+                href={registrationAuthHref('register', entrySlug)}
+                className={formStyles.createLink}
+              >
+                还没有账号？创建账号 →
+              </Link>
+            ) : null}
+            {isStaffReturn ? <p>还没有工作权限？请联系本届赛事负责人确认授权。</p> : null}
             <Link
-              href={registrationAuthHref('register', entrySlug)}
-              className={formStyles.createLink}
+              href={entrySlug ? `/tournaments/${entrySlug}` : '/tournaments'}
+              className={bandStyles.backLink}
             >
-              还没有账号？创建账号 →
+              <span aria-hidden="true">←</span> 返回公开赛事
             </Link>
-          ) : null}
-          {isStaffReturn ? <p>还没有工作权限？请联系本届赛事负责人确认授权。</p> : null}
-          <Link
-            href={entrySlug ? `/tournaments/${entrySlug}` : '/tournaments'}
-            className={bandStyles.backLink}
-          >
-            <span aria-hidden="true">←</span> 返回公开赛事
-          </Link>
-          <Link href="/privacy" className={bandStyles.backLink}>
-            隐私政策
-          </Link>
-        </footer>
+            <Link href="/privacy" className={bandStyles.backLink}>
+              隐私政策
+            </Link>
+          </footer>
+        </div>
       </section>
     </main>
   )

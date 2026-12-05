@@ -1,6 +1,9 @@
 .dossier {
-  border: 1px solid var(--line-strong);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   background: var(--surface);
+  box-shadow: 0 1px 2px rgb(17 18 16 / 4%);
 }
 
 .fileHeader {
@@ -8,7 +11,8 @@
   align-items: baseline;
   gap: 6px 20px;
   padding: clamp(18px, 2.4vw, 26px);
-  border-bottom: 1px solid var(--line-strong);
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line);
 }
 
 .fileHeader h2 {

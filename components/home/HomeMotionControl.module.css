@@ -5,14 +5,20 @@
   height: 44px;
   place-items: center;
   color: var(--header-ink);
-  background: transparent;
-  border: 0;
+  background: rgb(11 15 22 / 64%);
+  border: 1px solid rgb(155 202 235 / 22%);
+  border-radius: var(--radius-pill);
   cursor: pointer;
-  transition: color 180ms ease;
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
 }
 @media (hover: hover) {
   .control:is(:hover, :focus-visible) {
     color: var(--header-accent);
+    border-color: var(--header-accent);
+    background: rgb(155 202 235 / 14%);
   }
 }
 .control:disabled {

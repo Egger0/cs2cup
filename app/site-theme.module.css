@@ -5,26 +5,27 @@
   --paper: var(--bg);
   display: flow-root;
   min-height: 100dvh;
-  --bg: light-dark(#f1efe8, #171817);
-  --bg-2: light-dark(#e9e6dc, #111210);
-  --surface: light-dark(#f7f5ee, #1f201e);
-  --surface-2: light-dark(#dfdcd2, #171817);
-  --line: light-dark(rgba(23, 24, 23, 0.15), rgba(241, 239, 232, 0.16));
-  --line-strong: light-dark(#aaa69b, rgba(241, 239, 232, 0.32));
-  --ink: light-dark(#171817, #f1efe8);
-  --muted: light-dark(#5f605a, #c0c1ba);
-  --muted-2: light-dark(#62645d, #b0b2ac);
-  --ct: light-dark(#0b4d87, #8fc8ef);
-  --ct-dim: light-dark(rgba(11, 77, 135, 0.1), rgba(143, 200, 239, 0.12));
+  --bg: light-dark(#f6f4ef, #0c0e13);
+  --bg-2: light-dark(#edeae2, #11151d);
+  --surface: light-dark(#ffffff, #151a24);
+  --surface-2: light-dark(#e6e2d8, #1c2230);
+  --line: light-dark(rgba(20, 22, 27, 0.12), rgba(242, 239, 232, 0.12));
+  --line-strong: light-dark(rgba(20, 22, 27, 0.28), rgba(242, 239, 232, 0.26));
+  --ink: light-dark(#14161b, #f2efe8);
+  --muted: light-dark(#4f5561, #a9b2c2);
+  --muted-2: light-dark(#5b616e, #8e99ac);
+  --ct: light-dark(#0c4f8a, #7ec4f2);
+  --ct-dim: light-dark(rgba(12, 79, 138, 0.09), rgba(126, 196, 242, 0.13));
   --t: var(--ct);
   --t-dim: var(--ct-dim);
   --accent: var(--ct);
   --accent-dim: var(--ct-dim);
-  --c4: light-dark(#b52b3b, #f0757b);
-  --danger-dim: light-dark(rgba(181, 43, 59, 0.12), rgba(240, 117, 123, 0.14));
-  --honour: light-dark(#8d661f, #d8b169);
-  --void: light-dark(#f7f5ee, #0b0c0b);
-  --button-ink: light-dark(#f1efe8, #171817);
+  --accent-strong: light-dark(#083863, #a7d8f8);
+  --c4: light-dark(#b92b3b, #f2747d);
+  --danger-dim: light-dark(rgba(185, 43, 59, 0.1), rgba(242, 116, 125, 0.14));
+  --honour: light-dark(#8a6219, #e5b96c);
+  --void: light-dark(#f8f7f3, #07080b);
+  --button-ink: light-dark(#f6f4ef, #07080b);
   --toast-ink: var(--ink);
   color: var(--ink);
   color-scheme: light dark;
@@ -40,51 +41,53 @@
 }
 
 .dark {
-  --bg: #171817;
-  --bg-2: #111210;
-  --surface: #1f201e;
-  --surface-2: #171817;
-  --line: rgba(241, 239, 232, 0.16);
-  --line-strong: rgba(241, 239, 232, 0.32);
-  --ink: #f1efe8;
-  --muted: #c0c1ba;
-  --muted-2: #b0b2ac;
-  --ct: #8fc8ef;
-  --ct-dim: rgba(143, 200, 239, 0.12);
+  --bg: #0c0e13;
+  --bg-2: #11151d;
+  --surface: #151a24;
+  --surface-2: #1c2230;
+  --line: rgba(242, 239, 232, 0.12);
+  --line-strong: rgba(242, 239, 232, 0.26);
+  --ink: #f2efe8;
+  --muted: #a9b2c2;
+  --muted-2: #8e99ac;
+  --ct: #7ec4f2;
+  --ct-dim: rgba(126, 196, 242, 0.13);
   --t: var(--ct);
   --t-dim: var(--ct-dim);
   --accent: var(--ct);
   --accent-dim: var(--ct-dim);
-  --c4: #f0757b;
-  --danger-dim: rgba(240, 117, 123, 0.14);
-  --honour: #d8b169;
-  --void: #0b0c0b;
-  --button-ink: #171817;
+  --accent-strong: #a7d8f8;
+  --c4: #f2747d;
+  --danger-dim: rgba(242, 116, 125, 0.14);
+  --honour: #e5b96c;
+  --void: #07080b;
+  --button-ink: #07080b;
   --toast-ink: var(--ink);
   color-scheme: dark;
 }
 
 .light {
-  --bg: #f1efe8;
-  --bg-2: #e9e6dc;
-  --surface: #f7f5ee;
-  --surface-2: #dfdcd2;
-  --line: rgba(23, 24, 23, 0.15);
-  --line-strong: #aaa69b;
-  --ink: #171817;
-  --muted: #5f605a;
-  --muted-2: #62645d;
-  --ct: #0b4d87;
-  --ct-dim: rgba(11, 77, 135, 0.1);
+  --bg: #f6f4ef;
+  --bg-2: #edeae2;
+  --surface: #ffffff;
+  --surface-2: #e6e2d8;
+  --line: rgba(20, 22, 27, 0.12);
+  --line-strong: rgba(20, 22, 27, 0.28);
+  --ink: #14161b;
+  --muted: #4f5561;
+  --muted-2: #5b616e;
+  --ct: #0c4f8a;
+  --ct-dim: rgba(12, 79, 138, 0.09);
   --t: var(--ct);
   --t-dim: var(--ct-dim);
   --accent: var(--ct);
   --accent-dim: var(--ct-dim);
-  --c4: #b52b3b;
-  --danger-dim: rgba(181, 43, 59, 0.12);
-  --honour: #8d661f;
-  --void: #f7f5ee;
-  --button-ink: #f1efe8;
+  --accent-strong: #083863;
+  --c4: #b92b3b;
+  --danger-dim: rgba(185, 43, 59, 0.1);
+  --honour: #8a6219;
+  --void: #f8f7f3;
+  --button-ink: #f6f4ef;
   --toast-ink: var(--ink);
   color-scheme: light;
 }
@@ -102,12 +105,12 @@
 }
 
 .theme:has(:global([data-solar-home])) {
-  background: #06070a;
+  background: #07080b;
 }
 
 .theme:has(:global([data-solar-home])) > footer {
-  background: transparent;
-  border-top-color: rgb(155 202 235 / 10%);
+  background: rgb(7 8 11 / 92%);
+  border-top-color: rgb(126 196 242 / 14%);
 }
 
 .theme :global([data-rise]) {

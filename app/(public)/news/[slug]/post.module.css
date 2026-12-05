@@ -1,7 +1,12 @@
 .articleGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  max-width: 760px;
+  max-width: 780px;
+  padding: clamp(22px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(17 18 16 / 4%);
 }
 
 .articleColumn {
@@ -14,19 +19,16 @@
   color: var(--ink);
   font-size: var(--text-body);
   line-height: 1.9;
+  margin-bottom: 32px;
 }
 
 .body p + p {
   margin-top: 20px;
 }
 
-.body {
-  margin-bottom: 32px;
-}
-
 .back {
-  margin-top: 48px;
-  padding-top: 24px;
+  margin-top: 40px;
+  padding-top: 20px;
   border-top: 1px solid var(--line);
 }
 
@@ -35,10 +37,12 @@
     color: var(--ct);
   }
 }
+
 .back a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  font-weight: var(--weight-semibold);
 }
 
 .shareBar {
@@ -47,7 +51,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 16px;
-  padding-bottom: 20px;
+  padding-bottom: 18px;
   margin-bottom: 24px;
-  border-bottom: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
 }

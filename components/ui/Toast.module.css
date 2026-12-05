@@ -31,16 +31,17 @@
 }
 
 .title {
-  font-family: var(--font-body);
+  font-family: var(--font-code), var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-wide);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
   color: var(--accent);
 }
 
 .message {
-  color: var(--toast-ink, #c3ccd9);
+  color: var(--toast-ink, #c9d0dc);
   font-size: var(--text-callout);
 }
 

@@ -75,17 +75,18 @@ export default async function HomePage() {
       <HomeHero
         signal={homeTournamentSignal(tournament)}
         stops={['club', ...games.map(game => game.slug)]}
+        games={games}
         current={tournament ? `event-${tournament.slug}` : null}
         latest={posts[0] ? { slug: posts[0].slug, title: posts[0].title } : null}
       />
       <HomeScenes />
       <HomeReveal />
+      <HomeHub tournament={tournament} posts={posts} upcoming={upcoming} games={games} />
       <HomeStatement
         games={games}
         photo={photos.find(photo => photo.width > photo.height) ?? photos[0] ?? null}
       />
       <HomeWall photos={photos} tournaments={tournaments} />
-      <HomeHub tournament={tournament} posts={posts} upcoming={upcoming} />
       <HomeEvidence slug={tournament?.slug} />
     </>
   )

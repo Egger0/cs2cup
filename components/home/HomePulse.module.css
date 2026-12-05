@@ -1,162 +1,186 @@
 .pulse {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
-  gap: clamp(20px, 3vw, 40px);
-  margin-top: var(--space-6);
+  grid-template-columns: minmax(0, 1.75fr) minmax(290px, 1fr);
+  gap: 20px;
+  margin-top: 24px;
 }
-
-.pulse header {
+.pulse:not(:has(.news)) {
+  grid-template-columns: 1fr;
+}
+.news,
+.matches {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid rgb(155 202 235 / 16%);
+  border-radius: var(--radius-lg);
+  background: rgb(11 15 22 / 76%);
+}
+.panelHead {
   display: flex;
   min-height: 44px;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgb(155 202 235 / 12%);
 }
-
-.pulse h3 {
+.eyebrow {
+  display: block;
+  color: var(--space-accent);
+  font-family: var(--font-code), monospace;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caps);
+}
+.panelHead h3 {
+  margin-top: 2px;
   color: var(--space-ink);
   font-size: var(--text-headline);
   font-weight: var(--weight-semibold);
 }
-
-.pulse header a {
+.more {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: var(--space-accent);
   font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-wide);
 }
-
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
 }
-
 .card,
-.matches li a {
-  border: 1px solid rgb(155 202 235 / 16%);
-  background: rgb(12 17 21 / 48%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
+.matchRow,
+.channelRow {
+  border: 1px solid rgb(155 202 235 / 14%);
+  background: rgb(15 20 29 / 84%);
+  border-radius: var(--radius-md);
   transition:
-    border-color 200ms ease,
-    background-color 200ms ease,
-    scale 420ms var(--spring);
+    border-color 180ms ease,
+    background-color 180ms ease;
 }
-
 .card {
   position: relative;
   display: grid;
   grid-template-rows: auto auto 1fr;
-  gap: 10px;
-  min-height: 180px;
-  padding: 20px 20px 22px;
-  border-radius: var(--radius-lg);
+  gap: 8px;
+  min-height: 164px;
+  padding: 16px;
 }
-
 .card time {
   color: var(--space-muted);
+  font-family: var(--font-code), monospace;
   font-size: var(--text-caption);
 }
-
 .card strong {
   padding-right: 20px;
   color: var(--space-ink);
-  font-size: var(--text-headline);
+  font-size: var(--text-body);
   font-weight: var(--weight-semibold);
-  line-height: 1.4;
+  line-height: 1.45;
 }
-
 .card p {
   display: -webkit-box;
   overflow: hidden;
   color: var(--space-muted);
-  font-size: var(--text-subhead);
-  line-height: 1.65;
+  font-size: var(--text-footnote);
+  line-height: 1.6;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
-
 .card svg {
   position: absolute;
-  top: 20px;
-  right: 18px;
+  top: 16px;
+  right: 14px;
   color: var(--space-accent);
 }
-
-.matches ol {
+.list {
   display: grid;
   gap: 10px;
   list-style: none;
 }
-
-.matches li a {
+.matchRow,
+.channelRow {
+  position: relative;
   display: grid;
-  gap: 6px;
+  gap: 4px;
   min-height: 44px;
-  padding: 14px 18px;
-  border-radius: var(--radius-lg);
+  padding: 13px 16px;
 }
-
 .round {
   color: var(--space-accent);
+  font-family: var(--font-code), monospace;
   font-size: var(--text-caption);
   letter-spacing: var(--tracking-wide);
 }
-
+.channelRow strong {
+  padding-right: 20px;
+  color: var(--space-ink);
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-semibold);
+}
+.channelRow span:last-of-type {
+  color: var(--space-muted);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+}
+.channelRow svg {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  color: var(--space-accent);
+}
 .teams {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
   overflow: hidden;
   color: var(--space-ink);
-  font-size: var(--text-body);
+  font-size: var(--text-subhead);
   white-space: nowrap;
 }
-
 .teams b {
   overflow: hidden;
   font-weight: var(--weight-semibold);
   text-overflow: ellipsis;
 }
-
 .teams i {
   color: var(--space-muted);
   font-size: var(--text-caption);
   font-style: normal;
 }
-
-.matches time {
+.matchRow time {
   color: var(--space-muted);
-  font-size: var(--text-footnote);
+  font-family: var(--font-code), monospace;
+  font-size: var(--text-caption);
 }
-
 @media (hover: hover) {
   .card:is(:hover, :focus-visible),
-  .matches li a:is(:hover, :focus-visible) {
+  .matchRow:is(:hover, :focus-visible),
+  .channelRow:is(:hover, :focus-visible) {
     border-color: rgb(155 202 235 / 42%);
-    background: rgb(18 26 32 / 62%);
+    background: rgb(20 27 39 / 94%);
   }
 }
-
-.card:active,
-.matches li a:active {
-  scale: 0.98;
-  transition-duration: 90ms;
-}
-
-@media (max-width: 860px) {
+@media (max-width: 960px) {
   .pulse {
     grid-template-columns: 1fr;
   }
 }
-
+@media (max-width: 640px) {
+  .news,
+  .matches {
+    padding: 16px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .matches li a {
+  .matchRow,
+  .channelRow {
     transition: none;
   }
 }

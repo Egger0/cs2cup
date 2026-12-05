@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { transitionTo } from '@/components/layout/view-transition'
 import type { SolarData } from './system'
 import styles from './SolarPanel.module.css'
+import sections from './SolarPanelSections.module.css'
 
 const statuses: Record<string, string> = {
   registration: '报名中',
@@ -52,7 +53,7 @@ export function SolarPanel({
               <br />
               四种上场方式。
             </h2>
-            <div className={styles.roles}>
+            <div className={sections.roles}>
               {roles.map(([symbol, name, copy]) => (
                 <Link key={symbol} href="/about#join">
                   <strong>{symbol}</strong>
@@ -112,8 +113,8 @@ export function SolarPanel({
               {statuses[event.status]}
               {event.id === data.currentId ? ' / 当前赛事' : ''}
             </p>
-            {event.championName && <p className={styles.champion}>冠军 / {event.championName}</p>}
-            <div className={styles.eventLinks}>
+            {event.championName && <p className={sections.champion}>冠军 / {event.championName}</p>}
+            <div className={sections.eventLinks}>
               {[
                 ['register', '报名'],
                 ['schedule', '赛程'],
@@ -126,7 +127,7 @@ export function SolarPanel({
               ))}
             </div>
             {event.status === 'running' && (
-              <div className={styles.bracket} aria-label="八强汇合至冠军">
+              <div className={sections.bracket} aria-label="八强汇合至冠军">
                 {['08', '04', '02', '01'].map(value => (
                   <span key={value}>{value}</span>
                 ))}

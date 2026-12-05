@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.7fr);
   align-items: start;
-  gap: clamp(20px, 3vw, 40px);
+  gap: clamp(20px, 3vw, 36px);
 }
 
 .column {
@@ -13,6 +13,8 @@
 .profile {
   composes: sheet from '@/components/ui/Surface.module.css';
   padding-top: clamp(20px, 3vw, 28px);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgb(17 18 16 / 4%);
 }
 
 .security {
@@ -23,12 +25,12 @@
 .security h2 {
   color: var(--ink);
   font-size: var(--text-title3);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
   letter-spacing: var(--tracking-tight);
 }
 
 .rows {
-  margin-top: 20px;
+  margin-top: 18px;
   border-top: 1px solid var(--line);
 }
 
@@ -63,6 +65,8 @@
 
 .security .rows dd {
   justify-content: flex-end;
+  font-family: var(--font-code), var(--font-body);
+  font-size: var(--text-subhead);
   font-weight: var(--weight-semibold);
 }
 
@@ -74,6 +78,7 @@
   display: inline-flex;
   min-height: 44px;
   align-items: center;
+  margin-top: 8px;
   color: var(--accent);
   font-size: var(--text-callout);
   font-weight: var(--weight-semibold);
@@ -91,12 +96,13 @@
 .rows dd button {
   min-height: 44px;
   padding: 7px 18px;
-  border: 0;
+  border: 1px solid var(--line);
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  background: var(--bg);
   color: var(--ink);
   cursor: pointer;
   font-size: var(--text-subhead);
+  font-weight: var(--weight-semibold);
   transition:
     background 0.2s ease,
     border-color 0.2s ease,
@@ -133,13 +139,13 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   outline: none;
-  background: color-mix(in srgb, var(--surface) 68%, transparent);
+  background: var(--bg);
   font-size: var(--text-body);
 }
 
 .rows dd form input:focus {
   border-color: var(--accent);
-  outline: 1px solid var(--accent);
+  box-shadow: 0 0 0 3px var(--ct-dim);
 }
 
 .rows dd form > div {

@@ -1,7 +1,10 @@
 .ledger {
   composes: sheet from '@/components/ui/Surface.module.css';
   margin-top: 12px;
-  border-bottom: 1px solid var(--line-strong);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgb(17 18 16 / 4%);
 }
 
 .dayGroup + .dayGroup {
@@ -14,15 +17,16 @@
   justify-content: space-between;
   min-height: 44px;
   gap: 16px;
-  padding: 8px 16px;
+  padding: 10px 18px;
+  background: var(--bg-2);
   border-bottom: 1px solid var(--line);
 }
 
 .dayTitle,
 .dayCount {
-  font-family: var(--font-body);
+  font-family: var(--font-code), var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-semibold);
 }
 
 .dayTitle {
@@ -46,6 +50,7 @@
   composes: sheet from '@/components/ui/Surface.module.css';
   margin-top: 12px;
   padding-block: 28px;
+  border: 1px solid var(--line);
   color: var(--muted);
 }
 
@@ -53,15 +58,16 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding-inline: 12px;
-  border: 0;
+  padding-inline: 14px;
+  border: 1px solid color-mix(in srgb, var(--ct) 35%, transparent);
   border-radius: var(--radius-pill);
-  font-family: var(--font-body);
+  font-family: var(--font-code), var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-caps);
   color: var(--ct);
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  background: var(--ct-dim);
 }
 
 @media (max-width: 420px) {

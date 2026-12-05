@@ -7,12 +7,12 @@
 }
 .detail {
   display: none;
-  max-width: 230px;
-  margin-top: 6px;
+  max-width: 220px;
+  margin-top: 4px;
   color: #c9d7dd;
-  font-size: var(--text-footnote);
+  font-size: var(--text-caption);
   letter-spacing: var(--tracking-loose);
-  line-height: 1.6;
+  line-height: 1.55;
   white-space: normal;
 }
 .anchor[data-hovered='true'] .detail {
@@ -53,51 +53,50 @@
 }
 .anchor::before {
   top: 50%;
-  left: -24px;
-  width: 22px;
+  left: -22px;
+  width: 20px;
   height: 1px;
-  background: linear-gradient(90deg, #9bcaeb, rgb(155 202 235 / 18%));
+  background: linear-gradient(90deg, var(--space-accent), rgb(155 202 235 / 22%));
 }
 .anchor::after {
   top: calc(50% - 2.5px);
-  left: -27px;
+  left: -25px;
   width: 5px;
   height: 5px;
-  background: #9bcaeb;
-  box-shadow: 0 0 10px rgb(155 202 235 / 70%);
+  background: var(--space-accent);
 }
 .anchor[data-side='left']::before {
-  right: -24px;
+  right: -22px;
   left: auto;
-  background: linear-gradient(270deg, #9bcaeb, rgb(155 202 235 / 18%));
+  background: linear-gradient(270deg, var(--space-accent), rgb(155 202 235 / 22%));
 }
 .anchor[data-side='left']::after {
-  right: -27px;
+  right: -25px;
   left: auto;
 }
 .anchor[data-side='below']::before,
 .anchor[data-side='above']::before {
   left: calc(50% - 0.5px);
   width: 1px;
-  height: 22px;
+  height: 20px;
 }
 .anchor[data-side='below']::after,
 .anchor[data-side='above']::after {
   left: calc(50% - 2.5px);
 }
 .anchor[data-side='below']::before {
-  top: -24px;
-  background: linear-gradient(180deg, #9bcaeb, rgb(155 202 235 / 18%));
+  top: -22px;
+  background: linear-gradient(180deg, var(--space-accent), rgb(155 202 235 / 22%));
 }
 .anchor[data-side='below']::after {
-  top: -27px;
+  top: -25px;
 }
 .anchor[data-side='above']::before {
   top: auto;
-  bottom: -24px;
-  background: linear-gradient(0deg, #9bcaeb, rgb(155 202 235 / 18%));
+  bottom: -22px;
+  background: linear-gradient(0deg, var(--space-accent), rgb(155 202 235 / 22%));
 }
 .anchor[data-side='above']::after {
   top: auto;
-  bottom: -27px;
+  bottom: -25px;
 }

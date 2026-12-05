@@ -5,10 +5,11 @@
   gap: clamp(16px, 3vw, 40px);
   composes: sheet from '@/components/ui/Surface.module.css';
   padding: clamp(22px, 3.5vw, 40px) clamp(18px, 3vw, 36px);
-  border-bottom: 1px solid var(--line-strong);
+  border: 1px solid var(--line-strong);
   background:
-    linear-gradient(90deg, var(--ct-dim), transparent 42%),
-    linear-gradient(270deg, var(--t-dim), transparent 42%);
+    linear-gradient(90deg, var(--ct-dim), transparent 40%),
+    linear-gradient(270deg, var(--t-dim), transparent 40%), var(--surface);
+  box-shadow: 0 12px 32px -24px rgb(17 18 16 / 18%);
   animation: versusEnter 420ms var(--ease-out) both;
 }
 
@@ -21,9 +22,10 @@
 }
 
 .role {
-  font-family: var(--font-body);
+  font-family: var(--font-code), var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
@@ -43,7 +45,7 @@
   font-size: clamp(1.8rem, 4.4vw, 3.4rem);
   font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-loose);
-  line-height: 0.9;
+  line-height: 0.92;
 }
 
 .name {
@@ -91,7 +93,7 @@
 
 .meta {
   margin-top: 10px;
-  font-family: var(--font-body);
+  font-family: var(--font-code), var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
   letter-spacing: var(--tracking-caps);
