@@ -38,7 +38,8 @@
     background-image: url('/models/solar-portrait.webp');
   }
 }
-:global(body:has([data-solar-ready='true'])) .still {
+:global(body:has([data-solar-ready='true'])) .still,
+:global(html[data-solar-gone]) .still {
   opacity: 0;
 }
 @media (max-width: 700px) {

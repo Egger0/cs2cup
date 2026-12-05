@@ -117,7 +117,7 @@ export async function startSolar(
   }
   const draw = (now: number) => {
     frame = 0
-    if (disposed || document.hidden) {
+    if (disposed || document.hidden || 'solarGone' in document.documentElement.dataset) {
       looping = false
       return
     }
@@ -200,7 +200,7 @@ export async function startSolar(
   const motion = new MutationObserver(synchronize)
   motion.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['data-home-effects'],
+    attributeFilter: ['data-home-effects', 'data-solar-gone'],
   })
   const size = new ResizeObserver(resize)
   size.observe(host)

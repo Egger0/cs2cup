@@ -28,6 +28,13 @@
 :global(html[data-solar-chapter='far']) .veil {
   opacity: 1;
 }
+:global(html[data-solar-gone]) :is(.stage, .veil) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 600ms ease,
+    visibility 0s linear 600ms;
+}
 .front {
   position: fixed;
   z-index: 2;
