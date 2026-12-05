@@ -81,7 +81,6 @@ export default async function HomePage() {
       <HomeScenes />
       <HomeReveal />
       <HomeStatement
-        games={games}
         photo={photos.find(photo => photo.width > photo.height) ?? photos[0] ?? null}
       />
       <HomeWall photos={photos} tournaments={tournaments} />
