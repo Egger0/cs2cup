@@ -79,6 +79,11 @@
   font-weight: var(--weight-semibold);
   line-height: 1.4;
 }
+.signalTitle span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .signalTitle svg {
   flex: none;
   color: var(--space-accent);

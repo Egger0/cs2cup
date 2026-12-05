@@ -44,7 +44,8 @@ export function HomeSignalChip({
             : '查看全部赛事'
         }
       >
-        {signal?.title ?? '下一场，等你一起'} <Icon name="diagonal" size={16} />
+        <span>{signal?.title ?? '下一场，等你一起'}</span>
+        <Icon name="diagonal" size={16} />
       </Link>
       <Link
         className={styles.signalAction}
