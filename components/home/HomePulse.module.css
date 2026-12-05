@@ -87,13 +87,14 @@
   color: var(--space-accent);
 }
 
-.matches ol {
+.matches :is(ol, ul) {
   display: grid;
   gap: 10px;
   list-style: none;
 }
 
 .matches li a {
+  position: relative;
   display: grid;
   gap: 6px;
   min-height: 44px;
@@ -129,9 +130,23 @@
   font-style: normal;
 }
 
-.matches time {
+.matches time,
+.note {
   color: var(--space-muted);
   font-size: var(--text-footnote);
+}
+
+.matches strong {
+  color: var(--space-ink);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+}
+
+.matches li a > svg {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  color: var(--space-accent);
 }
 
 @media (hover: hover) {

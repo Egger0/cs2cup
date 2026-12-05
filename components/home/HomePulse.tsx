@@ -13,8 +13,13 @@ export interface UpcomingMatch {
   at: string
 }
 
+const SHORTCUTS = [
+  { href: '/pro-matches', title: '职业赛程', note: '追踪国际大赛比分，参与星尘预测。' },
+  { href: '/games', title: '社团项目', note: '在办项目、赛规与历届荣誉。' },
+  { href: '/account', title: '我的账号', note: '社团身份、安全设置与个人主页。' },
+]
+
 export function HomePulse({ posts, upcoming }: { posts: Post[]; upcoming: UpcomingMatch[] }) {
-  if (!posts.length && !upcoming.length) return null
   return (
     <div className={styles.pulse} data-home-reveal="group">
       {posts.length ? (
@@ -60,7 +65,24 @@ export function HomePulse({ posts, upcoming }: { posts: Post[]; upcoming: Upcomi
             ))}
           </ol>
         </section>
-      ) : null}
+      ) : (
+        <section className={styles.matches} aria-labelledby="pulse-shortcuts">
+          <header>
+            <h3 id="pulse-shortcuts">快捷入口</h3>
+          </header>
+          <ul>
+            {SHORTCUTS.map(item => (
+              <li key={item.href}>
+                <Link href={item.href}>
+                  <strong>{item.title}</strong>
+                  <span className={styles.note}>{item.note}</span>
+                  <Icon name="diagonal" size={16} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   )
 }
