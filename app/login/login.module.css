@@ -23,38 +23,7 @@
   padding: calc(clamp(20px, 3.4vw, 36px) + env(safe-area-inset-top, 0px)) var(--auth-gutter)
     clamp(26px, 4vw, 42px);
   background:
-    radial-gradient(ellipse 60% 55% at 78% 14%, rgb(36 119 185 / 22%), transparent 70%),
-    var(--stars), var(--door);
-}
-
-.vestibule::before {
-  position: absolute;
-  z-index: 0;
-  right: max(-190px, calc(50% - 660px));
-  top: 14%;
-  width: clamp(320px, 55vw, 760px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 24%, #22323f, #0b1015 48%, #06070a 72%);
-  box-shadow:
-    inset 18px 12px 46px -14px #b8dbf4,
-    inset 2px 2px 4px -2px rgb(255 255 255 / 55%),
-    0 0 120px 8px rgb(74 163 223 / 20%);
-  content: '';
-  pointer-events: none;
-}
-
-.vestibule::after {
-  position: absolute;
-  z-index: 3;
-  inset: auto 0 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent 5%, #cfe8f8 55%, transparent 97%);
-  box-shadow:
-    0 0 24px 2px rgb(155 202 235 / 55%),
-    0 0 90px 18px rgb(74 163 223 / 22%);
-  content: '';
-  pointer-events: none;
+    radial-gradient(ellipse 60% 90% at 85% 0%, rgb(155 202 235 / 12%), transparent 70%), var(--door);
 }
 
 .brandline,
@@ -93,10 +62,9 @@
 
 .hero h1 {
   max-width: 16ch;
-  font-family: 'NLC Serif', 'Songti SC', serif;
   font-size: clamp(2.125rem, 3.5vw, 3rem);
-  font-weight: var(--weight-heavy);
-  letter-spacing: var(--tracking-tighter);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-tight);
   line-height: 1.12;
   text-shadow: 0 12px 60px rgb(0 0 0 / 55%);
 }

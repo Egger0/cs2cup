@@ -7,9 +7,6 @@
   align-items: center;
   gap: 6px;
 }
-.stop {
-  color: var(--ct);
-}
 .featured {
   margin-bottom: 64px;
 }

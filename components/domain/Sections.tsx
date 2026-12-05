@@ -45,16 +45,17 @@ export function PageMasthead({
       style={tone ? ({ '--tone': tone } as CSSProperties) : undefined}
     >
       <div className={arrival.sky} aria-hidden="true" />
-      <div className={art ? arrival.art : arrival.limb} aria-hidden="true">
-        {art}
-      </div>
+      {art ? (
+        <div className={arrival.art} aria-hidden="true">
+          {art}
+        </div>
+      ) : null}
       <div className={`wrap ${theme.dark} ${arrival.copy}`}>
         {meta ? <span className={arrival.meta}>{meta}</span> : null}
         <h1 className={arrival.title}>{scriptRuns(title)}</h1>
         {lede ? <p className={arrival.lede}>{lede}</p> : null}
         {children ? <div className={arrival.aside}>{children}</div> : null}
       </div>
-      <div className={arrival.horizon} aria-hidden="true" />
     </header>
   )
 }

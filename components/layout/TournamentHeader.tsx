@@ -82,7 +82,6 @@ export function TournamentHeader({
         data-arrival
       >
         <span className={styles.sky} aria-hidden />
-        <span className={styles.moon} aria-hidden />
 
         <div className={`wrap ${styles.inner}`}>
           <div className={styles.split}>
@@ -176,7 +175,6 @@ export function TournamentHeader({
             ) : null}
           </div>
         </div>
-        <span className={styles.horizon} aria-hidden />
       </header>
     </>
   )

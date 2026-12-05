@@ -33,11 +33,7 @@ export default async function TournamentsPage({
   return (
     <>
       <PageMasthead
-        title={
-          <>
-            赛事大厅<span className={styles.stop}>。</span>
-          </>
-        }
+        title="赛事大厅"
         lede="找到下一场比赛，和队友一起为热爱上场。"
         density="compact"
       >
