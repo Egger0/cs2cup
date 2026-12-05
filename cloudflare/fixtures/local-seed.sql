@@ -1,8 +1,14 @@
 INSERT OR IGNORE INTO game (
   id, slug, name, name_en, accent_color, tagline, description, format_note, sort_order
 ) VALUES (
-  1, 'cs2', '反恐精英 2', 'Counter-Strike 2', '#f59e0b',
+  1, 'CS2', '反恐精英 2', 'Counter-Strike 2', NULL,
   '校内竞技，从这里开场。', '面向校内玩家的团队竞技项目。', '5v5 · MR12', 1
+), (
+  2, 'VALORANT', '无畏契约', 'VALORANT', NULL,
+  '技能与枪法，一起较量。', '五人战术射击项目。', '5v5 · 13 胜制', 2
+), (
+  3, 'Delta', '三角洲行动', 'Delta Force', NULL,
+  '撤离之前，先活下来。', '搜打撤玩法项目。', '三人小队', 3
 );
 
 INSERT OR IGNORE INTO tournament (
@@ -88,9 +94,10 @@ INSERT OR IGNORE INTO admin_account (
 
 INSERT OR IGNORE INTO tournament (
   id, slug, title, game_id, season, edition, status, team_cap, champion_name
-) VALUES (
-  2, '2025-nlc', '2025 NLC 校园杯', 1, '2025', 0, 'finished', 8, '牛牛大大队'
-);
+) VALUES
+  (2, '2025-nlc', '2025 NLC 校园杯', 1, '2025', 0, 'finished', 8, '牛牛大大队'),
+  (3, '2026-val', '2026 无畏契约邀请赛', 2, '2026', 0, 'running', 8, NULL),
+  (4, '2026-df', '2026 三角洲行动挑战赛', 3, '2026', 0, 'postponed', 8, NULL);
 
 INSERT OR IGNORE INTO photo (
   id, tournament_id, storage_key, width, height, caption, sort_order, variant_widths
