@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict'
 
-const { qqWelcomeMessage, sendQqMorning, sendQqWelcome, shanghaiDate } =
-  await import('../lib/qq-automation.ts')
+const {
+  QQ_STARDUST_REGISTRATION_NOTICE,
+  qqWelcomeMessage,
+  sendQqMorning,
+  sendQqStardustRegistrationNotice,
+  sendQqWelcome,
+  shanghaiDate,
+} = await import('../lib/qq-automation.ts')
 const { createMigratedDatabase } = await import('./sqlite-fixture.mjs')
 
 const sqliteDatabase = await createMigratedDatabase()
@@ -54,6 +60,26 @@ try {
   assert.equal(await sendQqMorning(config, database, groupOpenId, at(5, 23)), false)
   assert.equal(await sendQqMorning(config, database, groupOpenId, at(6, 9)), true)
 
+  const sendNotice = (at, delivery = config) =>
+    sendQqStardustRegistrationNotice(delivery, database, groupOpenId, at)
+  const noticeAt = at(6, 12)
+  await assert.rejects(
+    sendNotice(noticeAt, {
+      async sendGroupMessage() {
+        throw new Error('temporary QQ failure')
+      },
+    }),
+    /temporary QQ failure/,
+  )
+  assert.equal(await sendNotice(noticeAt + 1), false)
+  const retryAt = noticeAt + 15 * 60_000
+  assert.deepEqual(await Promise.all([sendNotice(retryAt), sendNotice(retryAt)]), [true, false])
+  assert.equal(await sendNotice(at(7, 12)), false)
+  assert.ok(
+    sqliteDatabase.prepare('SELECT sent_at FROM qq_stardust_registration_notice WHERE id = 1').get()
+      .sent_at,
+  )
+
   const sentBodies = requests
     .filter(request => String(request.url).includes('/groups/'))
     .map(request => JSON.parse(request.init.body))
@@ -65,6 +91,7 @@ try {
     },
     { content: '早安，宁理电竞社！今天记得签到哦', msg_type: 0 },
     { content: '早安，宁理电竞社！今天记得签到哦', msg_type: 0 },
+    { content: QQ_STARDUST_REGISTRATION_NOTICE, msg_type: 0 },
   ])
 } finally {
   globalThis.fetch = originalFetch

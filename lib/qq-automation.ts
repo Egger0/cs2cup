@@ -16,6 +16,8 @@ export interface QqAutomationDatabase {
 
 export const QQ_WELCOME_MESSAGE = '欢迎加入宁理电竞社！请前往群公告或机器人菜单打开官网注册成员。'
 export const QQ_MORNING_MESSAGE = '早安，宁理电竞社！今天记得签到哦'
+export const QQ_STARDUST_REGISTRATION_NOTICE =
+  '【星尘注册福利】注册宁理电竞社官网账号即赠 288 星尘，已有账号也已补发 288 星尘。每个账号领取一次，可在官网「我的星尘」查看余额。'
 
 export function qqWelcomeMessage(memberOpenId: string) {
   return `<qqbot-at-user id="${memberOpenId}" /> ${QQ_WELCOME_MESSAGE}`
@@ -117,4 +119,27 @@ export async function sendQqMorning(
     await releaseDelivery(database, key)
     throw error
   }
+}
+
+export async function sendQqStardustRegistrationNotice(
+  config: QqGroupDelivery,
+  database: QqAutomationDatabase,
+  groupOpenId: string,
+  now = Date.now(),
+) {
+  const claimed = await database
+    .prepare(
+      `UPDATE qq_stardust_registration_notice SET next_attempt_at = ?
+       WHERE id = 1 AND sent_at IS NULL AND next_attempt_at <= ? RETURNING id`,
+    )
+    .bind(now + 15 * 60_000, now)
+    .first()
+  if (!claimed) return false
+
+  await deliverQqGroupMessage(config, groupOpenId, QQ_STARDUST_REGISTRATION_NOTICE)
+  await database
+    .prepare('UPDATE qq_stardust_registration_notice SET sent_at = ? WHERE id = 1')
+    .bind(Date.now())
+    .run()
+  return true
 }
