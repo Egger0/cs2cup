@@ -1,8 +1,10 @@
 import {
   deliverQqGroupMessage,
+  readQqMessageReceipt,
   sendQqGroupMarkdown,
   type QqBotApiConfig,
   type QqGroupDelivery,
+  type QqGroupMessageReceipt,
 } from './qq-bot-api.ts'
 
 export interface QqAutomationStatement {
@@ -65,6 +67,21 @@ async function releaseDelivery(database: QqAutomationDatabase, key: string) {
   await database.prepare('DELETE FROM qq_bot_delivery_log WHERE delivery_key = ?').bind(key).run()
 }
 
+async function recordDeliveryReceipt(
+  database: QqAutomationDatabase,
+  key: string,
+  receipt: QqGroupMessageReceipt,
+) {
+  await database
+    .prepare(
+      `UPDATE qq_bot_delivery_log
+       SET qq_message_id = ?, qq_accepted_at = ?
+       WHERE delivery_key = ?`,
+    )
+    .bind(receipt.messageId, receipt.timestamp, key)
+    .run()
+}
+
 export function claimQqWelcome(
   database: QqAutomationDatabase,
   groupOpenId: string,
@@ -93,14 +110,23 @@ export async function sendQqWelcome(
   eventId: string,
   memberOpenId: string,
 ) {
+  const key = deliveryKey('welcome', groupOpenId, eventId)
   if (!(await claimQqWelcome(database, groupOpenId, eventId))) return false
+  let receipt: QqGroupMessageReceipt
   try {
-    await sendQqGroupMarkdown(config, groupOpenId, qqWelcomeMessage(memberOpenId), eventId)
-    return true
+    const response = await sendQqGroupMarkdown(
+      config,
+      groupOpenId,
+      qqWelcomeMessage(memberOpenId),
+      eventId,
+    )
+    receipt = await readQqMessageReceipt(response)
   } catch (error) {
     await releaseQqWelcome(database, groupOpenId, eventId)
     throw error
   }
+  await recordDeliveryReceipt(database, key, receipt)
+  return true
 }
 
 export async function sendQqMorning(
@@ -112,13 +138,15 @@ export async function sendQqMorning(
   const date = shanghaiDate(now)
   const key = deliveryKey('morning', groupOpenId, date)
   if (!(await claimDelivery(database, key, 'morning', groupOpenId))) return false
+  let receipt: QqGroupMessageReceipt
   try {
-    await deliverQqGroupMessage(config, groupOpenId, QQ_MORNING_MESSAGE)
-    return true
+    receipt = await deliverQqGroupMessage(config, groupOpenId, QQ_MORNING_MESSAGE)
   } catch (error) {
     await releaseDelivery(database, key)
     throw error
   }
+  await recordDeliveryReceipt(database, key, receipt)
+  return true
 }
 
 export async function sendQqStardustRegistrationNotice(
@@ -136,10 +164,19 @@ export async function sendQqStardustRegistrationNotice(
     .first()
   if (!claimed) return false
 
-  await deliverQqGroupMessage(config, groupOpenId, QQ_STARDUST_REGISTRATION_NOTICE)
+  const receipt = await deliverQqGroupMessage(config, groupOpenId, QQ_STARDUST_REGISTRATION_NOTICE)
   await database
-    .prepare('UPDATE qq_stardust_registration_notice SET sent_at = ? WHERE id = 1')
-    .bind(Date.now())
+    .prepare(
+      `UPDATE qq_stardust_registration_notice
+       SET sent_at = ?, qq_message_id = ?, qq_accepted_at = ?
+       WHERE id = 1`,
+    )
+    .bind(Date.now(), receipt.messageId, receipt.timestamp)
     .run()
+  console.info('[qq-bot] stardust registration notice api accepted', {
+    groupOpenId,
+    messageId: receipt.messageId,
+    timestamp: receipt.timestamp,
+  })
   return true
 }

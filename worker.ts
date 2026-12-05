@@ -218,7 +218,7 @@ const worker = {
       if (config && groupOpenId && environment.CS2CUP_DB) {
         try {
           if (await sendQqStardustRegistrationNotice(config, environment.CS2CUP_DB, groupOpenId))
-            console.log('[qq-bot] stardust registration notice sent')
+            console.log('[qq-bot] stardust registration notice recorded')
         } catch (error) {
           console.error('[qq-bot] stardust registration notice failed', error)
         }

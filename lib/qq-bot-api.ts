@@ -3,9 +3,14 @@ export interface QqBotApiConfig {
   appSecret: string
 }
 
+export interface QqGroupMessageReceipt {
+  messageId: string | null
+  timestamp: string | null
+}
+
 export interface QqDeliveryBinding {
   fetch(request: Request): Promise<Response>
-  sendGroupMessage(group: string, content: string): Promise<void>
+  sendGroupMessage(group: string, content: string): Promise<QqGroupMessageReceipt | void>
   syncCommandPanel(): Promise<{ ok: true } | { ok: false; error: string }>
 }
 
@@ -105,13 +110,42 @@ export function sendQqGroupMessage(
 
 export type QqGroupDelivery = QqBotApiConfig | Pick<QqDeliveryBinding, 'sendGroupMessage'>
 
+function normalizeQqReceiptString(value: unknown) {
+  if (typeof value === 'string' && value.trim()) return value.trim()
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value)
+  return null
+}
+
+export function normalizeQqMessageReceipt(
+  receipt: QqGroupMessageReceipt | void | null | undefined,
+): QqGroupMessageReceipt {
+  if (!receipt || typeof receipt !== 'object') return { messageId: null, timestamp: null }
+  return {
+    messageId: normalizeQqReceiptString(receipt.messageId),
+    timestamp: normalizeQqReceiptString(receipt.timestamp),
+  }
+}
+
+export async function readQqMessageReceipt(response: Response): Promise<QqGroupMessageReceipt> {
+  const payload = (await response.json().catch(() => null)) as {
+    id?: unknown
+    timestamp?: unknown
+  } | null
+  return {
+    messageId: typeof payload?.id === 'string' && payload.id.trim() ? payload.id.trim() : null,
+    timestamp: normalizeQqReceiptString(payload?.timestamp),
+  }
+}
+
 export async function deliverQqGroupMessage(
   delivery: QqGroupDelivery,
   group: string,
   content: string,
-) {
-  if ('sendGroupMessage' in delivery) await delivery.sendGroupMessage(group, content)
-  else await sendQqGroupMessage(delivery, group, content)
+): Promise<QqGroupMessageReceipt> {
+  if ('sendGroupMessage' in delivery) {
+    return normalizeQqMessageReceipt(await delivery.sendGroupMessage(group, content))
+  }
+  return readQqMessageReceipt(await sendQqGroupMessage(delivery, group, content))
 }
 
 function directSendDenied(error: unknown): error is QqBotApiError {
