@@ -2,15 +2,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 8px;
-  background: color-mix(in srgb, currentColor 12%, transparent);
+  padding: 3px 9px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  border-radius: var(--radius-pill);
+  line-height: 1.5;
+  border-radius: var(--radius-sm);
 }
 
 .neutral {

@@ -1,12 +1,13 @@
 .sheet {
-  padding: clamp(16px, 2vw, 22px);
+  padding: clamp(20px, 2.2vw, 28px);
   background: var(--surface);
   border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 5%, transparent);
 }
 
 .emphasisSheet {
   composes: sheet;
-  background: color-mix(in srgb, var(--ct) 7%, var(--surface));
+  box-shadow: 0 0 0 1px var(--line-strong);
 }
 
 .linkSheet {
