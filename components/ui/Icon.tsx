@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 
 const PATHS = {
   arrow: 'M5 12h14m-6-6 6 6-6 6',
+  grid: 'M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z',
   diagonal: 'M6 18 18 6M6 6h12v12',
   search: 'm21 21-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
   bookmark: 'M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z',

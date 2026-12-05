@@ -24,10 +24,12 @@ export function TabBar({
   onMore: (button: HTMLButtonElement) => void
 }) {
   const pathname = usePathname()
-  const onAccount = ACCOUNT_PREFIXES.some(prefix => isCurrentPath(pathname, prefix))
+  const signedIn = accountHref !== '/login'
+  const onAccount = signedIn && ACCOUNT_PREFIXES.some(prefix => isCurrentPath(pathname, prefix))
+  const onGames = !signedIn && isCurrentPath(pathname, '/games')
   const current = (href: string) => (isCurrentPath(pathname, href) ? 'page' : undefined)
   const found = TABS.findIndex(tab => isCurrentPath(pathname, tab.href))
-  const index = onAccount ? TABS.length : found
+  const index = onAccount || onGames ? TABS.length : found
   return (
     <nav
       className={styles.bar}
@@ -43,11 +45,18 @@ export function TabBar({
           <span>{tab.label}</span>
         </Link>
       ))}
-      <Link href={accountHref} aria-current={onAccount ? 'page' : undefined}>
-        <Icon name="user" size={22} />
-        <span>我的</span>
-        <UnreadBadge enabled={accountHref === '/me'} />
-      </Link>
+      {signedIn ? (
+        <Link href={accountHref} aria-current={onAccount ? 'page' : undefined}>
+          <Icon name="user" size={22} />
+          <span>我的</span>
+          <UnreadBadge enabled={accountHref === '/me'} />
+        </Link>
+      ) : (
+        <Link href="/games" aria-current={onGames ? 'page' : undefined}>
+          <Icon name="grid" size={22} />
+          <span>项目</span>
+        </Link>
+      )}
       <button type="button" aria-haspopup="dialog" onClick={event => onMore(event.currentTarget)}>
         <Icon name="more" size={22} />
         <span>更多</span>
