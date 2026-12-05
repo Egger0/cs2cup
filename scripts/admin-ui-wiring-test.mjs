@@ -4,21 +4,22 @@ import { readFile } from 'node:fs/promises'
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8')
 
 const nav = await read('app/admin/(console)/AdminNav.tsx')
-for (const [index, route] of [
-  ['01', '/admin'],
-  ['02', '/admin/identity'],
-  ['03', '/admin/tournaments'],
-  ['04', '/admin/games'],
-  ['05', '/admin/posts'],
-  ['06', '/admin/photos'],
-  ['07', '/admin/members'],
-  ['08', '/admin/guestbook'],
-  ['09', '/admin/settings'],
-  ['10', '/admin/lottery'],
-  ['11', '/admin/loadouts'],
+for (const route of [
+  '/admin',
+  '/admin/identity',
+  '/admin/tournaments',
+  '/admin/games',
+  '/admin/posts',
+  '/admin/photos',
+  '/admin/members',
+  '/admin/guestbook',
+  '/admin/settings',
+  '/admin/lottery',
+  '/admin/loadouts',
 ]) {
-  assert.match(nav, new RegExp(`index: ["']${index}["'][\\s\\S]{0,80}?href: ["']${route}["']`))
+  assert.match(nav, new RegExp(`href: ["']${route}["']`))
 }
+assert.doesNotMatch(nav, /index:/)
 
 const desk = await read('app/admin/(operations)/tournaments/[id]/check-in/CheckInDesk.tsx')
 const deskStyles = await read(

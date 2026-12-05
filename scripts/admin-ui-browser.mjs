@@ -9,15 +9,15 @@ import { assertMinimumTapHeight, assertNoHorizontalOverflow } from './ui-regress
 
 const BASE = resolveE2EBaseUrl()
 const routes = [
-  ['/admin', '01', '报名与赛果', '现场控制'],
-  ['/admin/identity', '02', '资格审核', '成员资格审核'],
-  ['/admin/tournaments', '03', '赛事', '赛事档案'],
-  ['/admin/games', '04', '项目', '项目库'],
-  ['/admin/posts', '05', '动态', '内容台'],
-  ['/admin/photos', '06', '素材', '素材库'],
-  ['/admin/members', '07', '成员', '成员名册'],
-  ['/admin/guestbook', '08', '留言', '留言审核'],
-  ['/admin/settings', '09', '设置', '站点设置'],
+  ['/admin', '报名与赛果', '现场控制'],
+  ['/admin/identity', '资格审核', '成员资格审核'],
+  ['/admin/tournaments', '赛事', '赛事档案'],
+  ['/admin/games', '项目', '项目库'],
+  ['/admin/posts', '动态', '内容台'],
+  ['/admin/photos', '素材', '素材库'],
+  ['/admin/members', '成员', '成员名册'],
+  ['/admin/guestbook', '留言', '留言审核'],
+  ['/admin/settings', '设置', '站点设置'],
 ]
 
 async function login(page) {
@@ -42,14 +42,13 @@ const runtimeErrors = captureBrowserRuntimeErrors(page)
 
 try {
   await login(page)
-  for (const [path, index, label, heading] of routes) {
+  for (const [path, label, heading] of routes) {
     await page.goto(BASE + path)
     await page.getByRole('heading', { name: heading, exact: true }).waitFor()
     const activeLink = page
       .getByRole('navigation', { name: '后台导航' })
       .getByRole('link', { name: label, exact: true })
     assert.equal(await activeLink.getAttribute('aria-current'), 'page')
-    assert.match((await activeLink.textContent()) ?? '', new RegExp(`^\\s*${index}`))
     await assertNoHorizontalOverflow(page, path)
     await page.screenshot({
       path: `output/playwright/frontend${path.replaceAll('/', '-')}-1280.png`,
@@ -77,7 +76,7 @@ try {
   await page.getByRole('button', { name: '刷新名单', exact: true }).waitFor()
   await assertNoHorizontalOverflow(page, 'mobile check-in desk')
   runtimeErrors.assertClean('admin UI smoke')
-  console.log('PASS  admin routes, numbering, responsive layout and check-in refresh')
+  console.log('PASS  admin routes, responsive layout and check-in refresh')
 } finally {
   guard.assertSafe()
   await context.close()

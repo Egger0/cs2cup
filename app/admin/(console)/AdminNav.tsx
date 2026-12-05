@@ -6,34 +6,31 @@ const GROUPS = ['赛事', '内容', '社区', '成员与系统'] as const
 
 const LINKS = [
   {
-    index: '01',
     href: '/admin',
     label: '报名与赛果',
     group: '赛事',
     exact: true,
     capability: 'platform.configure',
   },
-  { index: '03', href: '/admin/tournaments', label: '赛事', group: '赛事' },
-  { index: '04', href: '/admin/games', label: '项目', group: '赛事' },
-  { index: '10', href: '/admin/lottery', label: '抽奖核销', group: '赛事' },
-  { index: '05', href: '/admin/posts', label: '动态', group: '内容' },
-  { index: '06', href: '/admin/photos', label: '素材', group: '内容' },
-  { index: '12', href: '/admin/handbook', label: '办赛文档', group: '内容' },
-  { index: '13', href: '/admin/graphics', label: '画质方案', group: '内容' },
-  { index: '08', href: '/admin/guestbook', label: '留言', group: '社区' },
-  { index: '11', href: '/admin/loadouts', label: '改枪码', group: '社区' },
-  { index: '14', href: '/admin/routes', label: '沙盘路线', group: '社区' },
+  { href: '/admin/tournaments', label: '赛事', group: '赛事' },
+  { href: '/admin/games', label: '项目', group: '赛事' },
+  { href: '/admin/lottery', label: '抽奖核销', group: '赛事' },
+  { href: '/admin/posts', label: '动态', group: '内容' },
+  { href: '/admin/photos', label: '素材', group: '内容' },
+  { href: '/admin/handbook', label: '办赛文档', group: '内容' },
+  { href: '/admin/graphics', label: '画质方案', group: '内容' },
+  { href: '/admin/guestbook', label: '留言', group: '社区' },
+  { href: '/admin/loadouts', label: '改枪码', group: '社区' },
+  { href: '/admin/routes', label: '沙盘路线', group: '社区' },
   {
-    index: '02',
     href: '/admin/identity',
     label: '资格审核',
     group: '成员与系统',
     capability: 'platform.identity.review',
   },
-  { index: '07', href: '/admin/members', label: '成员', group: '成员与系统' },
-  { index: '09', href: '/admin/settings', label: '设置', group: '成员与系统' },
+  { href: '/admin/members', label: '成员', group: '成员与系统' },
+  { href: '/admin/settings', label: '设置', group: '成员与系统' },
 ] satisfies readonly {
-  index: string
   href: string
   label: string
   group: (typeof GROUPS)[number]

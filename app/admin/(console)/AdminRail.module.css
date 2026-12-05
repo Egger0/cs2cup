@@ -73,10 +73,6 @@
   background: rgb(109 165 211 / 16%);
 }
 
-.index {
-  display: none;
-}
-
 .session {
   display: flex;
   flex: none;
