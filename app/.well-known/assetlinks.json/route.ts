@@ -1,28 +1,22 @@
-const PACKAGE_NAME = 'online.nbtesportsclub.app'
+import signing from '../../../android/signing.json' with { type: 'json' }
 
-export const dynamic = 'force-dynamic'
+export const dynamic = 'force-static'
 
 export function GET() {
-  const fingerprints = (process.env.ANDROID_CERT_SHA256 ?? '')
-    .split(',')
-    .map(value => value.trim().toUpperCase())
-    .filter(value => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(value))
-  const statements = fingerprints.length
-    ? [
-        {
-          relation: [
-            'delegate_permission/common.handle_all_urls',
-            'delegate_permission/common.get_login_creds',
-          ],
-          target: {
-            namespace: 'android_app',
-            package_name: PACKAGE_NAME,
-            sha256_cert_fingerprints: fingerprints,
-          },
+  return Response.json(
+    [
+      {
+        relation: [
+          'delegate_permission/common.handle_all_urls',
+          'delegate_permission/common.get_login_creds',
+        ],
+        target: {
+          namespace: 'android_app',
+          package_name: signing.packageName,
+          sha256_cert_fingerprints: signing.certificateSha256,
         },
-      ]
-    : []
-  return Response.json(statements, {
-    headers: { 'Cache-Control': 'public, max-age=3600' },
-  })
+      },
+    ],
+    { headers: { 'Cache-Control': 'public, max-age=3600' } },
+  )
 }
