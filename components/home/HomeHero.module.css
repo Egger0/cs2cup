@@ -148,7 +148,7 @@
   display: grid;
 }
 .stop {
-  height: 35svh;
+  height: 100svh;
 }
 :global(body:has([data-solar-overlay]:not([data-solar-focus='overview'])))
   :is(.copy, .flow, .motion) {
