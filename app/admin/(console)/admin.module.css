@@ -44,11 +44,11 @@
   min-height: 44px;
   padding: 11px 13px;
   border: 1px solid var(--admin-line-strong, var(--line-strong));
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--surface) 68%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--admin-paper);
   color: var(--ink);
   font-family: var(--font-body), sans-serif;
-  font-size: var(--text-callout);
+  font-size: var(--text-footnote);
 }
 
 .select:focus-visible,
@@ -87,7 +87,7 @@
 .fileAction {
   padding: 8px 12px;
   border: 1px solid var(--admin-line-strong, var(--line-strong));
-  color: var(--admin-blue-strong, var(--ink));
+  color: #303030;
   font-size: var(--text-caption);
 }
 
@@ -172,29 +172,20 @@
 
 .panel {
   position: relative;
-  margin-bottom: 24px;
-  padding: clamp(20px, 3vw, 32px);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-}
-
-.panel::before {
-  position: absolute;
-  top: -1px;
-  left: -1px;
-  width: clamp(72px, 10vw, 148px);
-  height: 1px;
-  background: var(--accent);
-  content: '';
+  margin-bottom: 16px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--admin-paper);
+  box-shadow:
+    0 1px 0 rgb(26 26 26 / 7%),
+    inset 0 1px 0 rgb(204 204 204 / 50%),
+    inset 0 -1px 0 rgb(0 0 0 / 17%);
 }
 
 .panelHead {
-  margin-bottom: 20px;
-  font-family: var(--font-display), sans-serif;
-  font-size: var(--text-headline);
+  margin-bottom: 16px;
+  font-size: var(--text-subhead);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-tight);
 }
 
 .panelHeading {
@@ -238,8 +229,7 @@
 
 @media (hover: hover) {
   .panelAction:hover {
-    border-color: var(--admin-blue, var(--t));
-    background: rgba(109, 165, 211, 0.08);
+    background: var(--admin-hover);
   }
 }
 
@@ -249,7 +239,7 @@
   min-width: 0;
   padding: 22px;
   border: 1px solid var(--admin-line, var(--line));
-  background: rgba(20, 21, 20, 0.62);
+  background: var(--admin-paper);
 }
 
 .formSection legend {
@@ -271,7 +261,7 @@
   width: min(100%, 1040px);
   padding: 13px;
   border: 1px solid var(--admin-line-strong, var(--line-strong));
-  background: rgba(20, 21, 20, 0.96);
+  background: rgb(255 255 255 / 94%);
   backdrop-filter: blur(14px);
 }
 

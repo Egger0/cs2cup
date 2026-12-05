@@ -8,7 +8,7 @@
 .manager {
   border: 1px solid var(--admin-line);
   border-left: 3px solid var(--admin-blue);
-  background: #1b1d1c;
+  background: var(--admin-paper);
 }
 
 .managerHeader {
@@ -70,13 +70,13 @@
   gap: 20px;
   border-right: 1px solid var(--admin-line);
   background:
-    linear-gradient(rgba(109, 165, 211, 0.025) 1px, transparent 1px) 0 0 / 100% 42px,
-    #151716;
+    linear-gradient(rgb(0 0 0 / 3%) 1px, transparent 1px) 0 0 / 100% 42px,
+    var(--admin-paper);
 }
 
 .sectionNumber,
 .ledgerHeading span {
-  color: rgba(109, 165, 211, 0.55);
+  color: var(--admin-muted);
   font-size: var(--text-caption);
 }
 
@@ -106,7 +106,7 @@
   padding: 10px 36px 10px 12px;
   border: 1px solid var(--admin-line-strong);
   border-radius: var(--radius-md);
-  background: #101211;
+  background: #f7f7f7;
   color: var(--ink);
   font-family: var(--font-body), sans-serif;
 }
@@ -138,7 +138,7 @@
 }
 
 .ledgerHeading small {
-  color: #747975;
+  color: var(--admin-muted);
   font-size: var(--text-caption);
 }
 
@@ -153,7 +153,7 @@
   min-width: 0;
   padding: 18px;
   border: 1px solid var(--admin-line);
-  background: #161817;
+  background: #f7f7f7;
 }
 
 .assignmentTop {
@@ -215,24 +215,24 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #666;
+  background: #8a8a8a;
 }
 
 .state[data-state='active'] {
-  color: #a8d8be;
+  color: #0c5132;
 }
 
 .state[data-state='active'] i {
-  background: #62bb8b;
-  box-shadow: 0 0 0 4px rgba(98, 187, 139, 0.1);
+  background: #29845a;
+  box-shadow: 0 0 0 4px rgb(41 132 90 / 12%);
 }
 
 .state[data-state='revoked'] {
-  color: #d6a49d;
+  color: #8e1f0b;
 }
 
 .state[data-state='revoked'] i {
-  background: #b96054;
+  background: #e51c00;
 }
 
 .assignmentMeta {
@@ -245,13 +245,13 @@
 }
 
 .assignmentMeta dt {
-  color: #737b77;
+  color: var(--admin-muted);
   font-size: var(--text-caption);
 }
 
 .assignmentMeta dd {
   margin-top: 4px;
-  color: #b8bdb9;
+  color: #4a4a4a;
   font-size: var(--text-caption);
   overflow-wrap: anywhere;
 }
@@ -264,12 +264,12 @@
   display: grid;
   gap: 11px;
   padding: 12px;
-  border-left: 2px solid #b96054;
-  background: rgba(185, 96, 84, 0.07);
+  border-left: 2px solid #e51c00;
+  background: #fee9e8;
 }
 
 .revoke p {
-  color: #d9b5af;
+  color: #8e1f0b;
   font-size: var(--text-caption);
 }
 
@@ -306,15 +306,15 @@
 }
 
 .success {
-  border-color: #62bb8b;
-  background: rgba(98, 187, 139, 0.07);
-  color: #b9dec9;
+  border-color: #29845a;
+  background: #cdfee1;
+  color: #0c5132;
 }
 
 .failure {
-  border-color: #b96054;
-  background: rgba(185, 96, 84, 0.07);
-  color: #e0b6b0;
+  border-color: #e51c00;
+  background: #fee9e8;
+  color: #8e1f0b;
 }
 
 @media (max-width: 860px) {

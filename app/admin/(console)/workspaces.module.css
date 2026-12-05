@@ -5,7 +5,7 @@
   gap: 18px;
   margin-bottom: 20px;
   border-left: 3px solid var(--admin-blue);
-  background: rgba(109, 165, 211, 0.08);
+  background: var(--admin-hover);
   padding: 16px 18px;
 }
 
@@ -35,7 +35,7 @@
   display: grid;
   gap: 14px;
   border: 1px solid var(--admin-line);
-  background: rgba(29, 31, 30, 0.86);
+  background: var(--admin-paper);
   padding: 22px;
 }
 

@@ -39,6 +39,13 @@
   backdrop-filter: none;
 }
 
+:global(body:has([data-admin-console])) .dock::before {
+  background: #1a1a1a;
+  border-bottom-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 .dock[data-open]::before {
   display: none;
 }

@@ -73,6 +73,15 @@
   font-size: var(--text-subhead);
 }
 
+@media (pointer: fine) {
+  :global([data-admin-console]) .button {
+    min-height: 32px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-footnote);
+  }
+}
+
 @media (pointer: coarse) {
   .mini {
     min-height: 44px;

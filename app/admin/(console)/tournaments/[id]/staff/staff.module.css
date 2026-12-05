@@ -6,7 +6,7 @@
   margin-bottom: 24px;
   padding: 14px 16px;
   border: 1px solid var(--admin-line);
-  background: rgba(109, 165, 211, 0.035);
+  background: var(--admin-hover);
 }
 
 .contextNav > div:first-child {
@@ -49,7 +49,7 @@
   margin-bottom: 24px;
   padding: clamp(22px, 4vw, 40px);
   border: 1px solid var(--admin-line-strong);
-  background: linear-gradient(135deg, rgba(109, 165, 211, 0.12), transparent 40%), #141615;
+  background: var(--admin-paper);
 }
 
 .boundary header p {
@@ -74,7 +74,7 @@
 
 .boundary dl > div {
   padding: 16px;
-  background: #171918;
+  background: var(--admin-paper);
 }
 
 .boundary dt {
