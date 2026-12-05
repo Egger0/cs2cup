@@ -205,8 +205,18 @@ export async function sendQqScoreResults(
     if (!claimed) continue
     const board = await qqScoreBoard(database, groupOpenId, row.matchId, row.revision)
     try {
-      if (board)
-        await deliverQqGroupMessage(config, groupOpenId, row.sent ? `赛果更正\n${board}` : board)
+      if (board) {
+        const receipt = await deliverQqGroupMessage(
+          config,
+          groupOpenId,
+          row.sent ? `赛果更正\n${board}` : board,
+        )
+        console.info('[qq-bot] score results api accepted', {
+          matchId: row.matchId,
+          revision: row.revision,
+          ...receipt,
+        })
+      }
       await database
         .prepare(
           'UPDATE qq_score_result_delivery SET delivered_revision = revision WHERE match_id = ? AND revision = ?',

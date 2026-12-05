@@ -30,12 +30,19 @@ const database = {
 }
 const requests = []
 const originalFetch = globalThis.fetch
+let messageNumber = 0
 globalThis.fetch = async (url, init = {}) => {
   requests.push({ url: String(url), init })
   if (String(url).endsWith('/getAppAccessToken')) {
     return new Response(JSON.stringify({ access_token: 'token', expires_in: 300 }))
   }
-  return new Response(JSON.stringify({ id: 'message-1' }))
+  messageNumber += 1
+  return new Response(
+    JSON.stringify({
+      id: `message-${messageNumber}`,
+      timestamp: `2026-09-0${messageNumber}T08:00:00+08:00`,
+    }),
+  )
 }
 
 const config = { appId: 'app', appSecret: 'secret' }
@@ -58,7 +65,59 @@ try {
   )
   assert.equal(await sendQqMorning(config, database, groupOpenId, at(5, 9)), true)
   assert.equal(await sendQqMorning(config, database, groupOpenId, at(5, 23)), false)
-  assert.equal(await sendQqMorning(config, database, groupOpenId, at(6, 9)), true)
+  assert.equal(
+    await sendQqMorning(
+      {
+        async sendGroupMessage() {
+          return { messageId: 'rpc-morning-1', timestamp: '2026-09-06T09:00:00+08:00' }
+        },
+      },
+      database,
+      groupOpenId,
+      at(6, 9),
+    ),
+    true,
+  )
+  assert.equal(
+    await sendQqMorning(
+      {
+        async sendGroupMessage() {},
+      },
+      database,
+      groupOpenId,
+      at(7, 9),
+    ),
+    true,
+  )
+
+  const deliveryLogs = sqliteDatabase
+    .prepare(
+      'SELECT delivery_key, qq_message_id, qq_accepted_at FROM qq_bot_delivery_log ORDER BY delivery_key',
+    )
+    .all()
+    .map(row => ({ ...row }))
+  assert.deepEqual(deliveryLogs, [
+    {
+      delivery_key: `morning:${groupOpenId}:2026-09-05`,
+      qq_message_id: 'message-2',
+      qq_accepted_at: '2026-09-02T08:00:00+08:00',
+    },
+    {
+      delivery_key: `morning:${groupOpenId}:2026-09-06`,
+      qq_message_id: 'rpc-morning-1',
+      qq_accepted_at: '2026-09-06T09:00:00+08:00',
+    },
+    {
+      delivery_key: `morning:${groupOpenId}:2026-09-07`,
+      qq_message_id: null,
+      qq_accepted_at: null,
+    },
+    {
+      delivery_key: `welcome:${groupOpenId}:member-event-1`,
+      qq_message_id: 'message-1',
+      qq_accepted_at: '2026-09-01T08:00:00+08:00',
+    },
+  ])
 
   const sendNotice = (at, delivery = config) =>
     sendQqStardustRegistrationNotice(delivery, database, groupOpenId, at)
@@ -75,10 +134,14 @@ try {
   const retryAt = noticeAt + 15 * 60_000
   assert.deepEqual(await Promise.all([sendNotice(retryAt), sendNotice(retryAt)]), [true, false])
   assert.equal(await sendNotice(at(7, 12)), false)
-  assert.ok(
-    sqliteDatabase.prepare('SELECT sent_at FROM qq_stardust_registration_notice WHERE id = 1').get()
-      .sent_at,
-  )
+  const noticeRow = sqliteDatabase
+    .prepare(
+      'SELECT sent_at, qq_message_id, qq_accepted_at FROM qq_stardust_registration_notice WHERE id = 1',
+    )
+    .get()
+  assert.ok(noticeRow.sent_at)
+  assert.equal(noticeRow.qq_message_id, 'message-3')
+  assert.equal(noticeRow.qq_accepted_at, '2026-09-03T08:00:00+08:00')
 
   const sentBodies = requests
     .filter(request => String(request.url).includes('/groups/'))
@@ -89,7 +152,6 @@ try {
       markdown: { content: qqWelcomeMessage('member-1') },
       event_id: 'member-event-1',
     },
-    { content: '早安，宁理电竞社！今天记得签到哦', msg_type: 0 },
     { content: '早安，宁理电竞社！今天记得签到哦', msg_type: 0 },
     { content: QQ_STARDUST_REGISTRATION_NOTICE, msg_type: 0 },
   ])

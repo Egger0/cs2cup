@@ -241,7 +241,12 @@ export async function sendProStardustResults(
       .first()
     if (!claimed) continue
     try {
-      await deliverQqGroupMessage(config, group, await qqProStardustBoard(database, id))
+      const receipt = await deliverQqGroupMessage(
+        config,
+        group,
+        await qqProStardustBoard(database, id),
+      )
+      console.info('[pro-stardust] QQ result api accepted', { id, ...receipt })
       await database.prepare('DELETE FROM pro_stardust_delivery WHERE match_id = ?').bind(id).run()
     } catch (error) {
       console.error('[pro-stardust] QQ result delivery failed', { id, error })
