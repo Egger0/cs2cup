@@ -11,6 +11,7 @@ import { orbitalDust } from './orbital-dust'
 import { makeComet } from './comet'
 import { dustField } from './dust-field'
 import { surfaceMaterial } from './surface'
+import { orbitLine } from './orbits'
 
 export interface SolarData {
   games: Game[]
@@ -85,7 +86,7 @@ export async function buildSystem(data: SolarData) {
     model.add(atmosphere(gameColor(game)))
     root.add(model)
     scene.add(root)
-    const orbit = arc(distance, palette.blue)
+    const orbit = orbitLine(distance, palette.blue)
     scene.add(orbit)
     const body: Body = { key: game.slug, root, model, radius, distance, index, orbit }
     bodies.push(body)
@@ -113,7 +114,7 @@ export async function buildSystem(data: SolarData) {
       moonRoot.add(moon)
       root.add(moonRoot)
       const distance = radius * 1.65 + moonIndex * 0.34
-      const orbit = arc(distance, current ? palette.blue : '#53615e')
+      const orbit = orbitLine(distance, current ? palette.blue : '#53615e')
       root.add(orbit)
       if (tournament.status === 'registration') {
         const beacon = cube(0.045, palette.blue, true)

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { texture } from 'three/tsl'
+import { texture, uniform } from 'three/tsl'
 import { PLANET_COLORS } from '@/lib/planets'
 
 const loader = new T.TextureLoader()
@@ -22,18 +22,26 @@ export async function planetMaps(kind: string) {
   const nodes = (await Promise.all(CHANNELS.map(channel => load(kind, channel, 512)))).map(map =>
     texture(map),
   )
+  const size = (map: T.Texture) => {
+    const { width, height } = map.image as HTMLImageElement
+    return new T.Vector2(1 / width, 1 / height)
+  }
+  const texel = uniform(size(nodes[0]!.value))
   let detail: Promise<void> | null = null
   let loading: Promise<void> | null = null
-  const swap = (maps: T.Texture[]) =>
+  const swap = (maps: T.Texture[]) => {
     maps.forEach((map, index) => {
       const node = nodes[index]!
       node.value.dispose()
       node.value = map
     })
+    texel.value.copy(size(maps[0]!))
+  }
   return {
     relief: nodes[0]!,
     albedo: nodes[1]!,
     roughness: nodes[2]!,
+    texel,
     dispose: () => nodes.forEach(node => node.value.dispose()),
     promote() {
       if (loading) return loading
