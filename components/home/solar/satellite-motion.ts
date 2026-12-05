@@ -2,6 +2,11 @@ import * as T from 'three'
 import { random } from './terrain'
 import type { Body } from './system'
 
+const matrix = new T.Matrix4()
+const position = new T.Vector3()
+const rotation = new T.Quaternion()
+const scale = new T.Vector3()
+
 export function satelliteMotion(body: Body, seconds: number) {
   for (let i = 0; i < 4; i++) {
     const drone = body.model.getObjectByName(`drone-${i}`)
@@ -17,12 +22,16 @@ export function satelliteMotion(body: Body, seconds: number) {
       )
     }
   }
-  for (let i = 0; i < 32; i++) {
-    const fragment = body.model.getObjectByName(`fragment-${i}`)
-    if (!fragment) break
-    const angle = random(i + 4) * Math.PI * 2 + seconds * 0.016
-    fragment.position.x = Math.cos(angle) * 1.13
-    fragment.position.z = Math.sin(angle) * 1.13
+  const fragments = body.model.getObjectByName('fragments')
+  if (fragments instanceof T.InstancedMesh) {
+    for (let i = 0; i < fragments.count; i++) {
+      const angle = random(i + 4) * Math.PI * 2 + seconds * 0.016
+      fragments.getMatrixAt(i, matrix)
+      matrix.decompose(position, rotation, scale)
+      position.set(Math.cos(angle) * 1.13, position.y, Math.sin(angle) * 1.13)
+      fragments.setMatrixAt(i, matrix.compose(position, rotation, scale))
+    }
+    fragments.instanceMatrix.needsUpdate = true
   }
   if (body.status === 'registration') {
     const beacon = body.root.getObjectByName('beacon')
