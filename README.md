@@ -94,7 +94,6 @@ run remote migrations or deploy from local machines.
 | Variable                                   | Production | Purpose                                           |
 | ------------------------------------------ | ---------- | ------------------------------------------------- |
 | `NEXT_PUBLIC_SITE_URL`                     | Required   | Canonical HTTP(S) origin                          |
-| `ANDROID_CERT_SHA256`                      | Optional   | App signing fingerprints for Digital Asset Links  |
 | `GOOGLE_CLIENT_ID`                         | Optional   | Web client ID for Google sign-in                  |
 | `HOME_PREVIEW_COUNTDOWN`                   | Optional   | Allows fallback data in local previews            |
 | `REGISTRATION_FINGERPRINT_SECRET`          | Required   | Root secret for abuse and identity key derivation |

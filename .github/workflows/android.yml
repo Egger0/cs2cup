@@ -103,7 +103,9 @@ jobs:
           apk="$RUNNER_TEMP/nbtesports-$ANDROID_VERSION_NAME.apk"
           mv app/build/outputs/apk/release/app-release.apk "$apk"
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
-          "$apksigner" verify --print-certs "$apk" | grep 'certificate SHA-256 digest'
+          actual="$("$apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p')"
+          expected="$(jq -r '.certificateSha256[]' signing.json | tr -d ':' | tr 'A-F' 'a-f')"
+          grep -qxF "$actual" <<<"$expected" || { echo "::error::APK certificate $actual is not listed in android/signing.json"; exit 1; }
           cd "$RUNNER_TEMP" && sha256sum "nbtesports-$ANDROID_VERSION_NAME.apk" > SHA256SUMS
 
       - name: Publish release
