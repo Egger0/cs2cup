@@ -3,7 +3,6 @@ import { HomeBackdrop } from '@/components/home/HomeBackdrop'
 import { HomeHero } from '@/components/home/HomeHero'
 import { HomeHub } from '@/components/home/HomeHub'
 import { HomeRoad } from '@/components/home/HomeRoad'
-import { HomeReveal } from '@/components/home/HomeReveal'
 import { HomeScenes } from '@/components/home/HomeScenes'
 import { HomeStatement } from '@/components/home/HomeStatement'
 import { HomeWall } from '@/components/home/HomeWall'
@@ -87,7 +86,6 @@ export default async function HomePage() {
         latest={posts[0] ? { slug: posts[0].slug, title: posts[0].title } : null}
       />
       <HomeScenes />
-      <HomeReveal />
       <HomeStatement
         photo={photos.find(photo => photo.width > photo.height) ?? photos[0] ?? null}
       />

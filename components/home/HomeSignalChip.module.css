@@ -30,7 +30,7 @@
     visibility 0s linear 320ms;
 }
 :global(html[data-home-entry='intro']) .signal {
-  animation: rise 900ms 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: rise 900ms 0.8s var(--ease-out) backwards;
 }
 .signalMeta {
   display: flex;
