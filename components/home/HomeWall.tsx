@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/Icon'
 import { photoUrl } from '@/lib/media'
 import { variantStorageKey } from '@/lib/photo-variants'
 import type { Photo, Tournament } from '@/lib/types'
+import { HomeWallViewer } from './HomeWallViewer'
 import styles from './HomeWall.module.css'
 
 const RATES = ['22vh', '-16vh', '10vh']
@@ -56,13 +57,19 @@ export function HomeWall({ photos, tournaments }: { photos: Photo[]; tournaments
                       : undefined,
                   }}
                 >
-                  <img
-                    data-src={sourceFor(photo)}
-                    data-srcset={sourceSetFor(photo)}
-                    sizes="(max-width: 700px) 50vw, 32vw"
-                    alt={photo.caption ?? `${title}现场`}
-                    decoding="async"
-                  />
+                  <button
+                    type="button"
+                    data-wall-photo
+                    aria-label={`放大查看 ${photo.caption ?? `${title}现场`}`}
+                  >
+                    <img
+                      data-src={sourceFor(photo)}
+                      data-srcset={sourceSetFor(photo)}
+                      sizes="(max-width: 700px) 50vw, 32vw"
+                      alt={photo.caption ?? `${title}现场`}
+                      decoding="async"
+                    />
+                  </button>
                   <figcaption>
                     <span>{title}</span>
                     {photo.caption ? <span>{photo.caption}</span> : null}
@@ -73,6 +80,7 @@ export function HomeWall({ photos, tournaments }: { photos: Photo[]; tournaments
           </div>
         ))}
       </div>
+      <HomeWallViewer />
     </section>
   )
 }

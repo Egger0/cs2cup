@@ -249,7 +249,8 @@ button {
 
 ::view-transition-group(tournament-title),
 ::view-transition-group(game-title),
-::view-transition-group(planet-art) {
+::view-transition-group(planet-art),
+::view-transition-group(wall-photo) {
   animation-duration: 0.4s;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
