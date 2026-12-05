@@ -230,7 +230,10 @@
       'signal';
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
-    padding-bottom: 72px;
+    padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + 18px);
+  }
+  .flow {
+    display: none;
   }
   .copy h1 {
     font-size: clamp(3rem, 15vw, 5.4rem);
