@@ -162,6 +162,16 @@ export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
         <div className={styles.actions}>
           <HeaderSearch hidden={open} />
           <AccountPortal href={accountLink.href} label={accountLink.label} hidden={open} />
+          {accountLink.href === '/login' ? (
+            <Link
+              href="/register"
+              className={open ? `${styles.register} ${styles.concealed}` : styles.register}
+              aria-hidden={open || undefined}
+              tabIndex={open ? -1 : undefined}
+            >
+              注册
+            </Link>
+          ) : null}
           {clientReady ? (
             <button
               ref={toggleRef}

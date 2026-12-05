@@ -256,3 +256,36 @@
     transition: none;
   }
 }
+
+.register {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  margin-left: 4px;
+  padding-inline: 16px;
+  color: #06070a;
+  background: var(--header-ink);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  transition:
+    opacity 180ms ease,
+    transform 480ms var(--spring);
+}
+
+.register:active {
+  transform: scale(var(--press));
+}
+
+.concealed {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+@media (max-width: 540px) {
+  .register {
+    display: none;
+  }
+}
