@@ -75,13 +75,13 @@ export default async function TournamentCheckInPage({
   const isParticipant = desk.actor.kind === 'participant'
   const isUnified = desk.actor.kind === 'unified'
   const page = (
-    <div className={`${theme.dark} ${styles.page}`}>
+    <div className={`${theme.light} ${styles.page}`} data-admin-console>
       <header className={styles.topbar}>
         <a href="/" className={styles.brand}>
           <Image src="/brand/club-mark.svg" alt="" width={34} height={34} priority />
           <span>
             宁波理工电竞社
-            <small>CLUB OPERATIONS</small>
+            <small>现场签到台</small>
           </span>
         </a>
         <div className={styles.session}>
