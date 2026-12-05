@@ -23,7 +23,7 @@ export function HomeHub({
     },
     {
       label: '跟进赛程',
-      detail: '找到支持的战队，把比赛时间加入你的日历。',
+      detail: '关注宁理杯赛程与比分，把主队的比赛时间加入日历。',
       href: tournament
         ? `/tournaments/${tournament.slug}${fixturesEntry(tournament).path}`
         : '/tournaments',
