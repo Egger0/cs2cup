@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
+import { assertStardustRegistrationReward } from './stardust-registration-reward-fixture.mjs'
 
 const dataModule = code => `data:text/javascript,${encodeURIComponent(code)}`
 registerHooks({
@@ -27,6 +28,8 @@ const { matchPredictionBoard, placeMatchPrediction } = await import('../lib/matc
 const { accountIds, createIdentityKernelFixture, credentialIds, passwordCredentialIds } =
   await import('./identity-kernel-test-fixture.mjs')
 const { approveMembership } = await import('./membership-approval-fixture.mjs')
+
+await assertStardustRegistrationReward()
 
 const fixture = await createIdentityKernelFixture()
 const { database, db, now } = fixture
@@ -78,12 +81,12 @@ try {
   assert.equal(wallet.eligible, true)
   assert.equal(wallet.checkedInToday, true)
   assert.equal(wallet.matchdayToday, true)
-  assert.equal(wallet.balance, 30)
-  assert.equal((await stardustWallet(db, accountIds.owner, now + 23)).balance, 30)
+  assert.equal(wallet.balance, 318)
+  assert.equal((await stardustWallet(db, accountIds.owner, now + 23)).balance, 318)
   await dailyCheckIn(db, accountIds.platformOwner, now + 24)
   await stardustWallet(db, accountIds.platformOwner, now + 25)
   await stardustWallet(db, accountIds.manager, now + 25)
-  assert.equal(await stardustBalance(db, accountIds.manager), 0)
+  assert.equal(await stardustBalance(db, accountIds.manager), 288)
   assert.equal(
     database.prepare('SELECT COUNT(*) AS count FROM stardust_grant').get().count,
     4,
@@ -113,14 +116,14 @@ try {
     ok: false,
     reason: 'closed',
   })
-  assert.deepEqual(await place(accountIds.owner, 7101, 31), {
+  assert.deepEqual(await place(accountIds.owner, 7101, 319), {
     ok: false,
     reason: 'insufficient_balance',
   })
   assert.deepEqual(await place(accountIds.owner, 7101, 30), { ok: true })
   assert.deepEqual(await place(accountIds.owner, 7102, 1), { ok: false, reason: 'already_placed' })
   assert.deepEqual(await place(accountIds.platformOwner, 7102, 10), { ok: true })
-  assert.deepEqual(await balances(), [0, 20])
+  assert.deepEqual(await balances(), [288, 308])
   assert.throws(() => database.prepare('UPDATE match_prediction SET stake = 1').run())
 
   const open = await matchPredictionBoard(db, 7001, null, now + 200)
@@ -138,20 +141,20 @@ try {
   const settle = winner =>
     database.prepare('UPDATE match SET winner_team_id = ? WHERE id = 7001').run(winner)
   settle(7101)
-  assert.deepEqual(await balances(), [40, 20])
+  assert.deepEqual(await balances(), [328, 308])
   const settled = await matchPredictionBoard(db, 7001, accountIds.owner, now + 300)
   assert.equal(settled.phase, 'settled')
   assert.deepEqual(settled.mine, { teamId: 7101, stake: 30, status: 'won', delta: 10 })
 
   settle(7102)
-  assert.deepEqual(await balances(), [0, 60], 'a corrected result re-settles the pool')
+  assert.deepEqual(await balances(), [288, 348], 'a corrected result re-settles the pool')
 
   settle(null)
   database
     .prepare('DELETE FROM match_prediction WHERE account_id = ?')
     .run(accountIds.platformOwner)
   settle(7102)
-  assert.deepEqual(await balances(), [30, 30], 'nobody backed the winner, so every stake returns')
+  assert.deepEqual(await balances(), [318, 318], 'nobody backed the winner, so every stake returns')
 
   settle(null)
   database.prepare('UPDATE match SET team_b_id = 7103 WHERE id = 7001').run()
@@ -160,10 +163,10 @@ try {
     (await matchPredictionBoard(db, 7001, accountIds.owner, now + 400)).mine.status,
     'void',
   )
-  assert.deepEqual(await balances(), [30, 30], 'a stake on a team no longer in the match returns')
+  assert.deepEqual(await balances(), [318, 318], 'a stake on a team no longer in the match returns')
 
   database.prepare('DELETE FROM match WHERE id = 7001').run()
-  assert.deepEqual(await balances(), [30, 30])
+  assert.deepEqual(await balances(), [318, 318])
   assert.equal(database.prepare('SELECT COUNT(*) AS count FROM match_prediction').get().count, 0)
 
   const third = await fixture.session(accountIds.manager, {
@@ -198,8 +201,8 @@ try {
   )
   const paid = Object.fromEntries(payouts.map(row => [row.stake, row.delta]))
   assert.deepEqual(paid, { 3: 2, 4: 3, 5: -5 })
-  assert.deepEqual(await balances(), [32, 33], 'the larger winning stake earns the larger share')
-  assert.equal(await stardustBalance(db, accountIds.manager), 15)
+  assert.deepEqual(await balances(), [320, 321], 'the larger winning stake earns the larger share')
+  assert.equal(await stardustBalance(db, accountIds.manager), 303)
 
   console.log('stardust prediction tests passed')
 } finally {

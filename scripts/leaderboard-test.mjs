@@ -56,8 +56,8 @@ try {
   assert.deepEqual(
     (await stardustLeaderboard(db)).map(row => [row.handle, row.score]),
     [
-      ['alice', 20],
-      ['bob', 10],
+      ['alice', 308],
+      ['bob', 298],
     ],
     'only accounts with a public handle are ranked',
   )

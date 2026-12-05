@@ -107,7 +107,7 @@ try {
   database
     .prepare('INSERT INTO stardust_adjustment VALUES (?, ?, ?, ?, ?)')
     .run('old-adjustment', account[0], -5, 'Production compatibility', now)
-  assert.equal(await stardustBalance(db, account[0]), 95)
+  assert.equal(await stardustBalance(db, account[0]), 383)
 
   for (const id of [240, 241, 242, 244, 245]) {
     database
@@ -143,7 +143,7 @@ try {
   assert.equal(await place(qq, 'A', 11), 2000)
   assert.equal(await place(qq, 'A', 11), 'duplicate')
 
-  assert.equal(await place(web(0), 'A', 100), 'rejected')
+  assert.equal(await place(web(0), 'A', 384), 'rejected')
   assert.equal(await place(web(0), 'A', 50), 2000)
   assert.equal(await place(web(1), 'B', 50), 'duplicate')
   assert.equal(await place(web(2), 'B', 10), 2000)
@@ -163,7 +163,7 @@ try {
   oldPick.run(account[1], 0, now + 301)
   database.exec(guard)
   assert.equal(await place(web(0), 'A', 10, 245), 'duplicate')
-  assert.equal(await stardustBalance(db, account[0]), 5)
+  assert.equal(await stardustBalance(db, account[0]), 293)
 
   feed = [{ ...match, status: 'running', team1Score: 1, team2Score: 0 }]
   await sync(resultTime - 5000)
@@ -216,14 +216,14 @@ try {
   assert.equal(winning.match.scoreB, 1)
   assert.equal(winning.mine.winnerSide, 'A')
   assert.equal(winning.mine.payout, 100)
-  assert.equal(await stardustBalance(db, account[0]), 135)
+  assert.equal(await stardustBalance(db, account[0]), 423)
   assert.equal((await proStardustBoard(db, 241, account[0])).mine.payout, 10)
   assert.equal((await proStardustBoard(db, 244, account[0])).mine.payout, 0)
   assert.equal((await proStardustBoard(db, 245, account[0])).mine.payout, 20)
   await expireProStardustMatches(db, Date.parse(start) + 2 * 86400_000)
-  assert.equal(await stardustBalance(db, account[0]), 145)
-  assert.equal(await stardustBalance(db, account[1]), 101)
-  assert.equal(await stardustBalance(db, account[2]), 90)
+  assert.equal(await stardustBalance(db, account[0]), 433)
+  assert.equal(await stardustBalance(db, account[1]), 389)
+  assert.equal(await stardustBalance(db, account[2]), 378)
   assert.equal(database.prepare('SELECT count(*) AS n FROM pro_stardust_delivery').get().n, 5)
   assert.deepEqual(await sync(resultTime + 2 * 86400_000), { seen: 0, updated: 0 })
 
