@@ -41,7 +41,7 @@ export default function LegacySessionConflictRecovery({ destination }: { destina
       >
         <span>{state === 'working' ? '正在安全清除旧会话…' : '清除全部旧会话'}</span>
         <span className={styles.buttonArrow} aria-hidden="true">
-          ↗
+          →
         </span>
       </button>
       <div

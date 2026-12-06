@@ -63,7 +63,7 @@ export default async function RecruitmentLotteryPage() {
               <>
                 <p className={styles.label}>需要登录</p>
                 <h2>登录后参与抽奖</h2>
-                <ButtonLink href="/login?redirectKey=account" variant="primary">
+                <ButtonLink href="/login?redirectKey=lottery" variant="primary">
                   去登录
                 </ButtonLink>
               </>

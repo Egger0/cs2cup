@@ -192,6 +192,24 @@
     grid-column: 1;
   }
 }
+@media (max-width: 720px) {
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .controls .primary {
+    width: 100%;
+  }
+  .toolGroup {
+    width: 100%;
+  }
+  .toolGroup :is(a, button) {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+}
 @media (max-width: 640px) {
   .inner {
     padding-block: 26px;

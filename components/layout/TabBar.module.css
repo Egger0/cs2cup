@@ -78,7 +78,8 @@
   transition-duration: 90ms;
 }
 
-.bar [aria-current='page'] {
+.bar [aria-current='page'],
+.bar [data-active] {
   color: var(--tab-ink-active);
 }
 

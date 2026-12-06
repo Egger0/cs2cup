@@ -260,7 +260,7 @@ export function RegisterForm({
       ) : null}
       <button className={formStyles.passwordButton} type="submit" disabled={working}>
         <span>{working ? '正在创建并提交…' : '创建账号并提交申请'}</span>
-        <span aria-hidden="true">↗</span>
+        <span aria-hidden="true">→</span>
       </button>
       <p className={styles.after}>
         完成后自动登录，成员申请进入审核队列；赛事报名资料可以稍后填写。

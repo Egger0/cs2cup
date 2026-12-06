@@ -1,7 +1,7 @@
 .status {
   min-height: 44px;
   margin-top: 13px;
-  color: #59615f;
+  color: var(--auth-muted);
   font-size: var(--text-subhead);
   line-height: 1.5;
 }
@@ -12,10 +12,10 @@
   gap: 5px;
   overflow: hidden;
   padding: 14px 15px 15px;
-  border: 1px solid rgba(11, 93, 148, 0.26);
+  border: 1px solid var(--auth-recovery-border);
   border-left: 3px solid var(--pass-blue);
   background:
-    linear-gradient(90deg, rgba(11, 93, 148, 0.055) 1px, transparent 1px), rgba(247, 244, 234, 0.76);
+    linear-gradient(90deg, var(--auth-recovery-grid) 1px, transparent 1px), var(--auth-recovery-bg);
   background-size:
     32px 100%,
     auto;
@@ -32,13 +32,13 @@
 }
 
 .recovery[data-code='rate-limited'] {
-  border-color: rgba(151, 99, 22, 0.32);
-  border-left-color: #976316;
+  border-color: var(--auth-recovery-warn-border);
+  border-left-color: var(--auth-recovery-warn);
 }
 
 .recovery[data-code='verification-failed'] {
-  border-color: rgba(151, 50, 43, 0.3);
-  border-left-color: #97322b;
+  border-color: var(--auth-error-border);
+  border-left-color: var(--auth-error-border);
 }
 
 .recovery > strong {
@@ -50,7 +50,7 @@
 
 .recovery > p {
   max-width: 410px;
-  color: #61686a;
+  color: var(--auth-muted);
 }
 
 .receiptReturn {
@@ -61,7 +61,7 @@
   justify-content: space-between;
   gap: 22px;
   margin-top: 5px;
-  border-bottom: 1px solid rgba(11, 93, 148, 0.42);
+  border-bottom: 1px solid var(--auth-notice-border);
   color: var(--pass-blue);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;

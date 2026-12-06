@@ -16,7 +16,7 @@
 .segments a {
   display: inline-flex;
   min-width: 72px;
-  min-height: 38px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   padding-inline: 14px;

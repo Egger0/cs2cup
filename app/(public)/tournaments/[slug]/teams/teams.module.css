@@ -1,0 +1,6 @@
+.pendingNote {
+  margin-top: -12px;
+  margin-bottom: 20px;
+  color: var(--muted);
+  font-size: var(--text-footnote);
+}

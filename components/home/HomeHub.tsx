@@ -61,7 +61,11 @@ export function HomeHub({
             </Link>
           ))}
         </nav>
-        <HomePulse posts={posts} upcoming={upcoming} />
+        <HomePulse
+          posts={posts}
+          upcoming={upcoming}
+          scheduleHref={tournament ? `/tournaments/${tournament.slug}/schedule` : '/tournaments'}
+        />
       </div>
     </section>
   )

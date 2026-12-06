@@ -18,8 +18,10 @@ export default function AssistedRecoverPage() {
     <main id="main" className={loginStyles.page}>
       <section className={loginStyles.vestibule} aria-labelledby="assisted-recovery-title">
         <header className={loginStyles.brandline}>
-          <Image src="/brand/club-mark.svg" alt="" width={38} height={38} loading="eager" />
-          <strong>宁波理工电竞社</strong>
+          <Link href="/" className={loginStyles.brandLink}>
+            <Image src="/brand/club-mark.svg" alt="" width={38} height={38} loading="eager" />
+            <strong>宁波理工电竞社</strong>
+          </Link>
         </header>
         <div className={loginStyles.hero}>
           <h1 id="assisted-recovery-title">重新掌握账号。</h1>

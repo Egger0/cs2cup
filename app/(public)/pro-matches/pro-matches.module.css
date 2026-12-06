@@ -1,3 +1,16 @@
+.picksAction {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: rgb(241 239 232 / 14%);
+  color: #f1efe8;
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-semibold);
+}
+
 .shell {
   max-width: min(var(--wrap), 1260px);
   padding-block: 28px 64px;
@@ -10,11 +23,19 @@
   margin-bottom: 14px;
 }
 
-.views a {
-  padding: 10px 15px;
-  border: 1px solid var(--line);
+.views a,
+.dates a,
+.eventLinks a {
+  min-height: 44px;
   border-radius: var(--radius-md);
+  border: 1px solid var(--line);
   color: var(--ink);
+}
+
+.views a {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 15px;
   font-weight: var(--weight-bold);
 }
 
@@ -49,14 +70,6 @@
   overflow-x: auto;
   padding: 7px 4px 4px;
   margin-inline: -4px;
-}
-
-.dates a,
-.eventLinks a {
-  min-height: 44px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--line);
-  color: var(--ink);
 }
 
 .dates a {
@@ -212,20 +225,17 @@
 }
 
 .teamA {
-  grid-column: 1;
-  grid-row: 1;
+  grid-area: 1 / 1;
   flex-direction: row-reverse;
   text-align: right;
 }
 
 .teamB {
-  grid-column: 3;
-  grid-row: 1;
+  grid-area: 1 / 3;
 }
 
 .versus {
-  grid-column: 2;
-  grid-row: 1;
+  grid-area: 1 / 2;
   font-weight: var(--weight-bold);
   white-space: nowrap;
 }

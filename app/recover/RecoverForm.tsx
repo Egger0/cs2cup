@@ -99,7 +99,7 @@ export function RecoverForm() {
       ) : null}
       <button className={formStyles.passwordButton} type="submit" disabled={working}>
         <span>{working ? '正在验证…' : '继续重设密码'}</span>
-        <span aria-hidden="true">↗</span>
+        <span aria-hidden="true">→</span>
       </button>
     </form>
   )

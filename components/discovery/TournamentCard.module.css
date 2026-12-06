@@ -81,6 +81,10 @@
   align-items: center;
   gap: 7px;
 }
+.champion {
+  color: var(--honour);
+  font-weight: var(--weight-medium);
+}
 .footer {
   display: flex;
   justify-content: space-between;

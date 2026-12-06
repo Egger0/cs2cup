@@ -60,6 +60,8 @@ export function TournamentHeader({
 }: TournamentHeaderProps) {
   const pathname = usePathname()
   const compact = pathname !== base
+  const onRegisterPage = pathname === `${base}/register`
+  const editionLabel = edition > 0 ? `第 ${edition} 届` : '特别赛'
   const tools = (
     <>
       <FollowTournament id={tournamentId} title={share.title} />
@@ -96,16 +98,18 @@ export function TournamentHeader({
                   {title}
                 </Link>
                 <span className={styles.latin}>
-                  {game.toUpperCase()} · 第 {edition} 届 · {season}
+                  {game.toUpperCase()} · {editionLabel} · {season}
                 </span>
               </h1>
 
               {compact ? null : <p className={styles.tagline}>{tagline}</p>}
 
               <div className={styles.controls}>
-                <Link href={primaryAction.href} className={styles.primary}>
-                  {primaryAction.label} <Icon name="arrow" size={16} />
-                </Link>
+                {onRegisterPage ? null : (
+                  <Link href={primaryAction.href} className={styles.primary}>
+                    {primaryAction.label} <Icon name="arrow" size={16} />
+                  </Link>
+                )}
                 <div className={styles.toolGroup}>{tools}</div>
               </div>
 

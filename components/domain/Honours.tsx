@@ -30,7 +30,8 @@ export function Honours({ honours }: { honours: Honour[] }) {
         <Link key={tournament.id} href={`/tournaments/${tournament.slug}`} className={styles.entry}>
           <div className={styles.year}>{tournament.season.replace(/[^0-9]/g, '')}</div>
           <div className={styles.edition}>
-            第 {tournament.edition} 届 · {tournament.gameName ?? ''}
+            {tournament.edition > 0 ? `第 ${tournament.edition} 届` : '特别赛'} ·{' '}
+            {tournament.gameName ?? ''}
           </div>
           <div className={styles.cup}>
             <Trophy />

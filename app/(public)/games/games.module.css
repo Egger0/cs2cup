@@ -1,3 +1,14 @@
+.notice {
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  font-size: var(--text-subhead);
+  line-height: 1.6;
+}
+
 .ledger {
   border-top: 1px solid var(--line);
 }

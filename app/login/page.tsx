@@ -85,8 +85,10 @@ export default async function ParticipantLoginPage({
     <main id="main" className={styles.page}>
       <section className={styles.vestibule} aria-labelledby="participant-login-title">
         <header className={styles.brandline}>
-          <Image src="/brand/club-mark.svg" alt="" width={38} height={38} loading="eager" />
-          <strong>宁波理工电竞社</strong>
+          <Link href="/" className={styles.brandLink}>
+            <Image src="/brand/club-mark.svg" alt="" width={38} height={38} loading="eager" />
+            <strong>宁波理工电竞社</strong>
+          </Link>
         </header>
 
         <div className={styles.hero}>

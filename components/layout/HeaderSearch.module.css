@@ -21,7 +21,7 @@
     background: rgb(155 202 235 / 12%);
   }
 }
-@media (max-width: 390px) {
+@media (max-width: 359px) {
   .search {
     display: none;
   }
