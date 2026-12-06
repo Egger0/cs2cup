@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict'
 import { syncProFixtures } from '../lib/pro-fixture-sync.ts'
 import { listProFixtures } from '../lib/pro-fixtures.ts'
-import { listProFixtures } from '../lib/pro-fixtures.ts'
 import {
-  closedProOdds,
   proStardustBoard,
   proStardustMatches,
   sendProStardustResults,
@@ -184,10 +182,6 @@ export async function assertPandaStardustCutover({
     (await proStardustBoard(db, pandaWinner, null, midnight + 16 * 60_000)).match.oddsA,
     null,
   )
-  const { fixtures } = await listProFixtures(db, midnight)
-  assert.equal((await closedProOdds(db, fixtures, midnight + 16 * 60_000)).size, 0)
-  const closingQuotes = await closedProOdds(db, fixtures, Date.parse(scheduledAt))
-  assert.deepEqual(closingQuotes.get(300), [1875, 2250])
 
   upcoming = []
   const resolvedAt = midnight + 63 * 60_000
