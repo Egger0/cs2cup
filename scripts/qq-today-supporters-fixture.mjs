@@ -15,6 +15,9 @@ export async function assertTodaySupporters({ database, env, group, now, png, se
     )
     match.run(9701, 75, '1', now)
     match.run(9702, 76, '99', now)
+    const odds = database.prepare('INSERT INTO pro_stardust_odds VALUES (?, ?, ?, ?, ?)')
+    odds.run(9701, 1685, 2250, now - 1000, now - 60_000)
+    odds.run(9702, 1210, 3330, now - 1000, now - 60_000)
     const pick = database.prepare(
       `INSERT INTO pro_stardust_pick
        (match_id, account_id, score_a, score_b, stake, placed_at, winner_side)
@@ -73,11 +76,19 @@ export async function assertTodaySupporters({ database, env, group, now, png, se
         assert.match(withPicks, /<time>00:00<\/time>/)
         assert.match(withPicks, /<b>2 : 1<\/b>/)
         assert.match(withPicks, /\/api\/pro-fixtures\/logos\/1\//)
+        assert.match(
+          withPicks,
+          ordinal < 3
+            ? /<small>2\.25 倍<\/small><strong>A &amp; B<\/strong>/
+            : /<small>2\.31 倍<\/small><strong>A &amp; B<\/strong>/,
+        )
+        assert.match(withPicks, /<small>1\.685 倍<\/small><strong>Bravo<\/strong>/)
+        assert.doesNotMatch(other, /倍<\/small>/)
         const [, home, away] = withPicks.split('<div class="supporters')
         assert.ok(home.startsWith(' left with-logo"'))
         assert.equal(home.match(/class="supporter"/g)?.length, 3)
         assert.ok(home.includes(`data:image/png;base64,${png}`))
-        assert.ok(home.includes(`class="supporter-more">+${ordinal}`))
+        assert.ok(home.includes(`class="supporter-more">+${Math.min(ordinal, 2)}`))
         assert.ok(away.startsWith(' right"'))
         assert.equal(away.match(/class="supporter"/g)?.length, 1)
         assert.doesNotMatch(away, /<img/)
@@ -93,16 +104,23 @@ export async function assertTodaySupporters({ database, env, group, now, png, se
     assert.equal(rendered, 1)
     pick.run(9701, accountIds.owner, now - 1000, 'B')
     env.QQ_CLUB_SERVICE_CALL = true
-    const bridge = await clubPost(
-      new Request('https://local.test/api/qq/club-service', {
-        method: 'POST',
-        body: JSON.stringify({ action: 'today', group }),
-      }),
-    )
+    const requestCard = () =>
+      clubPost(
+        new Request('https://local.test/api/qq/club-service', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'today', group }),
+        }),
+      )
+    const bridge = await requestCard()
     assert.equal(bridge.headers.get('content-type'), 'image/png')
     assert.equal(Buffer.from(await bridge.arrayBuffer()).toString('base64'), png)
     assert.equal(rendered, 2)
     assert.equal(avatarRequests, 2)
+    database.prepare('UPDATE pro_stardust_odds SET odds_b = 2310 WHERE match_id = 9701').run()
+    assert.equal((await requestCard()).headers.get('content-type'), 'image/png')
+    assert.equal(rendered, 3)
+    env.BROWSER = undefined
+    assert.match(await (await requestCard()).text(), /封盘赔率 2\.31 \/ 1\.685 倍/)
     const { qqAvatarImage } = await import('../lib/qq-avatar.ts')
     globalThis.fetch = async (_url, { redirect }) => {
       assert.equal(redirect, 'manual')
