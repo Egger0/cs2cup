@@ -25,9 +25,10 @@
 
 .head h2 {
   margin-top: 10px;
+  font-family: var(--space-serif);
   font-size: clamp(1.75rem, 3.4vw, 3rem);
-  font-weight: var(--weight-light);
-  letter-spacing: var(--tracking-tight);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-tighter);
   line-height: 1.15;
 }
 

@@ -20,7 +20,7 @@
   color: var(--ct);
   font-size: var(--text-title1);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--weight-light);
+  font-weight: var(--weight-bold);
   line-height: 1;
 }
 .capacity p > span {
