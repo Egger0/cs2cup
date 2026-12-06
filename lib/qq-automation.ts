@@ -134,13 +134,18 @@ export async function sendQqMorning(
   database: QqAutomationDatabase,
   groupOpenId: string,
   now = Date.now(),
+  brief: string | null = null,
 ) {
   const date = shanghaiDate(now)
   const key = deliveryKey('morning', groupOpenId, date)
   if (!(await claimDelivery(database, key, 'morning', groupOpenId))) return false
   let receipt: QqGroupMessageReceipt
   try {
-    receipt = await deliverQqGroupMessage(config, groupOpenId, QQ_MORNING_MESSAGE)
+    receipt = await deliverQqGroupMessage(
+      config,
+      groupOpenId,
+      brief ? `${QQ_MORNING_MESSAGE}\n\n${brief}` : QQ_MORNING_MESSAGE,
+    )
   } catch (error) {
     await releaseDelivery(database, key)
     throw error
