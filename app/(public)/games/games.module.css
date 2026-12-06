@@ -24,10 +24,6 @@
   }
 }
 
-.index {
-  display: none;
-}
-
 .identity {
   display: flex;
   min-width: 0;

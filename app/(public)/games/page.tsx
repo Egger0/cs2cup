@@ -26,11 +26,10 @@ export default async function GamesPage() {
         <div className="wrap">
           {games.length > 0 ? (
             <div className={styles.ledger}>
-              {games.map((game, index) => {
+              {games.map(game => {
                 const count = tournaments.filter(t => t.gameId === game.id).length
                 return (
                   <Link key={game.id} href={`/games/${game.slug}`} className={styles.row}>
-                    <span className={styles.index}>{String(index + 1).padStart(2, '0')}</span>
                     <span className={styles.identity}>
                       <strong className={styles.gameName}>{game.name}</strong>
                       <span className={styles.gameEn}>{game.nameEn ?? game.slug}</span>
@@ -42,7 +41,7 @@ export default async function GamesPage() {
                       <span>
                         {count > 0 ? (
                           <>
-                            <b>{String(count).padStart(2, '0')}</b> 届赛事
+                            <b>{count}</b> 届赛事
                           </>
                         ) : (
                           '赛季筹备中'
