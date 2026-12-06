@@ -34,6 +34,7 @@
 .pathways a {
   position: relative;
   display: grid;
+  min-height: 44px;
   grid-template-rows: auto auto 1fr;
   padding: var(--space-4) clamp(20px, 2.2vw, 32px) var(--space-6);
   transition: background-color 180ms ease;

@@ -3,18 +3,19 @@
   gap: 4px;
   margin-top: clamp(26px, 5vh, 52px);
   padding: 16px;
-  border: 1px dashed rgba(11, 93, 148, 0.42);
-  background: rgba(11, 93, 148, 0.055);
+  border: 1px dashed var(--auth-notice-border);
+  background: var(--auth-notice-surface);
   animation: none;
 }
 
 .notice strong {
+  color: var(--paper-ink);
   font-family: 'NLC Role Sans', var(--font-body);
   font-size: var(--text-callout);
 }
 
 .notice p {
-  color: #626b6d;
+  color: var(--auth-muted);
   font-size: var(--text-subhead);
   line-height: 1.55;
 }

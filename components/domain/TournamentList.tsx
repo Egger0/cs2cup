@@ -32,7 +32,9 @@ export function TournamentList({ tournaments }: { tournaments: Tournament[] }) {
             <span>
               <span className={styles.title}>{tournament.title}</span>
               <span className={styles.meta}>
-                {tournament.season} · 第 {tournament.edition} 届 · 最多 {tournament.teamCap} 支战队
+                {tournament.season} ·{' '}
+                {tournament.edition > 0 ? `第 ${tournament.edition} 届` : '特别赛'} · 最多{' '}
+                {tournament.teamCap} 支战队
               </span>
             </span>
             <span className={`${styles.state} ${styles[tournament.status]}`}>

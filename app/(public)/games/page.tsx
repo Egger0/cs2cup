@@ -9,11 +9,23 @@ export const revalidate = 300
 
 export const metadata = { title: '项目' }
 
-export default async function GamesPage() {
-  const [games, tournaments] = await Promise.all([
+const TOOL_NOTICE: Record<string, string> = {
+  loadouts: '当前暂无已启用改枪码的项目，待对应项目开启后该入口将自动直达。',
+  maps: '当前暂无已启用战术沙盘的项目，待对应项目开启后该入口将自动直达。',
+}
+
+export default async function GamesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tool?: string | string[] }>
+}) {
+  const [games, tournaments, query] = await Promise.all([
     safely(listGames, []),
     safely(listTournaments, []),
+    searchParams,
   ])
+  const toolKey = typeof query.tool === 'string' ? query.tool : query.tool?.[0]
+  const notice = toolKey ? TOOL_NOTICE[toolKey] : undefined
 
   return (
     <>
@@ -24,6 +36,11 @@ export default async function GamesPage() {
       />
       <section className="section">
         <div className="wrap">
+          {notice ? (
+            <p className={styles.notice} role="status">
+              {notice}
+            </p>
+          ) : null}
           {games.length > 0 ? (
             <div className={styles.ledger}>
               {games.map(game => {

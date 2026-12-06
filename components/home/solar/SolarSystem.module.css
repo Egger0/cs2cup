@@ -52,6 +52,16 @@
   z-index: 3;
   inset: 0;
   pointer-events: none;
+  transition:
+    opacity 240ms ease,
+    visibility 0s;
+}
+:global(html[data-solar-chapter='far']) .overlay {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 240ms ease,
+    visibility 0s linear 240ms;
 }
 .anchors {
   position: absolute;
@@ -150,6 +160,7 @@
 }
 :global(html[data-solar-chapter='far']) .hint {
   opacity: 0;
+  visibility: hidden;
 }
 .overlay[data-solar-fallback='true'] .anchors {
   inset: calc(var(--header-height) + 24px) var(--pad) auto auto;
@@ -194,6 +205,7 @@
     animation: none;
   }
   .veil,
+  .overlay,
   .anchor,
   .hint {
     transition: none;

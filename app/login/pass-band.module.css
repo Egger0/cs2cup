@@ -1,5 +1,6 @@
 .passBand {
   display: flex;
+  flex: 1 0 auto;
   min-width: 0;
   flex-direction: column;
   justify-content: flex-start;
@@ -28,7 +29,7 @@
 
 .passHeader > p:last-of-type {
   margin-top: 12px;
-  color: #59615f;
+  color: var(--auth-muted);
   font-size: var(--text-callout);
   line-height: 1.7;
 }
@@ -45,10 +46,10 @@
   align-items: center;
   gap: 14px;
   padding: 10px 16px;
-  border: 1px solid #8a9699;
+  border: 1px solid var(--auth-passkey-border);
   border-radius: var(--radius-pill);
-  background: #f7f5ee;
-  color: #324f5d;
+  background: var(--auth-surface-subtle);
+  color: var(--auth-passkey-ink);
   cursor: pointer;
   font-size: var(--text-callout);
   font-weight: var(--weight-semibold);
@@ -61,13 +62,13 @@
 @media (hover: hover) {
   .passkeyButton:hover:not(:disabled) {
     border-color: var(--pass-blue);
-    background: #fff;
+    background: var(--auth-surface);
   }
 }
 
 .passkeyButton:disabled {
-  background: #e0e1db;
-  color: #4f595d;
+  background: var(--auth-passkey-disabled-bg);
+  color: var(--auth-passkey-disabled-ink);
   cursor: not-allowed;
 }
 
@@ -81,8 +82,8 @@
   gap: 4px;
   margin-top: 32px;
   padding-top: 22px;
-  border-top: 1px solid #d5d2c8;
-  color: #59615f;
+  border-top: 1px solid var(--auth-border-subtle);
+  color: var(--auth-muted);
   font-size: var(--text-subhead);
 }
 
@@ -98,7 +99,7 @@
 .recoveryHelp {
   width: 100%;
   padding-block: var(--space-2);
-  border-block: 1px solid #c5c2b9;
+  border-block: 1px solid var(--auth-border);
 }
 
 .recoveryHelp summary {

@@ -17,12 +17,19 @@ export function HomeStatement({ photo }: { photo: Photo | null }) {
           <span className={styles.line}>
             为
             {photo ? (
-              <span className={styles.capsule} aria-hidden="true">
+              <span
+                className={styles.capsule}
+                aria-hidden="true"
+                style={{
+                  backgroundImage: photo.blurDataUrl ? `url("${photo.blurDataUrl}")` : undefined,
+                }}
+              >
                 <img
-                  data-src={photoUrl(
+                  src={photoUrl(
                     width ? variantStorageKey(photo.storageKey, width) : photo.storageKey,
                   )}
                   alt=""
+                  loading="lazy"
                   decoding="async"
                 />
               </span>

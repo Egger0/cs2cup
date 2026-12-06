@@ -10,11 +10,14 @@ export function bindChapters(
     frame = 0
     const sections = [...document.body.querySelectorAll<HTMLElement>('[data-solar-chapter]')]
     if (!sections.length) return
-    const middle = window.innerHeight / 2
+    const vh = window.innerHeight
+    const middle = vh / 2
     const boxes = sections.map(section => section.getBoundingClientRect())
+    const last = boxes.at(-1)!
     const centers = boxes.map(box => box.top + box.height / 2)
-    centers.push(boxes.at(-1)!.bottom + window.innerHeight * 0.45)
+    centers.push(Math.max(centers.at(-1)! + 1, last.bottom - vh * 0.28))
     const keys = [...sections.map(section => section.dataset.solarChapter ?? ''), 'far']
+    const farIndex = keys.length - 1
     let value = 0
     for (let index = 0; index < centers.length - 1; index++)
       if (centers[index]! <= middle)
@@ -24,6 +27,8 @@ export function bindChapters(
             1,
             (middle - centers[index]!) / Math.max(1, centers[index + 1]! - centers[index]!),
           )
+    const leaving = last.bottom <= vh * 0.78
+    if (leaving) value = farIndex
     const fade = Math.min(1, value).toFixed(3)
     if (sections[0]!.style.getPropertyValue('--solar-progress') !== fade)
       sections[0]!.style.setProperty('--solar-progress', fade)
@@ -34,6 +39,14 @@ export function bindChapters(
     const gone = Boolean(statement && statement.getBoundingClientRect().bottom < 0)
     if ((root.dataset.solarGone === '') !== gone) root.toggleAttribute('data-solar-gone', gone)
     progress(value, keys)
+    if (leaving) {
+      if (current !== farIndex || root.dataset.solarChapter !== 'far') {
+        current = farIndex
+        root.dataset.solarChapter = 'far'
+        select(null, false)
+      }
+      return
+    }
     if (current >= 0 && Math.abs(value - current) < 0.58) return
     if (performance.now() - Number(overlay.dataset.focusAt ?? -Infinity) < 250) return
     const next = Math.round(value)

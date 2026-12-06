@@ -55,11 +55,13 @@ export default async function RegisterPage({
     <main id="main" className={loginStyles.page}>
       <section className={loginStyles.vestibule} aria-labelledby="registration-title">
         <header className={loginStyles.brandline}>
-          <Image src="/brand/club-mark.svg" alt="" width={38} height={38} loading="eager" />
-          <strong>宁波理工电竞社</strong>
+          <Link href="/" className={loginStyles.brandLink}>
+            <Image src="/brand/club-mark.svg" alt="" width={38} height={38} loading="eager" />
+            <strong>宁波理工电竞社</strong>
+          </Link>
         </header>
         <div className={loginStyles.hero}>
-          <h1 id="registration-title">加入宁理电竞。</h1>
+          <h1 id="registration-title">加入宁理电竞</h1>
           <p className={loginStyles.lede}>保存报名资料，找到并肩的队友，一起参加校园赛事。</p>
         </div>
         <p className={loginStyles.assurances}>一次注册，成员申请同步提交</p>

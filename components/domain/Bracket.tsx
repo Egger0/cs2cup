@@ -44,60 +44,78 @@ export function Bracket({ matches, teams, slug, finished }: BracketProps) {
         左右滑动查看各轮 <span aria-hidden>→</span>
       </p>
       <div className={styles.board}>
-        {rounds.map(round => (
-          <div key={round.round} className={styles.round}>
-            <div className={styles.roundLabel}>{round.label}</div>
-            {round.matches.map(match => {
-              const { a, b, winner } = resolveMatch(match, matchIndex, teamIndex)
-              const bye = isByeMatch(match)
-              const sideClass = (team: PublicTeam | null) => {
-                if (!winner || !team) return styles.side
-                return team.id === winner.id
-                  ? `${styles.side} ${styles.winner}`
-                  : `${styles.side} ${styles.loser}`
-              }
+        {rounds.map((round, roundIndex) => {
+          const prevRound = rounds[roundIndex - 1]
+          const nextRound = rounds[roundIndex + 1]
+          const hasOutPair = Boolean(
+            nextRound && round.matches.length === nextRound.matches.length * 2,
+          )
+          const hasInPair = Boolean(
+            prevRound && prevRound.matches.length === round.matches.length * 2,
+          )
 
-              return (
-                <Link
-                  key={match.id}
-                  href={`/tournaments/${slug}/matches/${match.id}`}
-                  className={[
-                    styles.match,
-                    winner ? styles.decided : '',
-                    round.round === lastRound ? styles.final : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                >
-                  <div className={sideClass(a)}>
-                    <span className={a ? styles.name : `${styles.name} ${styles.pending}`}>
-                      {a?.name ?? (bye ? '轮空' : '待定')}
-                    </span>
-                    <span className={styles.score}>{match.scoreA ?? '–'}</span>
-                  </div>
-                  <div className={sideClass(b)}>
-                    <span className={b ? styles.name : `${styles.name} ${styles.pending}`}>
-                      {b?.name ?? (bye ? '轮空' : '待定')}
-                    </span>
-                    <span className={styles.score}>{match.scoreB ?? '–'}</span>
-                  </div>
-                  <div className={styles.meta}>
-                    <span>{bye ? '轮空晋级' : `BO${match.bestOf}`}</span>
-                    {bye ? (
-                      <span>无需比赛</span>
-                    ) : match.scheduledAt ? (
-                      <time dateTime={match.scheduledAt}>
-                        {formatSiteCompactDateTime(match.scheduledAt) ?? '时间待定'}
-                      </time>
-                    ) : (
-                      <span>时间待定</span>
-                    )}
-                  </div>
-                </Link>
-              )
-            })}
-          </div>
-        ))}
+          return (
+            <div key={round.round} className={styles.round}>
+              <div className={styles.roundLabel}>{round.label}</div>
+              <div
+                className={styles.roundMatches}
+                data-out-pair={hasOutPair ? '' : undefined}
+                data-in-pair={hasInPair ? '' : undefined}
+              >
+                {round.matches.map(match => {
+                  const { a, b, winner } = resolveMatch(match, matchIndex, teamIndex)
+                  const bye = isByeMatch(match)
+                  const sideClass = (team: PublicTeam | null) => {
+                    if (!winner || !team) return styles.side
+                    return team.id === winner.id
+                      ? `${styles.side} ${styles.winner}`
+                      : `${styles.side} ${styles.loser}`
+                  }
+
+                  return (
+                    <div key={match.id} className={styles.slot}>
+                      <Link
+                        href={`/tournaments/${slug}/matches/${match.id}`}
+                        className={[
+                          styles.match,
+                          winner ? styles.decided : '',
+                          round.round === lastRound ? styles.final : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                      >
+                        <div className={sideClass(a)}>
+                          <span className={a ? styles.name : `${styles.name} ${styles.pending}`}>
+                            {a?.name ?? (bye ? '轮空' : '待定')}
+                          </span>
+                          <span className={styles.score}>{match.scoreA ?? '–'}</span>
+                        </div>
+                        <div className={sideClass(b)}>
+                          <span className={b ? styles.name : `${styles.name} ${styles.pending}`}>
+                            {b?.name ?? (bye ? '轮空' : '待定')}
+                          </span>
+                          <span className={styles.score}>{match.scoreB ?? '–'}</span>
+                        </div>
+                        <div className={styles.meta}>
+                          <span>{bye ? '轮空晋级' : `BO${match.bestOf}`}</span>
+                          {bye ? (
+                            <span>无需比赛</span>
+                          ) : match.scheduledAt ? (
+                            <time dateTime={match.scheduledAt}>
+                              {formatSiteCompactDateTime(match.scheduledAt) ?? '时间待定'}
+                            </time>
+                          ) : (
+                            <span>时间待定</span>
+                          )}
+                        </div>
+                      </Link>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )
+        })}
       </div>
     </div>
   )

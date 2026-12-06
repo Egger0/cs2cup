@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 export default async function NotificationsPage() {
   const context = await getAuthContext()
-  if (context.kind === 'anonymous') redirect('/login?redirectKey=account')
+  if (context.kind === 'anonymous') redirect('/login?redirectKey=notifications')
   if (context.session.recoveryRestricted) redirect('/account/security?recovery=1')
   const database = cloudflareBindings().db
   const [items, workAccess] = await Promise.all([

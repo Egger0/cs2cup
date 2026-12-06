@@ -26,7 +26,7 @@ export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
   const [clientReady, setClientReady] = useState(false)
   const brandRef = useRef<HTMLAnchorElement>(null)
   const headerRef = useRef<HTMLElement>(null)
-  const menuRef = useRef<HTMLElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const triggerRef = useRef<HTMLElement | null>(null)
   const brandName = setting.clubName === '宁波理工电竞社' ? '宁理电竞社' : setting.clubName
@@ -89,7 +89,7 @@ export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
     document.documentElement.style.overflow = 'hidden'
 
     const focusTimer = window.setTimeout(
-      () => menuRef.current?.querySelectorAll('a')[Math.max(0, active)]?.focus(),
+      () => menuRef.current?.querySelectorAll<HTMLElement>('nav a')[Math.max(0, active)]?.focus(),
       80,
     )
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -100,8 +100,11 @@ export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
       }
       if (event.key !== 'Tab') return
 
-      const first = brandRef.current
-      const last = [...(menuRef.current?.querySelectorAll('a') ?? [])].at(-1)
+      const focusables = [
+        ...(menuRef.current?.querySelectorAll<HTMLElement>('a[href], button:not(:disabled)') ?? []),
+      ]
+      const first = brandRef.current ?? focusables[0]
+      const last = focusables.at(-1)
       if (!first || !last) return
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault()

@@ -17,18 +17,62 @@
 }
 
 .board {
+  --bracket-gap: clamp(28px, 4vw, 56px);
   display: flex;
-  gap: clamp(28px, 4vw, 56px);
+  gap: var(--bracket-gap);
   min-width: max-content;
 }
 
 .round {
   display: flex;
   flex-direction: column;
-  justify-content: space-around;
-  gap: 12px;
   min-width: 216px;
   scroll-snap-align: start;
+}
+
+.roundMatches {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.slot {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  padding-block: 6px;
+}
+
+.roundMatches[data-out-pair] .slot::after {
+  content: '';
+  position: absolute;
+  right: calc(var(--bracket-gap) / -2);
+  width: calc(var(--bracket-gap) / 2);
+  border-right: 1px solid var(--line-strong);
+  pointer-events: none;
+}
+
+.roundMatches[data-out-pair] .slot:nth-child(odd)::after {
+  top: 50%;
+  bottom: 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.roundMatches[data-out-pair] .slot:nth-child(even)::after {
+  top: 0;
+  bottom: 50%;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.roundMatches[data-in-pair] .slot::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(var(--bracket-gap) / -2);
+  width: calc(var(--bracket-gap) / 2);
+  border-top: 1px solid var(--line-strong);
+  pointer-events: none;
 }
 
 .roundLabel {
@@ -44,9 +88,11 @@
 .match {
   position: relative;
   display: block;
+  width: 100%;
   overflow: hidden;
   color: var(--ink);
   background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
   transition: background-color 160ms ease;
 }
@@ -187,6 +233,11 @@
   .round {
     width: min(76vw, 280px);
     min-width: min(76vw, 280px);
+  }
+
+  .roundMatches[data-out-pair] .slot::after,
+  .roundMatches[data-in-pair] .slot::before {
+    display: none;
   }
 }
 

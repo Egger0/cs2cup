@@ -63,10 +63,11 @@ export function HomeWall({ photos, tournaments }: { photos: Photo[]; tournaments
                     aria-label={`放大查看 ${photo.caption ?? `${title}现场`}`}
                   >
                     <img
-                      data-src={sourceFor(photo)}
-                      data-srcset={sourceSetFor(photo)}
+                      src={sourceFor(photo)}
+                      srcSet={sourceSetFor(photo)}
                       sizes="(max-width: 700px) 50vw, 32vw"
                       alt={photo.caption ?? `${title}现场`}
+                      loading="lazy"
                       decoding="async"
                     />
                   </button>

@@ -19,7 +19,15 @@ const SHORTCUTS = [
   { href: '/account', title: '我的账号', note: '社团身份、安全设置与个人主页。' },
 ]
 
-export function HomePulse({ posts, upcoming }: { posts: Post[]; upcoming: UpcomingMatch[] }) {
+export function HomePulse({
+  posts,
+  upcoming,
+  scheduleHref,
+}: {
+  posts: Post[]
+  upcoming: UpcomingMatch[]
+  scheduleHref: string
+}) {
   return (
     <div className={styles.pulse} data-home-reveal="group">
       {posts.length ? (
@@ -48,6 +56,9 @@ export function HomePulse({ posts, upcoming }: { posts: Post[]; upcoming: Upcomi
         <section className={styles.matches} aria-labelledby="pulse-matches">
           <header>
             <h3 id="pulse-matches">即将开赛</h3>
+            <Link href={scheduleHref}>
+              完整赛程 <Icon name="arrow" size={14} />
+            </Link>
           </header>
           <ol>
             {upcoming.map(match => (

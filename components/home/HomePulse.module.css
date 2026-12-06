@@ -1,6 +1,7 @@
 .pulse {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  align-items: start;
   gap: clamp(20px, 3vw, 40px);
   margin-top: var(--space-6);
 }

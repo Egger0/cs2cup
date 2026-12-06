@@ -29,7 +29,8 @@ export function TabBar({
   const onGames = !signedIn && isCurrentPath(pathname, '/games')
   const current = (href: string) => (isCurrentPath(pathname, href) ? 'page' : undefined)
   const found = TABS.findIndex(tab => isCurrentPath(pathname, tab.href))
-  const index = onAccount || onGames ? TABS.length : found
+  const onMoreRoute = found < 0 && !onAccount && !onGames
+  const index = onAccount || onGames ? TABS.length : onMoreRoute ? TABS.length + 1 : found
   return (
     <nav
       className={styles.bar}
@@ -57,7 +58,12 @@ export function TabBar({
           <span>项目</span>
         </Link>
       )}
-      <button type="button" aria-haspopup="dialog" onClick={event => onMore(event.currentTarget)}>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        data-active={onMoreRoute || undefined}
+        onClick={event => onMore(event.currentTarget)}
+      >
         <Icon name="more" size={22} />
         <span>更多</span>
       </button>

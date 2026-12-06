@@ -129,7 +129,6 @@ async function UnifiedAccountEvents({
       title="我的赛事"
     >
       <SquadInvitationInbox items={squadInvitations} />
-      {wallet ? <StardustWallet wallet={wallet} accountId={context.account.id} /> : null}
 
       <StaffWorkspaces
         workspaces={workspacePage.workspaces}
@@ -146,9 +145,6 @@ async function UnifiedAccountEvents({
         />
       ) : null}
 
-      <MyLoadouts codes={loadouts} />
-      <SavedLoadouts items={saved} />
-      <FollowedTeams teams={teams} />
       <PassShelf entries={entries} />
 
       {entries.length ? (
@@ -165,6 +161,11 @@ async function UnifiedAccountEvents({
       ) : (
         <EmptyEntries hint="组一支战队，就能报名开放中的赛事。" />
       )}
+
+      {wallet ? <StardustWallet wallet={wallet} accountId={context.account.id} /> : null}
+      <FollowedTeams teams={teams} />
+      <MyLoadouts codes={loadouts} />
+      <SavedLoadouts items={saved} />
     </AccountShell>
   )
 }

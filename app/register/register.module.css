@@ -1,5 +1,5 @@
 .form small {
-  color: #59615f;
+  color: var(--auth-muted);
   font-size: var(--text-footnote);
   font-weight: var(--weight-regular);
   line-height: 1.45;
@@ -14,7 +14,7 @@
 
 .optional {
   margin-left: var(--space-1);
-  color: #59615f;
+  color: var(--auth-muted);
   font-size: var(--text-caption);
   font-weight: var(--weight-regular);
 }
@@ -29,9 +29,9 @@
   width: 100%;
   min-width: 0;
   padding: 10px 14px;
-  border: 1px solid #b0aca1;
+  border: 1px solid var(--auth-input-border);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--auth-surface);
   color: var(--paper-ink);
   font: inherit;
   font-size: var(--text-body);
@@ -44,7 +44,7 @@
 }
 
 .reason[aria-invalid='true'] {
-  border-color: #a33c3c;
+  border-color: var(--auth-error-border);
 }
 .tryLogin {
   display: flex;
@@ -57,14 +57,14 @@
 }
 
 .after {
-  color: #59615f;
+  color: var(--auth-muted);
   font-size: var(--text-subhead);
   line-height: 1.5;
 }
 
 .footer {
   padding-top: 16px;
-  border-top: 1px solid #c5c2b9;
+  border-top: 1px solid var(--auth-border);
 }
 
 @media (max-width: 1100px) {

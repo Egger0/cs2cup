@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PageMasthead } from '@/components/domain/Sections'
+import { Icon } from '@/components/ui/Icon'
 import { cloudflareBindings } from '@/lib/cloudflare-bindings'
 import { listCs2News } from '@/lib/cs2-news'
 import { formatSiteCompactDateTime, formatSiteTime, siteDayKey } from '@/lib/datetime'
@@ -129,12 +130,15 @@ export default async function ProMatchesPage({
         title="CS2 职业赛程"
         lede="S 级赛事的赛程、大比分和官方更新，时间均为北京时间。"
         density="compact"
-      />
+      >
+        <Link href="/pro-matches/picks" className={styles.picksAction}>
+          星尘竞猜 <Icon name="arrow" size={16} />
+        </Link>
+      </PageMasthead>
       <div className={`wrap ${styles.shell}`}>
         <RefreshScores />
         {view === 'schedule' && !date && !selected ? <OfficialNews news={news} /> : null}
         <nav className={styles.views} aria-label="按比赛状态查看">
-          <Link href="/pro-matches/picks">星尘竞猜</Link>
           <Link
             href={matchHref('', '', 'schedule')}
             aria-current={view === 'schedule' ? 'page' : undefined}

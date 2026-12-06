@@ -1,13 +1,18 @@
 .meta {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: 12px;
-  margin-block: 16px 8px;
+  margin-block: 10px 4px;
   color: var(--muted);
   font-size: var(--text-footnote);
 }
 
 .calendarLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: 4px;
   color: var(--ct);
   font-weight: var(--weight-semibold);
 }

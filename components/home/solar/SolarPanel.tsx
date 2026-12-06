@@ -125,7 +125,11 @@ export function SolarPanel({
             >
               {events.length ? '进入项目主场' : '来牵头办一场'} ↗
             </Link>
-            {!events.length && <Link href={`/games/${game.slug}`}>查看项目 →</Link>}
+            {!events.length && (
+              <Link className={styles.secondary} href={`/games/${game.slug}`}>
+                查看项目 →
+              </Link>
+            )}
           </>
         )}
         {event && (

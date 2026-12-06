@@ -2,12 +2,18 @@
   padding: clamp(20px, 2.2vw, 28px);
   background: var(--surface);
   border-radius: var(--radius-lg);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 5%, transparent);
+  box-shadow:
+    0 0 0 1px var(--surface-ring, var(--line)),
+    0 1px 2px var(--surface-elev-soft, rgb(23 24 23 / 4%)),
+    0 8px 22px -14px var(--surface-elev, rgb(23 24 23 / 8%));
 }
 
 .emphasisSheet {
   composes: sheet;
-  box-shadow: 0 0 0 1px var(--line-strong);
+  box-shadow:
+    0 0 0 1px var(--line-strong),
+    0 2px 6px var(--surface-elev-soft, rgb(23 24 23 / 5%)),
+    0 12px 28px -16px var(--surface-elev, rgb(23 24 23 / 12%));
 }
 
 .linkSheet {
@@ -15,18 +21,23 @@
   position: relative;
   transition:
     background-color 160ms ease,
+    box-shadow 160ms ease,
     scale 480ms var(--spring);
 }
 
 @media (hover: hover) {
   .linkSheet:is(:hover, :focus-within) {
-    background: color-mix(in srgb, var(--ink) 4%, var(--surface));
+    background: color-mix(in srgb, var(--ink) 3%, var(--surface));
+    box-shadow:
+      0 0 0 1px var(--line-strong),
+      0 2px 6px var(--surface-elev-soft, rgb(23 24 23 / 5%)),
+      0 10px 24px -14px var(--surface-elev, rgb(23 24 23 / 12%));
   }
 }
 
 .linkSheet:active {
   scale: 0.985;
-  transition-duration: 160ms, 90ms;
+  transition-duration: 160ms, 160ms, 90ms;
 }
 
 .callout {

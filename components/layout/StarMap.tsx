@@ -2,7 +2,9 @@
 
 import Link from 'next/link'
 import type { CSSProperties, Ref } from 'react'
+import { Icon } from '@/components/ui/Icon'
 import type { SiteNavLink } from './SiteHeaderFallback'
+import { ThemeToggle } from './ThemeToggle'
 import styles from './StarMap.module.css'
 
 const DOCUMENT_LINKS = new Set(['/me', '/account', '/account/security', '/admin'])
@@ -15,7 +17,7 @@ export function StarMap({
   active,
   onNavigate,
 }: {
-  ref: Ref<HTMLElement>
+  ref: Ref<HTMLDivElement>
   open: boolean
   origin: string
   links: SiteNavLink[]
@@ -37,13 +39,14 @@ export function StarMap({
       />
       <div
         id="site-menu"
+        ref={ref}
         className={styles.menu}
         data-open={open || undefined}
         aria-hidden={!open}
         inert={!open}
         style={{ '--origin': origin } as CSSProperties}
       >
-        <nav ref={ref} className={styles.index} aria-label="全部页面">
+        <nav className={styles.index} aria-label="全部页面">
           {[...groups].map(([group, items]) => (
             <section key={group} className={styles.group}>
               <h2>{group}</h2>
@@ -70,6 +73,13 @@ export function StarMap({
             </section>
           ))}
         </nav>
+        <div className={styles.utility}>
+          <Link href="/search" className={styles.searchLink} prefetch={false} onClick={onNavigate}>
+            <Icon name="search" size={16} />
+            <span>搜索赛事、战队与动态</span>
+          </Link>
+          <ThemeToggle />
+        </div>
       </div>
     </>
   )

@@ -4,6 +4,10 @@ export const IDENTITY_REDIRECT_KEYS = [
   'registration',
   'tournaments',
   'workspaces',
+  'lottery',
+  'squads',
+  'notifications',
+  'me',
 ] as const
 
 export type IdentityRedirectKey = (typeof IDENTITY_REDIRECT_KEYS)[number]
@@ -25,6 +29,10 @@ export function resolveIdentityRedirect(key: IdentityRedirectKey, context?: unkn
   if (key === 'account_security') return '/account/security'
   if (key === 'tournaments') return '/tournaments'
   if (key === 'workspaces') return '/admin'
+  if (key === 'lottery') return '/lottery'
+  if (key === 'squads') return '/squads'
+  if (key === 'notifications') return '/notifications'
+  if (key === 'me') return '/me'
 
   const slug = contextRecord(context).tournamentSlug
   return typeof slug === 'string' && SLUG_PATTERN.test(slug)

@@ -4,15 +4,6 @@ import { useEffect } from 'react'
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value))
 
-function reveal(scene: HTMLElement) {
-  for (const image of scene.querySelectorAll<HTMLImageElement>('img[data-src]')) {
-    if (image.dataset.srcset) image.srcset = image.dataset.srcset
-    image.src = image.dataset.src!
-    delete image.dataset.src
-    delete image.dataset.srcset
-  }
-}
-
 export function HomeScenes() {
   useEffect(() => {
     const scenes = [...document.querySelectorAll<HTMLElement>('[data-scene]')]
@@ -38,10 +29,8 @@ export function HomeScenes() {
       entries => {
         for (const entry of entries) {
           const scene = entry.target as HTMLElement
-          if (entry.isIntersecting) {
-            active.add(scene)
-            reveal(scene)
-          } else active.delete(scene)
+          if (entry.isIntersecting) active.add(scene)
+          else active.delete(scene)
         }
         schedule()
       },

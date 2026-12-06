@@ -26,6 +26,9 @@
   --void: light-dark(#f7f5ee, #0b0c0b);
   --button-ink: light-dark(#f1efe8, #171817);
   --toast-ink: var(--ink);
+  --surface-ring: light-dark(rgba(23, 24, 23, 0.12), rgba(241, 239, 232, 0.11));
+  --surface-elev: light-dark(rgba(23, 24, 23, 0.08), rgba(0, 0, 0, 0.32));
+  --surface-elev-soft: light-dark(rgba(23, 24, 23, 0.04), rgba(0, 0, 0, 0.2));
   color: var(--ink);
   color-scheme: light dark;
   background: var(--bg);
@@ -61,6 +64,9 @@
   --void: #0b0c0b;
   --button-ink: #171817;
   --toast-ink: var(--ink);
+  --surface-ring: rgba(241, 239, 232, 0.11);
+  --surface-elev: rgba(0, 0, 0, 0.32);
+  --surface-elev-soft: rgba(0, 0, 0, 0.2);
   color-scheme: dark;
 }
 
@@ -86,6 +92,9 @@
   --void: #f7f5ee;
   --button-ink: #f1efe8;
   --toast-ink: var(--ink);
+  --surface-ring: rgba(23, 24, 23, 0.12);
+  --surface-elev: rgba(23, 24, 23, 0.08);
+  --surface-elev-soft: rgba(23, 24, 23, 0.04);
   color-scheme: light;
 }
 
@@ -108,10 +117,6 @@
 .theme:has(:global([data-solar-home])) > footer {
   background: transparent;
   border-top-color: rgb(155 202 235 / 10%);
-}
-
-.theme :global([data-rise]) {
-  animation: none;
 }
 
 @media (max-width: 960px) {

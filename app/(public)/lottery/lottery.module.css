@@ -3,9 +3,8 @@
 
   display: grid;
   gap: 16px;
-  max-width: 720px;
   composes: emphasisSheet from '@/components/ui/Surface.module.css';
-  margin-bottom: 56px;
+  margin-bottom: clamp(32px, 4vw, 56px);
   padding: clamp(24px, 4vw, 44px);
   background: linear-gradient(135deg, var(--ct-dim), transparent 62%);
 }

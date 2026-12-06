@@ -53,7 +53,7 @@ export default async function ProStardustPage({
           <Link href="/pro-matches">← 职业赛况</Link>
           <Link href="/me#qq-stardust-binding">QQ 绑定</Link>
         </nav>
-        <div className={styles.layout}>
+        <div className={board && match ? styles.layout : styles.layoutSingle}>
           <nav className={styles.card} aria-label="竞猜场次">
             <h2>竞猜场次</h2>
             {matches.length ? (

@@ -41,6 +41,7 @@
   margin-inline: 0.06em;
   overflow: hidden;
   border-radius: var(--radius-pill);
+  background: rgb(20 26 30) center / cover no-repeat;
   clip-path: inset(0 calc((1 - var(--reveal)) * 50%) round 999px);
   box-shadow: inset 0 0 0 1px rgb(155 202 235 / 30%);
 }

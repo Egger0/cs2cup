@@ -5,8 +5,20 @@
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 10px;
   margin-bottom: 18px;
+}
+
+.links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-medium);
 }
 
 .layout {
@@ -14,6 +26,10 @@
   grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
   align-items: start;
   gap: 18px;
+}
+
+.layoutSingle {
+  display: block;
 }
 
 .card {

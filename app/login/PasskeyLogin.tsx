@@ -49,7 +49,7 @@ function RecoveryPanel({
       {receiptPath ? (
         <a href={receiptPath} className={recoveryStyles.receiptReturn}>
           <span>返回原报名回执</span>
-          <span aria-hidden="true">↗</span>
+          <span aria-hidden="true">→</span>
         </a>
       ) : null}
     </div>

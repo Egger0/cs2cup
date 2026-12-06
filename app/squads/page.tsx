@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 export default async function SquadsPage() {
   const context = await getAuthContext()
-  if (context.kind === 'anonymous') redirect('/login?redirectKey=account')
+  if (context.kind === 'anonymous') redirect('/login?redirectKey=squads')
   if (context.session.recoveryRestricted) redirect('/account/security?recovery=1')
   const database = cloudflareBindings().db
   const accountId = context.account.id
@@ -54,7 +54,15 @@ export default async function SquadsPage() {
           />
         ))}
       </div>
-      {openGames.length ? <CreateSquadForm games={openGames} /> : null}
+      {openGames.length ? (
+        <CreateSquadForm games={openGames} />
+      ) : squads.length > 0 ? (
+        <section className={styles.create} aria-label="战队上限说明">
+          <p className={styles.hint}>
+            每个项目每账号限加入一支活跃战队，当前开放的所有项目均已有所属战队。
+          </p>
+        </section>
+      ) : null}
     </AccountShell>
   )
 }
