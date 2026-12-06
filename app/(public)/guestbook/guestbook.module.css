@@ -73,6 +73,7 @@
 }
 
 .message {
+  scroll-margin-top: calc(var(--header-height) + 24px);
   padding: 24px 0;
   border-bottom: 1px solid var(--line-strong);
 }
@@ -189,4 +190,11 @@
     flex-direction: column;
     gap: 6px;
   }
+}
+
+.quote {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }

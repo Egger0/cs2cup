@@ -1,4 +1,5 @@
 import { Empty } from '@/components/ui'
+import { MastheadFeature } from '@/components/domain/MastheadFeature'
 import { PageMasthead } from '@/components/domain/Sections'
 import { formatSiteNumericDateTime } from '@/lib/datetime'
 import { listGuestbookMessages, safely } from '@/lib/queries/public'
@@ -20,6 +21,11 @@ export default async function GuestbookPage() {
     repliesByParent.set(message.parentId, replies)
   }
 
+  const latest = roots.reduce<(typeof roots)[number] | null>(
+    (newest, message) => (!newest || message.createdAt > newest.createdAt ? message : newest),
+    null,
+  )
+
   return (
     <>
       <PageMasthead
@@ -31,6 +37,18 @@ export default async function GuestbookPage() {
             : '对赛事、社团或网站有什么想说的，都可以留在这里。'
         }
         density="compact"
+        feature={
+          latest ? (
+            <MastheadFeature
+              kicker="最新留言"
+              title={latest.name}
+              href={`#guestbook-message-${latest.id}`}
+              action="看看大家在说什么"
+            >
+              <span className={styles.quote}>{latest.body}</span>
+            </MastheadFeature>
+          ) : null
+        }
       />
       <section className="section">
         <div className="wrap">
@@ -44,7 +62,11 @@ export default async function GuestbookPage() {
               ) : (
                 <div className={styles.list}>
                   {roots.map(message => (
-                    <article key={message.id} className={styles.message}>
+                    <article
+                      key={message.id}
+                      id={`guestbook-message-${message.id}`}
+                      className={styles.message}
+                    >
                       <header>
                         <strong>
                           {message.name}
