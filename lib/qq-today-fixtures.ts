@@ -8,7 +8,7 @@ import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import { proEventLabel, proStageLabel } from './pro-fixture-labels.ts'
 import { listProFixtures, proFixtureTeamLogos, proTeamLogoHref } from './pro-fixtures.ts'
 import type { ProFixture, ProTeam } from './pro-fixtures.ts'
-import { formatProOdds, openQqProStardustMatches } from './pro-stardust.ts'
+import { closedProOdds, formatProOdds, openQqProStardustMatches } from './pro-stardust.ts'
 
 import type { QqGroupMessage } from './qq-bot.ts'
 import { sendQqGroupPng, sendQqGroupQuery, type QqBotApiConfig } from './qq-bot-api.ts'
@@ -32,7 +32,9 @@ function teamMarkup(
   side: 'left' | 'right',
   option?: 'A' | 'B',
 ) {
-  return `<span class="team ${side}"><span class="logo">${team.logo ? `<img src="${base}${team.logo}" alt="" onerror="this.remove()">` : ''}</span><span class="team-name">${option ? `<small>${option} 队${team.odds === undefined ? '' : ` · ${formatProOdds(team.odds)} 倍`}</small>` : ''}<strong>${escape(team.name)}</strong></span></span>`
+  const odds = team.odds === undefined ? '' : `${formatProOdds(team.odds)} 倍`
+  const detail = [option ? `${option} 队` : '', odds].filter(Boolean).join(' · ')
+  return `<span class="team ${side}"><span class="logo">${team.logo ? `<img src="${base}${team.logo}" alt="" onerror="this.remove()">` : ''}</span><span class="team-name">${detail ? `<small>${detail}</small>` : ''}<strong>${escape(team.name)}</strong></span></span>`
 }
 
 const cardTeam = (team: ProTeam) => ({ name: team.name, logo: proTeamLogoHref(team) })
@@ -133,14 +135,19 @@ export function todayFixturesMarkup(
   base: string,
   font?: string,
   supporters?: Map<string, string>,
+  closingOdds?: Map<number, [number, number]>,
 ) {
+  const source = closingOdds?.size ? '赛程 PandaScore · 封盘赔率 Pinnacle' : '数据来源 PandaScore'
   return fixtureCardMarkup(
     fixtures.map(match => ({
       event: fixtureEvent(match),
       time: formatSiteTime(match.scheduled_at),
       status: statusLabel[match.status],
       statusClass: match.status,
-      teams: [cardTeam(match.teams[0]), cardTeam(match.teams[1])],
+      teams: [
+        { ...cardTeam(match.teams[0]), odds: closingOdds?.get(match.external_id)?.[0] },
+        { ...cardTeam(match.teams[1]), odds: closingOdds?.get(match.external_id)?.[1] },
+      ],
       label: score(match),
       bestOf: match.best_of,
       supporters: [
@@ -154,7 +161,7 @@ export function todayFixturesMarkup(
       title: 'CS2 今日职业赛程',
       dateLabel: `${day} · 北京时间`,
       summary: `S 级 · ${fixtures.length} 场`,
-      footer: ['数据来源 PandaScore', `更新于 ${formatSiteTime(syncedAt)}`],
+      footer: [source, `更新于 ${formatSiteTime(syncedAt)}`],
     },
     base,
     font,
@@ -171,20 +178,18 @@ export async function todayProMatchCard(
   const day = siteDayKey(now) ?? ''
   const { fixtures, syncedAt } = await listProFixtures(database, now)
   const today = fixtures.filter(match => siteDayKey(match.scheduled_at) === day)
-  if (syncedAt === null || !today.length) {
-    return syncedAt === null
-      ? '职业赛程正在等待首次同步。'
-      : `今天（${day}）暂无已确认的 S 级职业赛。`
-  }
+  if (syncedAt === null) return '职业赛程正在等待首次同步。'
+  if (!today.length) return `今天（${day}）暂无已确认的 S 级职业赛。`
   const base = resolveSiteOrigin()
+  const fixtureIds = today.map(row => row.external_id)
+  const closingOdds = await closedProOdds(database, today, now).catch(() => {
+    console.warn('[qq-bot] today closed odds lookup unavailable')
+    return new Map<number, [number, number]>()
+  })
   let picks: Awaited<ReturnType<typeof listTodaySupporters>> = []
   if (browser) {
     try {
-      picks = await listTodaySupporters(
-        database,
-        group,
-        today.map(match => match.external_id),
-      )
+      picks = await listTodaySupporters(database, group, fixtureIds)
     } catch {
       console.warn('[qq-bot] today supporter lookup unavailable')
     }
@@ -195,24 +200,22 @@ export async function todayProMatchCard(
     syncedAt,
     picks.length ? Math.floor(now / 600_000) : null,
     picks,
+    [...closingOdds],
   ])
   const image = await cardScreenshot(browser, assets, base, 'today', key, async font => {
     const supporters = await todaySupporterMarkup(picks)
-    return todayFixturesMarkup(today, day, syncedAt, base, font, supporters)
+    return todayFixturesMarkup(today, day, syncedAt, base, font, supporters, closingOdds)
   })
-  return (
-    image ??
-    [
-      `今日 S 级职业赛（北京时间） · ${today.length} 场`,
-      ...today
-        .slice(0, 8)
-        .map(
-          match =>
-            `${formatSiteTime(match.scheduled_at)} ${match.teams[0].name} ${score(match)} ${match.teams[1].name} · ${statusLabel[match.status]}`,
-        ),
-      ...(today.length > 8 ? [`${base}/pro-matches?date=${day}`] : []),
-    ].join('\n')
-  )
+  if (image) return image
+  return [
+    `今日 S 级职业赛（北京时间） · ${today.length} 场`,
+    ...today.slice(0, 8).map(match => {
+      const odds = closingOdds.get(match.external_id)
+      const suffix = odds ? ` · 封盘赔率 ${odds.map(formatProOdds).join(' / ')} 倍` : ''
+      return `${formatSiteTime(match.scheduled_at)} ${match.teams[0].name} ${score(match)} ${match.teams[1].name} · ${statusLabel[match.status]}${suffix}`
+    }),
+    ...(today.length > 8 ? [`${base}/pro-matches?date=${day}`] : []),
+  ].join('\n')
 }
 
 export async function proStardustMatchCard(

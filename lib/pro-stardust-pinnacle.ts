@@ -147,8 +147,11 @@ export async function syncPinnacleStardust(
       matching.some((other, i) => i !== index && other.includes(quote))
     )
       return database
-        .prepare(`DELETE FROM pro_stardust_odds WHERE match_id = ? AND EXISTS (${currentMatch})`)
-        .bind(match.id, ...matchVersion)
+        .prepare(
+          `UPDATE pro_stardust_odds SET valid_until = ?
+           WHERE match_id = ? AND valid_until > ? AND EXISTS (${currentMatch})`,
+        )
+        .bind(now, match.id, now, ...matchVersion)
 
     const [oddsA, oddsB] =
       quote.names[0] === teamKey(match.teamA) ? quote.prices : [...quote.prices].reverse()

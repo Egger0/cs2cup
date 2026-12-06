@@ -1,4 +1,5 @@
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
+import type { ProFixture } from './pro-fixtures.ts'
 import { PANDA_STARDUST_START } from './pro-stardust-pandascore.ts'
 import { deliverQqGroupMessage, type QqGroupDelivery } from './qq-bot-api.ts'
 
@@ -176,6 +177,34 @@ export async function openQqProStardustMatches(
       }
     >()
   return results
+}
+
+export async function closedProOdds(
+  database: IdentityDatabase,
+  fixtures: ProFixture[],
+  now: number,
+) {
+  const { results } = await database
+    .prepare(
+      `SELECT m.pandascore_id AS fixtureId, m.team_a_id AS teamAId, m.team_b_id AS teamBId,
+              o.odds_a AS oddsA, o.odds_b AS oddsB
+       FROM pro_stardust_match m JOIN pro_stardust_odds o ON o.match_id = m.id
+       WHERE m.pandascore_id IN (SELECT value FROM json_each(?))
+         AND (min(m.closes_at, o.closes_at) <= ? OR m.pandascore_started_at IS NOT NULL
+           OR m.score_a IS NOT NULL)
+         AND (m.settled_at IS NULL OR m.score_a IS NOT NULL)
+       ORDER BY m.pandascore_id`,
+    )
+    .bind(JSON.stringify(fixtures.map(match => match.external_id)), now)
+    .all<{ fixtureId: number; teamAId: string; teamBId: string; oddsA: number; oddsB: number }>()
+  const closing = new Map<number, [number, number]>()
+  for (const { fixtureId, teamAId, teamBId, oddsA, oddsB } of results) {
+    const match = fixtures.find(item => item.external_id === fixtureId)
+    const [left, right] = match?.teams.map(team => String(team.id)) ?? []
+    if (left === teamAId && right === teamBId) closing.set(fixtureId, [oddsA, oddsB])
+    if (left === teamBId && right === teamAId) closing.set(fixtureId, [oddsB, oddsA])
+  }
+  return closing
 }
 
 export async function qqProStardustBoard(database: IdentityDatabase, matchId: number) {

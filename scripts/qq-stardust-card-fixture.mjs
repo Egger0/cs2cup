@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { saveProFixtureSnapshot } from '../lib/pro-fixtures.ts'
+import { closedProOdds, proStardustBoard } from '../lib/pro-stardust.ts'
+import { syncPinnacleStardust } from '../lib/pro-stardust-pinnacle.ts'
 
 export async function assertStardustPickCard({
   send,
@@ -125,6 +127,17 @@ export async function assertStardustPickCard({
     const accuracy = await club('image/png', '/赛事竞猜榜')
     assert.equal(accuracy.headers.get('content-type'), 'image/png')
     assert.equal(Buffer.from(await accuracy.arrayBuffer()).toString('base64'), image.file_data)
+    const inSavepoint = {
+      ...db,
+      batch: statements => Promise.all(statements.map(statement => statement.run())),
+    }
+    await syncPinnacleStardust(inSavepoint, 'fixture-key', now, async () =>
+      Response.json({ events: [] }),
+    )
+    assert.equal((await proStardustBoard(db, 9801, null, now)).match.oddsA, null)
+    assert.equal((await closedProOdds(db, [fixture], now)).size, 0)
+    const closed = await closedProOdds(db, [fixture], now + 60_000)
+    assert.deepEqual(closed.get(fixture.external_id), [2250, 1685])
   } finally {
     delete env.QQ_CLUB_SERVICE_CALL
     database.exec('ROLLBACK TO qq_stardust_card; RELEASE qq_stardust_card')
