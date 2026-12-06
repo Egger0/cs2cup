@@ -46,13 +46,6 @@ export function StarMap({
         inert={!open}
         style={{ '--origin': origin } as CSSProperties}
       >
-        <div className={styles.utility}>
-          <Link href="/search" className={styles.searchLink} prefetch={false} onClick={onNavigate}>
-            <Icon name="search" size={16} />
-            <span>搜索赛事、战队与动态</span>
-          </Link>
-          <ThemeToggle />
-        </div>
         <nav className={styles.index} aria-label="全部页面">
           {[...groups].map(([group, items]) => (
             <section key={group} className={styles.group}>
@@ -80,6 +73,13 @@ export function StarMap({
             </section>
           ))}
         </nav>
+        <div className={styles.utility}>
+          <Link href="/search" className={styles.searchLink} prefetch={false} onClick={onNavigate}>
+            <Icon name="search" size={16} />
+            <span>搜索赛事、战队与动态</span>
+          </Link>
+          <ThemeToggle />
+        </div>
       </div>
     </>
   )
