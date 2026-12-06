@@ -58,7 +58,7 @@
 }
 
 .score {
-  font-weight: var(--weight-light);
+  font-weight: var(--weight-bold);
   font-size: clamp(1.75rem, 3.6vw, 2.5rem);
   line-height: 1;
   font-variant-numeric: tabular-nums;

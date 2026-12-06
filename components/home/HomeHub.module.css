@@ -12,8 +12,9 @@
 }
 .heading h2 {
   margin-top: 14px;
-  font-size: clamp(1.75rem, 3.4vw, 3rem);
-  font-weight: var(--weight-light);
+  font-family: var(--space-serif);
+  font-size: clamp(1.7rem, 2.8vw, 2.4rem);
+  font-weight: var(--weight-heavy);
   letter-spacing: var(--tracking-tight);
 }
 .heading > a {

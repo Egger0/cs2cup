@@ -76,10 +76,11 @@
 
 .line {
   margin-top: clamp(30px, 5vw, 54px);
-  font-weight: var(--weight-light);
+  font-family: var(--space-serif);
+  font-weight: var(--weight-heavy);
   font-size: clamp(2.2rem, 5vw, 4.5rem);
-  letter-spacing: var(--tracking-tight);
-  line-height: 1.05;
+  letter-spacing: var(--tracking-display);
+  line-height: 0.95;
 }
 
 .hint {

@@ -30,7 +30,17 @@
   --space-muted: #9fb3bb;
   --space-accent: #9bcaeb;
   --space-line: rgb(155 202 235 / 16%);
+  --space-serif:
+    'NLC Serif', 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
   color-scheme: light;
+}
+
+@font-face {
+  font-family: 'NLC Serif';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/noto-serif-sc-display.woff2') format('woff2');
 }
 
 @font-face {
