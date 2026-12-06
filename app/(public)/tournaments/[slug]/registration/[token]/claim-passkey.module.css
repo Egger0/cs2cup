@@ -56,11 +56,10 @@
 .header h2 {
   max-width: 680px;
   margin-top: 8px;
-  font-family: var(--space-serif);
   font-size: clamp(1.85rem, 4vw, 3.25rem);
-  font-weight: var(--weight-heavy);
-  letter-spacing: var(--tracking-tighter);
-  line-height: 1.02;
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.1;
 }
 
 .serial {

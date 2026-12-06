@@ -21,10 +21,9 @@
 .safeShell h1 {
   margin-top: 8px;
   color: var(--ink);
-  font-family: var(--space-serif);
   font-size: clamp(1.8rem, 5vw, 2.6rem);
-  font-weight: var(--weight-heavy);
-  letter-spacing: var(--tracking-tighter);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-tight);
   line-height: 1.2;
 }
 

@@ -108,7 +108,7 @@
 .count strong {
   font-size: var(--text-display);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-light);
   line-height: 1;
   text-shadow: 0 0 calc(var(--level) * 4px) color-mix(in srgb, var(--tone) 70%, transparent);
 }
