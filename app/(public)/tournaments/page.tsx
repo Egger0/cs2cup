@@ -3,12 +3,21 @@ import Link from 'next/link'
 import { Icon } from '@/components/ui/Icon'
 import { PageMasthead, SectionHead } from '@/components/domain/Sections'
 import { Honours } from '@/components/domain/Honours'
+import { MastheadFeature } from '@/components/domain/MastheadFeature'
 import { TournamentExplorer } from '@/components/discovery/TournamentExplorer'
 import { ShareButton } from '@/components/share/ShareButton'
 import { readTournamentFilters } from '@/lib/tournament-discovery'
 import { resolveSiteOrigin } from '@/lib/site-config'
+import { formatSiteCompactDateTime } from '@/lib/datetime'
+import { homeTournamentSignal } from '@/lib/home-tournament-signal'
+import {
+  getCurrentTournament,
+  getRegistrationStatus,
+  listHonours,
+  listTournaments,
+  safely,
+} from '@/lib/queries/public'
 import styles from './tournaments.module.css'
-import { listHonours, listTournaments, safely } from '@/lib/queries/public'
 
 export const revalidate = 300
 
@@ -23,12 +32,16 @@ export default async function TournamentsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const [tournaments, honours, query] = await Promise.all([
+  const [tournaments, honours, current, query] = await Promise.all([
     safely(listTournaments, []),
     safely(listHonours, []),
+    safely(getCurrentTournament, null),
     searchParams,
   ])
   const filters = readTournamentFilters(query)
+  const signal = homeTournamentSignal(current)
+  const seats = signal ? await safely(() => getRegistrationStatus(signal.slug), null) : null
+  const starts = current?.startsAt ? formatSiteCompactDateTime(current.startsAt) : null
 
   return (
     <>
@@ -36,6 +49,27 @@ export default async function TournamentsPage({
         title="赛事大厅"
         lede="找到下一场比赛，和队友一起为热爱上场。"
         density="compact"
+        feature={
+          signal ? (
+            <MastheadFeature
+              kicker={`当前赛事 · ${signal.statusLabel}`}
+              title={signal.title}
+              href={`/tournaments/${signal.slug}`}
+              action={signal.status === 'registration' && seats?.open ? '查看并报名' : '进入赛事'}
+            >
+              {starts ? (
+                <span>
+                  开赛 <strong>{starts}</strong>
+                </span>
+              ) : null}
+              {seats ? (
+                <span>
+                  已报名 <strong>{seats.taken}</strong> / {seats.cap} 支战队
+                </span>
+              ) : null}
+            </MastheadFeature>
+          ) : null
+        }
       >
         <Link href="/pro-matches" className={styles.proLink}>
           职业赛程 <Icon name="arrow" size={16} />

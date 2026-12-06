@@ -18,12 +18,14 @@ export function PageMasthead({
   tone,
   art,
   children,
+  feature,
   density = 'spacious',
   plain = false,
 }: HeadingCopy & {
   tone?: string
   art?: ReactNode
   children?: ReactNode
+  feature?: ReactNode
   density?: 'spacious' | 'compact'
   plain?: boolean
 }) {
@@ -50,11 +52,17 @@ export function PageMasthead({
           {art}
         </div>
       ) : null}
-      <div className={`wrap ${theme.dark} ${arrival.copy}`}>
-        {meta ? <span className={arrival.meta}>{meta}</span> : null}
-        <h1 className={arrival.title}>{scriptRuns(title)}</h1>
-        {lede ? <p className={arrival.lede}>{lede}</p> : null}
-        {children ? <div className={arrival.aside}>{children}</div> : null}
+      <div
+        className={`wrap ${theme.dark} ${arrival.copy}`}
+        data-featured={feature ? '' : undefined}
+      >
+        <div className={arrival.lead}>
+          {meta ? <span className={arrival.meta}>{meta}</span> : null}
+          <h1 className={arrival.title}>{scriptRuns(title)}</h1>
+          {lede ? <p className={arrival.lede}>{lede}</p> : null}
+          {children ? <div className={arrival.aside}>{children}</div> : null}
+        </div>
+        {feature ? <div className={arrival.feature}>{feature}</div> : null}
       </div>
     </header>
   )
