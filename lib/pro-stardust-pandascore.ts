@@ -105,11 +105,12 @@ export async function syncPandaStardust(
       writes.push(
         database
           .prepare(
-            `DELETE FROM pro_stardust_odds WHERE match_id IN (
+            `UPDATE pro_stardust_odds SET closes_at = ?, valid_until = min(valid_until, ?)
+             WHERE match_id IN (
                SELECT id FROM pro_stardust_match WHERE ${sameSchedule}
              )`,
           )
-          .bind(old.id, old.closesAt, now),
+          .bind(startsAt, now, old.id, old.closesAt, now),
         database
           .prepare(`UPDATE pro_stardust_match SET closes_at = ? WHERE ${sameSchedule}`)
           .bind(startsAt, old.id, old.closesAt, now),

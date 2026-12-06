@@ -188,21 +188,36 @@ export async function closedProOdds(
     .prepare(
       `SELECT m.pandascore_id AS fixtureId, m.team_a_id AS teamAId, m.team_b_id AS teamBId,
               o.odds_a AS oddsA, o.odds_b AS oddsB
-       FROM pro_stardust_match m JOIN pro_stardust_odds o ON o.match_id = m.id
+       FROM pro_stardust_match m LEFT JOIN pro_stardust_odds o ON o.match_id = m.id
        WHERE m.pandascore_id IN (SELECT value FROM json_each(?))
-         AND (min(m.closes_at, o.closes_at) <= ? OR m.pandascore_started_at IS NOT NULL
-           OR m.score_a IS NOT NULL)
+         AND (min(m.closes_at, COALESCE(o.closes_at, m.closes_at)) <= ?
+           OR m.pandascore_started_at IS NOT NULL OR m.score_a IS NOT NULL)
          AND (m.settled_at IS NULL OR m.score_a IS NOT NULL)
        ORDER BY m.pandascore_id`,
     )
     .bind(JSON.stringify(fixtures.map(match => match.external_id)), now)
-    .all<{ fixtureId: number; teamAId: string; teamBId: string; oddsA: number; oddsB: number }>()
-  const closing = new Map<number, [number, number]>()
+    .all<{
+      fixtureId: number
+      teamAId: string
+      teamBId: string
+      oddsA: number | null
+      oddsB: number | null
+    }>()
+    .catch(() => {
+      console.warn('[qq-bot] today closed odds lookup unavailable')
+      return { results: [] }
+    })
+  const closing = new Map<number, [number, number] | null>()
+  for (const fixture of fixtures) {
+    if (fixture.status !== 'upcoming' || Date.parse(fixture.scheduled_at) <= now)
+      closing.set(fixture.external_id, null)
+  }
   for (const { fixtureId, teamAId, teamBId, oddsA, oddsB } of results) {
     const match = fixtures.find(item => item.external_id === fixtureId)
     const [left, right] = match?.teams.map(team => String(team.id)) ?? []
-    if (left === teamAId && right === teamBId) closing.set(fixtureId, [oddsA, oddsB])
-    if (left === teamBId && right === teamAId) closing.set(fixtureId, [oddsB, oddsA])
+    const pair = oddsA !== null && oddsB !== null
+    if (left === teamAId && right === teamBId) closing.set(fixtureId, pair ? [oddsA, oddsB] : null)
+    if (left === teamBId && right === teamAId) closing.set(fixtureId, pair ? [oddsB, oddsA] : null)
   }
   return closing
 }
