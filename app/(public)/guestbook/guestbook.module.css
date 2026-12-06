@@ -1,6 +1,6 @@
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: 0;
   align-items: start;
   border-top: 1px solid var(--line);
@@ -14,12 +14,14 @@
 }
 
 .submit {
-  padding-right: clamp(28px, 5vw, 72px);
-  border-right: 1px solid var(--line-strong);
+  position: sticky;
+  top: calc(var(--header-height) + 16px);
+  padding-left: clamp(28px, 5vw, 72px);
+  border-left: 1px solid var(--line-strong);
 }
 
 .messages {
-  padding-left: clamp(28px, 5vw, 72px);
+  padding-right: clamp(28px, 5vw, 72px);
 }
 
 .panelHead {
@@ -165,14 +167,15 @@
     padding-inline: 0;
   }
 
-  .submit {
+  .messages {
     padding-bottom: 42px;
-    border-right: 0;
     border-bottom: 1px solid var(--line);
   }
 
-  .messages {
+  .submit {
+    position: static;
     padding-top: 42px;
+    border-left: 0;
   }
 
   .reply {

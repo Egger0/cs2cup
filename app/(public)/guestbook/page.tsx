@@ -25,25 +25,22 @@ export default async function GuestbookPage() {
       <PageMasthead
         tone="#7fc4b8"
         title="留下你的声音"
-        lede="对赛事、社团或网站有什么想说的，都可以留在这里。"
+        lede={
+          roots.length
+            ? `已有 ${roots.length} 条公开留言。对赛事、社团或网站有什么想说的，都可以留在这里。`
+            : '对赛事、社团或网站有什么想说的，都可以留在这里。'
+        }
         density="compact"
       />
       <section className="section">
         <div className="wrap">
           <div className={styles.grid}>
-            <section className={styles.submit} aria-labelledby="guestbook-compose-title">
-              <div className={styles.panelHead}>
-                <h2 id="guestbook-compose-title">写一条留言</h2>
-              </div>
-              <GuestbookForm />
-            </section>
-
             <section className={styles.messages} aria-labelledby="guestbook-messages-title">
               <div className={styles.panelHead}>
                 <h2 id="guestbook-messages-title">大家在说</h2>
               </div>
               {roots.length === 0 ? (
-                <Empty>还没有公开留言，来写第一条吧。</Empty>
+                <Empty>还没有公开留言。写下第一条，它会出现在这里。</Empty>
               ) : (
                 <div className={styles.list}>
                   {roots.map(message => (
@@ -85,6 +82,12 @@ export default async function GuestbookPage() {
                   ))}
                 </div>
               )}
+            </section>
+            <section className={styles.submit} aria-labelledby="guestbook-compose-title">
+              <div className={styles.panelHead}>
+                <h2 id="guestbook-compose-title">写一条留言</h2>
+              </div>
+              <GuestbookForm />
             </section>
           </div>
         </div>
