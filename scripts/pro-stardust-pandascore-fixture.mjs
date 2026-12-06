@@ -227,7 +227,7 @@ export async function assertPandaStardustCutover({
   upcoming = [delayed]
   await syncPanda(resolvedAt + 240_000)
   assert.equal(reloaded.get().closes_at, rescheduledAt + 3600_000)
-  assert.equal((await proStardustBoard(db, fresh.id, null, resolvedAt)).match.oddsA, null)
+  assert.equal((await proStardustBoard(db, fresh.id, null, resolvedAt + 240_000)).match.oddsA, null)
   upcoming = []
   terminal = [{ ...delayed, status: 'canceled' }]
   await syncPanda(resolvedAt + 300_000)
@@ -270,8 +270,8 @@ export async function assertPandaStardustCutover({
   const { fixtures } = await listProFixtures(db, delayedAt)
   assert.equal(fixtures[0]?.scheduled_at, lateSchedule.scheduled_at)
   assert.equal(
-    database.prepare('SELECT 1 FROM pro_stardust_odds WHERE match_id = ?').get(matchId),
-    undefined,
+    database.prepare('SELECT odds_a FROM pro_stardust_odds WHERE match_id = ?').get(matchId).odds_a,
+    1685,
   )
   const delayedBoard = await proStardustBoard(db, matchId, account[2], delayedAt)
   assert.equal(delayedBoard.match.closesAt, lateStart)

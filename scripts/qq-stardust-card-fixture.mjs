@@ -135,8 +135,13 @@ export async function assertStardustPickCard({
       Response.json({ events: [] }),
     )
     assert.equal((await proStardustBoard(db, 9801, null, now)).match.oddsA, null)
-    assert.equal((await closedProOdds(db, [fixture], now)).size, 0)
-    const closed = await closedProOdds(db, [fixture], now + 60_000)
+    const upcoming = {
+      ...fixture,
+      status: 'upcoming',
+      scheduled_at: new Date(now + 60_000).toISOString(),
+    }
+    assert.equal((await closedProOdds(db, [upcoming], now)).size, 0)
+    const closed = await closedProOdds(db, [upcoming], now + 60_000)
     assert.deepEqual(closed.get(fixture.external_id), [2250, 1685])
   } finally {
     delete env.QQ_CLUB_SERVICE_CALL

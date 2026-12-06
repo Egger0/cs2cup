@@ -49,6 +49,7 @@ interface FixtureCardRow {
   teams: [Parameters<typeof teamMarkup>[0], Parameters<typeof teamMarkup>[0]]
   label: string
   bestOf: number
+  oddsMissing?: boolean
   supporters?: [string, string]
 }
 
@@ -72,7 +73,7 @@ function fixtureCardMarkup(
     section.push(`<div class="match${card.showPickOptions ? ' pick' : ''}${left || right ? ' has-supporters' : ''}">
       <div class="kickoff"><time>${escape(match.time ?? '')}</time><span${match.statusClass ? ` class="${match.statusClass}"` : ''}>${escape(match.status)}</span></div>
       ${teamMarkup(a, base, 'left', card.showPickOptions ? 'A' : undefined)}
-      <div class="result"><b>${escape(match.label)}</b><small>BO${match.bestOf}</small></div>
+      <div class="result"><b>${escape(match.label)}</b><small>BO${match.bestOf}</small>${match.oddsMissing ? '<small>暂无赔率</small>' : ''}</div>
       ${teamMarkup(b, base, 'right', card.showPickOptions ? 'B' : undefined)}
       ${left ? `<div class="supporters left${a.logo ? ' with-logo' : ''}">${left}</div>` : ''}
       ${right ? `<div class="supporters right${b.logo ? ' with-logo' : ''}">${right}</div>` : ''}
@@ -135,7 +136,7 @@ export function todayFixturesMarkup(
   base: string,
   font?: string,
   supporters?: Map<string, string>,
-  closingOdds?: Map<number, [number, number]>,
+  closingOdds?: Map<number, [number, number] | null>,
 ) {
   const source = closingOdds?.size ? '赛程 PandaScore · 封盘赔率 Pinnacle' : '数据来源 PandaScore'
   return fixtureCardMarkup(
@@ -150,6 +151,7 @@ export function todayFixturesMarkup(
       ],
       label: score(match),
       bestOf: match.best_of,
+      oddsMissing: closingOdds?.get(match.external_id) === null,
       supporters: [
         supporters?.get(todaySupportKey(match.external_id, match.teams[0].id, match.teams[1].id)) ??
           '',
@@ -182,10 +184,7 @@ export async function todayProMatchCard(
   if (!today.length) return `今天（${day}）暂无已确认的 S 级职业赛。`
   const base = resolveSiteOrigin()
   const fixtureIds = today.map(row => row.external_id)
-  const closingOdds = await closedProOdds(database, today, now).catch(() => {
-    console.warn('[qq-bot] today closed odds lookup unavailable')
-    return new Map<number, [number, number]>()
-  })
+  const closingOdds = await closedProOdds(database, today, now)
   let picks: Awaited<ReturnType<typeof listTodaySupporters>> = []
   if (browser) {
     try {
@@ -211,8 +210,8 @@ export async function todayProMatchCard(
     `今日 S 级职业赛（北京时间） · ${today.length} 场`,
     ...today.slice(0, 8).map(match => {
       const odds = closingOdds.get(match.external_id)
-      const suffix = odds ? ` · 封盘赔率 ${odds.map(formatProOdds).join(' / ')} 倍` : ''
-      return `${formatSiteTime(match.scheduled_at)} ${match.teams[0].name} ${score(match)} ${match.teams[1].name} · ${statusLabel[match.status]}${suffix}`
+      const suffix = odds === null ? ' · 暂无赔率' : ''
+      return `${formatSiteTime(match.scheduled_at)} ${match.teams[0].name} ${score(match)} ${match.teams[1].name} · ${statusLabel[match.status]}${odds ? ` · 封盘赔率 ${odds.map(formatProOdds).join(' / ')} 倍` : suffix}`
     }),
     ...(today.length > 8 ? [`${base}/pro-matches?date=${day}`] : []),
   ].join('\n')

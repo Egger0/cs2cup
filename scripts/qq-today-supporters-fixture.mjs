@@ -84,6 +84,7 @@ export async function assertTodaySupporters({ database, env, group, now, png, se
         )
         assert.match(withPicks, /<small>1\.685 倍<\/small><strong>Bravo<\/strong>/)
         assert.doesNotMatch(other, /倍<\/small>/)
+        assert.match(other, /<small>暂无赔率<\/small>/)
         const [, home, away] = withPicks.split('<div class="supporters')
         assert.ok(home.startsWith(' left with-logo"'))
         assert.equal(home.match(/class="supporter"/g)?.length, 3)
@@ -120,7 +121,9 @@ export async function assertTodaySupporters({ database, env, group, now, png, se
     assert.equal((await requestCard()).headers.get('content-type'), 'image/png')
     assert.equal(rendered, 3)
     env.BROWSER = undefined
-    assert.match(await (await requestCard()).text(), /封盘赔率 2\.31 \/ 1\.685 倍/)
+    const text = await (await requestCard()).text()
+    assert.match(text, /封盘赔率 2\.31 \/ 1\.685 倍/)
+    assert.match(text, /进行中 · 暂无赔率/)
     const { qqAvatarImage } = await import('../lib/qq-avatar.ts')
     globalThis.fetch = async (_url, { redirect }) => {
       assert.equal(redirect, 'manual')
