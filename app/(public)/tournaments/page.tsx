@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { AvatarStack } from '@/components/ui'
 import { Icon } from '@/components/ui/Icon'
 import { PageMasthead, SectionHead } from '@/components/domain/Sections'
 import { Honours } from '@/components/domain/Honours'
@@ -12,6 +13,7 @@ import { formatSiteCompactDateTime } from '@/lib/datetime'
 import { homeTournamentSignal } from '@/lib/home-tournament-signal'
 import {
   getCurrentTournament,
+  getPublicTeams,
   getRegistrationStatus,
   listHonours,
   listTournaments,
@@ -40,7 +42,10 @@ export default async function TournamentsPage({
   ])
   const filters = readTournamentFilters(query)
   const signal = homeTournamentSignal(current)
-  const seats = signal ? await safely(() => getRegistrationStatus(signal.slug), null) : null
+  const [seats, teams] = await Promise.all([
+    signal ? safely(() => getRegistrationStatus(signal.slug), null) : null,
+    current ? safely(() => getPublicTeams(current.id), []) : [],
+  ])
   const starts = current?.startsAt ? formatSiteCompactDateTime(current.startsAt) : null
 
   return (
@@ -62,6 +67,7 @@ export default async function TournamentsPage({
                   开赛 <strong>{starts}</strong>
                 </span>
               ) : null}
+              {teams.length ? <AvatarStack names={teams.map(team => team.name)} /> : null}
               {seats ? (
                 <span>
                   已报名 <strong>{seats.taken}</strong> / {seats.cap} 支战队

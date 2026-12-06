@@ -1,0 +1,34 @@
+.avatar {
+  display: inline-grid;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  place-items: center;
+  border-radius: 50%;
+  color: oklch(0.32 0.06 var(--hue));
+  background: oklch(0.86 0.07 var(--hue));
+  font-size: calc(var(--size) * 0.42);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  user-select: none;
+}
+
+.stack {
+  display: flex;
+  align-items: center;
+}
+
+.stack > * + * {
+  margin-left: -8px;
+}
+
+.stack .avatar {
+  box-shadow: 0 0 0 2px var(--avatar-ring, var(--bg));
+}
+
+.more {
+  padding-left: 14px;
+  color: inherit;
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}

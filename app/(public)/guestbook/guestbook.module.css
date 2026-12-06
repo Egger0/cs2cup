@@ -80,12 +80,16 @@
 
 .message header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
 
 .message strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
   color: var(--accent);
   font-family: var(--font-display), sans-serif;
   font-size: var(--text-body);

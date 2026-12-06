@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { SectionHead } from '@/components/domain/Sections'
-import { ButtonLink, Empty } from '@/components/ui'
+import { Avatar, ButtonLink, Empty } from '@/components/ui'
 import { cloudflareBindings } from '@/lib/cloudflare-bindings'
 import {
   loadoutLeaderboard,
@@ -38,7 +38,10 @@ function Board({
       {rows.map((row, index) => (
         <li key={row.handle}>
           <span className={styles.rank}>{index + 1}</span>
-          <Link href={`/players/${row.handle}`}>{row.name}</Link>
+          <Link href={`/players/${row.handle}`}>
+            <Avatar name={row.name} size={28} />
+            <span>{row.name}</span>
+          </Link>
           <span className={styles.score}>
             {row.score}
             <small>{unit}</small>

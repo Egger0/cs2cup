@@ -1,4 +1,4 @@
-import { Empty } from '@/components/ui'
+import { Avatar, Empty } from '@/components/ui'
 import { MastheadFeature } from '@/components/domain/MastheadFeature'
 import { PageMasthead } from '@/components/domain/Sections'
 import { formatSiteNumericDateTime } from '@/lib/datetime'
@@ -38,7 +38,7 @@ export default async function GuestbookPage() {
         }
         density="compact"
         feature={
-          latest ? (
+          latest && roots.length > 1 ? (
             <MastheadFeature
               kicker="最新留言"
               title={latest.name}
@@ -69,6 +69,7 @@ export default async function GuestbookPage() {
                     >
                       <header>
                         <strong>
+                          <Avatar name={message.name} size={32} />
                           {message.name}
                           {message.pinned ? <span className={styles.pinned}>置顶</span> : null}
                         </strong>
@@ -84,6 +85,7 @@ export default async function GuestbookPage() {
                           <article key={reply.id} className={styles.reply}>
                             <header>
                               <strong>
+                                <Avatar name={reply.name} size={24} />
                                 {reply.name}
                                 {reply.official ? (
                                   <span className={styles.official}>官方</span>
