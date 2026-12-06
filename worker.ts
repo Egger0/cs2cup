@@ -20,6 +20,7 @@ import {
   syncProFixtures,
   type ProFixtureLogoBucket,
 } from './lib/pro-fixture-sync'
+import { cs2MorningBrief, refreshCs2News } from './lib/cs2-news-schedule'
 import { edgeCached } from './lib/edge-cache'
 import { httpsRedirect } from './lib/site-config'
 
@@ -253,6 +254,8 @@ const worker = {
           sendProStardustResults(environment.CS2CUP_DB, config, groupOpenId),
         ])
       }
+      if (environment.CS2CUP_DB && date.getUTCMinutes() === 30)
+        await refreshCs2News(environment.CS2CUP_DB, controller.scheduledTime)
       if (environment.CS2CUP_DB && date.getUTCMinutes() % 15 === 0)
         await refreshPinnacleOdds(environment.CS2CUP_DB, environment.DINO_API_KEY?.trim())
       return
@@ -262,7 +265,12 @@ const worker = {
       console.error('[qq-bot] morning message skipped: bot is not configured')
       return
     }
-    await sendQqMorning(config, environment.CS2CUP_DB, groupOpenId, controller.scheduledTime)
+    const brief = await cs2MorningBrief(
+      environment.CS2CUP_DB,
+      environment.NEXT_PUBLIC_SITE_URL,
+      controller.scheduledTime,
+    )
+    await sendQqMorning(config, environment.CS2CUP_DB, groupOpenId, controller.scheduledTime, brief)
   },
 }
 

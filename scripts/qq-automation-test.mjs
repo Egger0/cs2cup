@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 const {
   QQ_STARDUST_REGISTRATION_NOTICE,
   qqWelcomeMessage,
+  QQ_MORNING_MESSAGE,
   sendQqMorning,
   sendQqStardustRegistrationNotice,
   sendQqWelcome,
@@ -78,17 +79,22 @@ try {
     ),
     true,
   )
+  let morningContent
   assert.equal(
     await sendQqMorning(
       {
-        async sendGroupMessage() {},
+        async sendGroupMessage(_group, content) {
+          morningContent = content
+        },
       },
       database,
       groupOpenId,
       at(7, 9),
+      '【今日赛程】1 场 S 级比赛',
     ),
     true,
   )
+  assert.equal(morningContent, `${QQ_MORNING_MESSAGE}\n\n【今日赛程】1 场 S 级比赛`)
 
   const deliveryLogs = sqliteDatabase
     .prepare(
