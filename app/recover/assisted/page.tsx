@@ -30,20 +30,18 @@ export default function AssistedRecoverPage() {
         <p className={loginStyles.assurances}>每条链接只能使用一次，24 小时内有效</p>
       </section>
       <section className={bandStyles.passBand} aria-labelledby="assisted-recovery-form-title">
-        <div className={bandStyles.authCard}>
-          <header className={bandStyles.passHeader}>
-            <h2 id="assisted-recovery-form-title">使用找回链接</h2>
-            <p>确认是你本人在操作，再继续设置新密码。</p>
-          </header>
-          <div className={bandStyles.loginControl}>
-            <AssistedRecoverForm />
-          </div>
-          <footer className={bandStyles.passFooter}>
-            <Link href="/login" className={bandStyles.backLink}>
-              <span aria-hidden="true">←</span> 返回登录
-            </Link>
-          </footer>
+        <header className={bandStyles.passHeader}>
+          <h2 id="assisted-recovery-form-title">使用找回链接</h2>
+          <p>确认是你本人在操作，再继续设置新密码。</p>
+        </header>
+        <div className={bandStyles.loginControl}>
+          <AssistedRecoverForm />
         </div>
+        <footer className={bandStyles.passFooter}>
+          <Link href="/login" className={bandStyles.backLink}>
+            <span aria-hidden="true">←</span> 返回登录
+          </Link>
+        </footer>
       </section>
     </main>
   )

@@ -29,6 +29,7 @@
     "test:score-correction": "node --experimental-strip-types scripts/score-correction-test.mjs",
     "test:tournament-form": "node --experimental-strip-types scripts/tournament-form-test.mjs && npm run test:rule-links",
     "test:home-tournament-signal": "node --experimental-strip-types scripts/home-tournament-signal-test.mjs",
+    "test:home-road": "node --experimental-strip-types scripts/home-road-test.mjs",
     "test:csv": "node --experimental-strip-types scripts/csv-test.mjs",
     "test:team-check-in": "node --experimental-strip-types scripts/team-check-in-test.mjs",
     "test:team-csv-route": "node --experimental-strip-types scripts/team-csv-route-test.mjs",

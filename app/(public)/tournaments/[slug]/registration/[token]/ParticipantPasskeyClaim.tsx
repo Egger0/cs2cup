@@ -252,7 +252,7 @@ export function ParticipantPasskeyClaim({
     <section className={styles.pass} aria-labelledby="passkey-claim-title">
       <header className={styles.header}>
         <div>
-          <p className={styles.kicker}>报名关联 / LEGACY 01</p>
+          <p className={styles.kicker}>报名关联</p>
           <h2 id="passkey-claim-title">{TITLE[visibleOwnership]}</h2>
         </div>
         <span className={styles.serial} aria-hidden="true">

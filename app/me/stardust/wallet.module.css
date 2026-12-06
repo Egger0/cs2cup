@@ -1,24 +1,9 @@
 .wallet {
   composes: sheet from '@/components/ui/Surface.module.css';
-  position: relative;
-  overflow: hidden;
   display: grid;
   gap: 18px;
   margin-bottom: clamp(20px, 3vw, 32px);
   padding-top: clamp(20px, 3vw, 28px);
-  border: 1px solid var(--line);
-  box-shadow: 0 1px 2px rgb(17 18 16 / 4%);
-}
-
-.wallet::before {
-  position: absolute;
-  top: 0;
-  left: 20px;
-  right: 20px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--honour), transparent 65%);
-  content: '';
-  opacity: 0.75;
 }
 
 .head {
@@ -29,7 +14,7 @@
 .head h2 {
   color: var(--ink);
   font-size: var(--text-title3);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-tight);
 }
 
@@ -58,9 +43,7 @@
 
 .balance span {
   color: var(--honour);
-  font:
-    var(--weight-semibold) var(--text-body) var(--font-code),
-    var(--font-body);
+  font: var(--weight-semibold) var(--text-body) var(--font-body);
 }
 
 .earn {
@@ -90,7 +73,6 @@
 
 .matchday {
   color: var(--honour);
-  font-family: var(--font-code), var(--font-body);
 }
 
 .error {
@@ -108,10 +90,8 @@
   align-items: baseline;
   gap: 4px 16px;
   min-height: 52px;
-  padding: 14px 8px;
-  margin-inline: -8px;
+  padding-block: 14px;
   border-bottom: 1px solid var(--line);
-  border-radius: var(--radius-sm);
   color: var(--ink);
   transition: background 160ms ease;
 }
@@ -138,9 +118,7 @@
 
 .status {
   color: var(--muted);
-  font:
-    var(--weight-semibold) var(--text-caption) var(--font-code),
-    var(--font-body);
+  font: var(--weight-semibold) var(--text-caption) var(--font-body);
 }
 
 .status[data-status='won'] {
@@ -152,9 +130,7 @@
 }
 
 .delta {
-  font:
-    var(--weight-semibold) var(--text-callout) var(--font-code),
-    var(--font-body);
+  font: var(--weight-semibold) var(--text-callout) var(--font-body);
   text-align: end;
   font-variant-numeric: tabular-nums;
 }
@@ -178,7 +154,6 @@
     grid-column: 1 / -1;
   }
 }
-
 .qqBinding {
   display: grid;
   gap: 8px;
@@ -188,5 +163,4 @@
 
 .qqBinding code {
   overflow-wrap: anywhere;
-  font-family: var(--font-code), monospace;
 }

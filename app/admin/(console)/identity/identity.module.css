@@ -10,7 +10,7 @@
   gap: 20px;
   padding: 16px 18px;
   border-left: 3px solid var(--admin-blue);
-  background: rgba(109, 165, 211, 0.09);
+  background: var(--admin-hover);
   color: var(--admin-blue-strong);
   font-size: var(--text-subhead);
 }
@@ -81,11 +81,11 @@
 .card {
   padding: clamp(20px, 3vw, 34px);
   border: 1px solid var(--admin-line);
-  background: rgba(29, 31, 30, 0.86);
+  background: var(--admin-paper);
 }
 
 .card[data-overdue='true'] {
-  border-left: 3px solid #d69870;
+  border-left: 3px solid #b28400;
 }
 
 .card > header {
@@ -100,7 +100,7 @@
 }
 
 .card[data-overdue='true'] header p {
-  color: #d69870;
+  color: #b28400;
 }
 
 .card h2 {
@@ -162,7 +162,7 @@
 }
 
 .meta strong {
-  color: #d8a887;
+  color: #8a6116;
 }
 
 .card button {
@@ -236,8 +236,8 @@
   margin-top: 14px;
   padding: 9px 11px;
   border-left: 2px solid var(--c4);
-  background: rgba(229, 72, 77, 0.08);
-  color: #ef8b8e;
+  background: #fee9e8;
+  color: #8e1f0b;
   font-size: var(--text-footnote);
 }
 

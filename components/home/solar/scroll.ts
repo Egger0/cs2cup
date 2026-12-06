@@ -30,6 +30,9 @@ export function bindChapters(
     const exit = Math.min(1, Math.max(0, value - (keys.length - 2))).toFixed(3)
     if (root.style.getPropertyValue('--solar-exit') !== exit)
       root.style.setProperty('--solar-exit', exit)
+    const statement = document.querySelector('[data-zone="statement"]')
+    const gone = Boolean(statement && statement.getBoundingClientRect().bottom < 0)
+    if ((root.dataset.solarGone === '') !== gone) root.toggleAttribute('data-solar-gone', gone)
     progress(value, keys)
     if (current >= 0 && Math.abs(value - current) < 0.58) return
     if (performance.now() - Number(overlay.dataset.focusAt ?? -Infinity) < 250) return
@@ -53,6 +56,7 @@ export function bindChapters(
     window.removeEventListener('resize', schedule)
     cancelAnimationFrame(frame)
     delete root.dataset.solarChapter
+    delete root.dataset.solarGone
     root.style.removeProperty('--solar-exit')
   }
 }

@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 
 const PATHS = {
   arrow: 'M5 12h14m-6-6 6 6-6 6',
+  grid: 'M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z',
   diagonal: 'M6 18 18 6M6 6h12v12',
   search: 'm21 21-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
   bookmark: 'M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z',
@@ -13,7 +14,6 @@ const PATHS = {
   download: 'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',
   copy: 'M8 8h12v13H8ZM4 16H2V2h13v2',
   home: 'M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z',
-  grid: 'M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z',
   news: 'M4 4h13a1 1 0 0 1 1 1v15H5a1 1 0 0 1-1-1ZM18 8h2v11a1 1 0 0 1-1 1M8 9h6M8 13h6',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 9a8 8 0 0 1 16 0',
   more: 'M5 12h.01M12 12h.01M19 12h.01',

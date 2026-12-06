@@ -2,6 +2,7 @@ import * as T from 'three'
 import { settlements } from './settlements.ts'
 import { crystalPanels } from './crystal-panels.ts'
 import { terrainContours } from './contours.ts'
+import { instanced } from './batch.ts'
 
 export const palette = { blue: '#9BCAEB', gold: '#8D661F', dark: '#111210' }
 export const random = (n: number) => {
@@ -98,28 +99,32 @@ export function makeTerrain(kind: string, accent: string) {
     )
     seams.name = 'seams'
     group.add(seams)
-    for (let i = 0; i < 32; i++) {
-      const fragment = new T.Mesh(
-        new T.OctahedronGeometry(0.035 + random(i) * 0.06),
-        new T.MeshStandardMaterial({ color: accent, metalness: 0.6, roughness: 0.3 }),
-      )
-      const a = random(i + 4) * Math.PI * 2
-      fragment.name = `fragment-${i}`
-      fragment.position.set(Math.cos(a) * 1.13, (random(i + 2) - 0.5) * 0.8, Math.sin(a) * 1.13)
-      group.add(fragment)
-    }
+    const fragments = instanced(
+      new T.OctahedronGeometry(1),
+      new T.MeshStandardMaterial({ color: accent, metalness: 0.6, roughness: 0.3 }),
+      32,
+      (i, fragment) => {
+        fragment.scale.setScalar(0.035 + random(i) * 0.06)
+        const a = random(i + 4) * Math.PI * 2
+        fragment.position.set(Math.cos(a) * 1.13, (random(i + 2) - 0.5) * 0.8, Math.sin(a) * 1.13)
+      },
+    )
+    fragments.name = 'fragments'
+    fragments.frustumCulled = false
+    group.add(fragments)
   }
   if (kind === 'CS2') {
     group.add(settlements(random))
-    for (let i = 0; i < 90; i++) {
-      const light = cube(0.006, palette.blue, true)
-      const a = random(i) * Math.PI * 2
-      const y = random(i + 200) * 1.6 - 0.8
-      light.position
-        .set(Math.cos(a) * Math.sqrt(1 - y * y), y, Math.sin(a) * Math.sqrt(1 - y * y))
-        .multiplyScalar(1.025)
-      group.add(light)
-    }
+    const lights = cube(0.006, palette.blue, true)
+    group.add(
+      instanced(lights.geometry, lights.material, 90, (i, light) => {
+        const a = random(i) * Math.PI * 2
+        const y = random(i + 200) * 1.6 - 0.8
+        light.position
+          .set(Math.cos(a) * Math.sqrt(1 - y * y), y, Math.sin(a) * Math.sqrt(1 - y * y))
+          .multiplyScalar(1.025)
+      }),
+    )
   }
   if (kind === 'Delta') {
     for (let i = 0; i < position.count; i++) {
@@ -129,23 +134,26 @@ export function makeTerrain(kind: string, accent: string) {
     }
     geometry.computeVertexNormals()
     group.add(terrainContours(geometry, noise))
+    const rings: T.Vector3[] = []
     for (let i = 0; i < 13; i++) {
       const y = (i - 6) * 0.14
-      const line = arc(Math.sqrt(1 - y * y) * 1.027, '#a8b991')
-      line.material.opacity = 0.1
-      line.position.y = y
-      group.add(line)
+      const radius = Math.sqrt(1 - y * y) * 1.027
+      for (let step = 0; step < 160; step++)
+        for (const angle of [step, step + 1].map(n => (n / 160) * Math.PI * 2))
+          rings.push(new T.Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius))
     }
-    const debris = new T.Group()
-    debris.name = 'accretion'
-    const rock = new T.IcosahedronGeometry(1, 0)
+    group.add(
+      new T.LineSegments(
+        new T.BufferGeometry().setFromPoints(rings),
+        new T.LineBasicMaterial({ color: '#a8b991', transparent: true, opacity: 0.1 }),
+      ),
+    )
     const mineral = new T.MeshStandardMaterial({
       color: accent,
       roughness: 0.92,
       flatShading: true,
     })
-    for (let i = 0; i < 220; i++) {
-      const stone = new T.Mesh(rock, mineral)
+    const debris = instanced(new T.IcosahedronGeometry(1, 0), mineral, 220, (i, stone) => {
       const size = 0.009 + random(i) * 0.024
       stone.scale.set(
         size * (0.7 + random(i + 31) * 0.6),
@@ -156,8 +164,8 @@ export function makeTerrain(kind: string, accent: string) {
       const r = 1.05 + random(i + 18) * 0.65
       stone.position.set(Math.cos(a) * r, (random(i + 3) - 0.5) * 0.22, Math.sin(a) * r)
       stone.rotation.set(i, i * 0.7, i * 0.3)
-      debris.add(stone)
-    }
+    })
+    debris.name = 'accretion'
     group.add(debris)
     for (let i = 0; i < 4; i++) {
       const drone = cube(0.045, '#b0c59b', true)

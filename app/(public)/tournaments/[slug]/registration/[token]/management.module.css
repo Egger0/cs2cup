@@ -23,9 +23,9 @@
 }
 
 .statusPanel h2 {
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  line-height: 0.95;
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  font-weight: var(--weight-light);
+  line-height: 1.15;
 }
 
 .meta {

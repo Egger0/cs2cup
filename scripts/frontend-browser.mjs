@@ -62,7 +62,7 @@ try {
       '/about',
       '/archive',
       '/games',
-      '/games/cs2',
+      '/games/CS2',
       '/news',
       '/news/season-update',
       '/search',

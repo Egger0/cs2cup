@@ -28,8 +28,13 @@
   display: flex;
   min-height: 44px;
   align-items: center;
-  overflow: hidden;
+  gap: 10px;
+  min-width: 0;
   font-weight: var(--weight-semibold);
+}
+
+.board a span {
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

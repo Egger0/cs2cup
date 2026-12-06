@@ -5,24 +5,13 @@
 .row {
   position: relative;
   display: grid;
-  grid-template-columns: clamp(78px, 10vw, 148px) minmax(0, 1fr) minmax(170px, 260px);
-  min-height: clamp(174px, 16vw, 218px);
+  grid-template-columns: minmax(0, 1fr) minmax(170px, 260px);
+  min-height: clamp(150px, 14vw, 190px);
   align-items: center;
   gap: clamp(22px, 4vw, 58px);
   color: var(--ink);
   border-bottom: 1px solid var(--line-strong);
   transition: background-color 180ms ease;
-}
-
-.row::before {
-  position: absolute;
-  top: -3px;
-  left: -3px;
-  width: 7px;
-  height: 7px;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--bg);
-  content: '';
 }
 
 .row:focus-visible {
@@ -33,16 +22,6 @@
   .row:hover {
     background: var(--ct-dim);
   }
-}
-
-.index {
-  color: var(--accent);
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(4.5rem, 8vw, 7.2rem);
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--weight-medium);
-  letter-spacing: var(--tracking-display);
-  line-height: 0.78;
 }
 
 .identity {
@@ -65,8 +44,6 @@
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
 }
 
 .gameTagline {
@@ -93,12 +70,10 @@
 }
 
 .gameMeta b {
-  margin-right: 5px;
+  margin-right: 4px;
   color: var(--ink);
-  font-family: var(--font-display), sans-serif;
-  font-size: var(--text-title1);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-tighter);
+  font-size: var(--text-headline);
+  font-weight: var(--weight-medium);
 }
 
 .arrow {
@@ -122,19 +97,12 @@
 
 @media (max-width: 680px) {
   .row {
-    grid-template-columns: 58px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
     padding-block: 28px;
   }
 
-  .index {
-    align-self: start;
-    padding-top: 3px;
-    font-size: 4rem;
-  }
-
   .gameMeta {
-    grid-column: 2;
     min-height: 0;
     justify-content: space-between;
     padding: 16px 0 0;

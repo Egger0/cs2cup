@@ -16,7 +16,7 @@ const publicRoutes = [
   ['tournament-bracket', '/tournaments/2026-nlc/bracket'],
   ['tournament-results', '/tournaments/2026-nlc/results'],
   ['games', '/games'],
-  ['game-detail', '/games/cs2'],
+  ['game-detail', '/games/CS2'],
   ['archive', '/archive'],
   ['news', '/news'],
   ['about', '/about'],

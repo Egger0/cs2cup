@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { mergeByMaterial } from './batch'
 
 export function settlements(sample: (n: number) => number) {
   const detail = new T.Group()
@@ -66,5 +67,5 @@ export function settlements(sample: (n: number) => number) {
     }
     detail.add(town)
   }
-  return detail
+  return mergeByMaterial(detail, mesh => mesh.name.startsWith('landing-'))
 }

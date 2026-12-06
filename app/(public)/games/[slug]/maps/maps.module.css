@@ -25,7 +25,6 @@
 }
 
 .card h3 {
-  font-family: var(--space-serif);
   font-size: var(--text-title2);
 }
 
@@ -34,8 +33,6 @@
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
 }
 
 .regions {

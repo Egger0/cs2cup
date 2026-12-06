@@ -165,7 +165,7 @@ export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
           {accountLink.href === '/login' ? (
             <Link
               href="/register"
-              className={open ? `${styles.registerCta} ${styles.hidden}` : styles.registerCta}
+              className={open ? `${styles.register} ${styles.concealed}` : styles.register}
               aria-hidden={open || undefined}
               tabIndex={open ? -1 : undefined}
             >

@@ -2,58 +2,35 @@
   composes: linkSheet from '@/components/ui/Surface.module.css';
   position: relative;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--line);
-  box-shadow: 0 1px 2px rgb(17 18 16 / 4%);
-  transition:
-    border-color 180ms ease,
-    box-shadow 200ms ease,
-    background-color 160ms ease,
-    transform 220ms var(--ease-out);
-}
-@media (hover: hover) {
-  .card:hover {
-    border-color: color-mix(in srgb, var(--ct) 44%, var(--line-strong));
-    box-shadow: 0 14px 32px -20px rgb(17 18 16 / 22%);
-    transform: translateY(-2px);
-  }
 }
 .topline {
   display: flex;
   justify-content: space-between;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-  font-family: var(--font-code), var(--font-body);
-  font-size: var(--text-caption);
-  letter-spacing: var(--tracking-wide);
+  gap: 12px;
+  padding-top: 14px;
+  font-size: var(--text-footnote);
   color: var(--muted);
 }
 .status {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, currentColor 11%, transparent);
   color: var(--ct);
-  font-weight: var(--weight-semibold);
 }
 .status i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+  width: 5px;
+  height: 5px;
   background: currentColor;
 }
 .status[data-status='running'] {
-  color: var(--c4);
+  color: #a62532;
 }
 .status[data-status='finished'] {
   color: var(--muted);
 }
 .status[data-status='postponed'] {
-  color: var(--honour);
+  color: #7f5b1e;
 }
 .status[data-status='registration'] i {
   animation: beacon 1.6s steps(2, jump-none) infinite;
@@ -68,29 +45,17 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card {
-    transition: none;
-  }
-  @media (hover: hover) {
-    .card:hover {
-      transform: none;
-    }
-  }
   .status i {
     animation: none;
   }
 }
 .mainLink {
   display: block;
-  flex: 1;
-  padding-block: 18px 16px;
+  padding-block: 20px 18px;
 }
 .mainLink h3 {
-  color: var(--ink);
-  font-size: clamp(1.28rem, 2vw, 1.65rem);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-tight);
-  line-height: 1.25;
+  font-size: clamp(1.3rem, 2.1vw, 1.7rem);
+  letter-spacing: var(--tracking-tighter);
 }
 .mainLink p {
   display: -webkit-box;
@@ -100,41 +65,35 @@
   overflow: hidden;
   margin-top: 10px;
   color: var(--muted);
-  font-size: var(--text-subhead);
-  line-height: 1.65;
+  font-size: var(--text-callout);
 }
 .details {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
+  gap: 8px 20px;
   padding-block: 12px;
-  font-family: var(--font-code), var(--font-body);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-caption);
+  font-size: var(--text-subhead);
   color: var(--muted);
   border-top: 1px solid var(--line);
 }
 .details span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 .footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding-top: 4px;
-  border-top: 1px solid var(--line);
 }
 .footer > a {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  gap: 10px;
-  color: var(--ink);
+  gap: 12px;
+  color: var(--muted);
   font-size: var(--text-footnote);
-  font-weight: var(--weight-semibold);
 }
 @media (hover: hover) {
   .footer > a:hover {

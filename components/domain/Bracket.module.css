@@ -35,8 +35,6 @@
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
   color: var(--muted-2);
   padding-bottom: 10px;
   border-bottom: 1px solid var(--line);

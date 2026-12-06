@@ -50,8 +50,9 @@
   align-items: center;
   padding: 0 12px;
   border-radius: var(--radius-sm);
-  color: var(--muted);
-  font-size: var(--text-callout);
+  color: #303030;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-medium);
   white-space: nowrap;
   transition:
     color 180ms ease,
@@ -64,17 +65,14 @@
 
 @media (hover: hover) {
   .link:hover {
-    color: var(--ink);
+    background: var(--admin-hover);
   }
 }
 
 .link[aria-current='page'] {
-  color: var(--ink);
-  background: rgb(109 165 211 / 16%);
-}
-
-.index {
-  display: none;
+  color: #303030;
+  background: #fff;
+  font-weight: var(--weight-semibold);
 }
 
 .session {
@@ -87,14 +85,14 @@
 
 @media (min-width: 1100px) {
   .rail {
-    top: calc(var(--header-height) + 20px);
+    top: var(--header-height);
     display: block;
     align-self: start;
-    max-height: calc(100svh - var(--header-height) - 40px);
-    margin-top: clamp(28px, 4vw, 48px);
+    height: calc(100svh - var(--header-height));
+    padding: 16px 12px;
     overflow-y: auto;
     border-bottom: 0;
-    background: none;
+    background: var(--admin-paper-deep);
     scrollbar-width: thin;
   }
 
@@ -112,11 +110,12 @@
 
   .heading,
   .group:first-child .heading {
-    padding: 0 12px 4px;
+    padding: 0 8px 4px;
   }
 
   .link {
-    min-height: 34px;
+    min-height: 32px;
+    padding: 0 8px;
   }
 
   .session {

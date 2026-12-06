@@ -2,6 +2,7 @@ import * as T from 'three'
 import { satelliteMotion } from './satellite-motion'
 import { updateComet } from './comet'
 import type { Body, SolarSystem } from './system'
+import { orbitSegments, setOrbitHead } from './orbits'
 
 export interface FlightState {
   selected: string | null
@@ -226,17 +227,19 @@ export function updateOrbits(
       angle = T.MathUtils.lerp(body.root.userData.angle ?? angle, angle, 1 - Math.exp(-2.5 * delta))
       body.root.userData.angle = angle
     }
+    const phase = angle + (1 - opening) * 0.35
     body.root.position.set(
-      Math.cos(angle + (1 - opening) * 0.35) * body.distance,
+      Math.cos(phase) * body.distance,
       body.parent ? Math.sin(angle * 2) * 0.24 : 0,
-      Math.sin(angle + (1 - opening) * 0.35) * body.distance,
+      Math.sin(phase) * body.distance,
     )
     body.root.scale.setScalar(
       body.current ? Math.max(0.001, (opening - 0.8) * 5) : Math.max(0.001, opening),
     )
     if (body.orbit) {
       body.orbit.visible = opening > 0.01
-      body.orbit.geometry.setDrawRange(0, Math.floor(161 * opening))
+      body.orbit.geometry.setDrawRange(0, Math.floor(orbitSegments * opening))
+      setOrbitHead(body.orbit, phase)
       const material = body.orbit.material as T.LineBasicMaterial
       const target =
         state.hovered === body.key || state.selected === body.key

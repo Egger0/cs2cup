@@ -3,12 +3,14 @@ import { notFound } from 'next/navigation'
 import { ButtonLink, Empty } from '@/components/ui'
 import { PLANET_COLORS } from '@/lib/planets'
 import { PostList } from '@/components/domain/PostList'
+import { MastheadFeature } from '@/components/domain/MastheadFeature'
 import { PageMasthead, SectionHead } from '@/components/domain/Sections'
 import { TournamentList } from '@/components/domain/TournamentList'
 import { Honours } from '@/components/domain/Honours'
 import { cloudflareBindings } from '@/lib/cloudflare-bindings'
 import { countGraphicsPresets } from '@/lib/graphics-presets'
 import { queryLoadoutCodes } from '@/lib/loadout-queries'
+import { homeTournamentSignal } from '@/lib/home-tournament-signal'
 import { getGame, listHonours, listPosts, listTournaments, safely } from '@/lib/queries/public'
 import styles from './game.module.css'
 import { LoadoutCards } from './loadouts/LoadoutCards'
@@ -48,6 +50,17 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
   const mine = tournaments.filter(tournament => tournament.gameId === game.id)
   const champions = honours.filter(honour => honour.tournament.gameId === game.id)
   const news = posts.filter(post => post.gameId === game.id)
+  const active = mine
+    .map(tournament => ({ tournament, signal: homeTournamentSignal(tournament) }))
+    .filter(entry => entry.signal)
+    .sort((a, b) => b.tournament.season.localeCompare(a.tournament.season))[0]
+  const champion = champions
+    .filter(honour => honour.champion)
+    .sort(
+      (a, b) =>
+        b.tournament.season.localeCompare(a.tournament.season) ||
+        b.tournament.edition - a.tournament.edition,
+    )[0]
   return (
     <>
       <PageMasthead
@@ -55,6 +68,22 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
         meta={game.nameEn ?? game.slug}
         title={<span className={styles.name}>{game.name}</span>}
         lede={game.tagline ?? undefined}
+        feature={
+          active ? (
+            <MastheadFeature
+              kicker={`本项目赛事 · ${active.signal!.statusLabel}`}
+              title={active.tournament.title}
+              href={`/tournaments/${active.tournament.slug}`}
+              action="进入赛事"
+            >
+              {champion ? (
+                <span>
+                  上届冠军 <strong>{champion.champion}</strong>
+                </span>
+              ) : null}
+            </MastheadFeature>
+          ) : null
+        }
         art={
           PLANET_COLORS.has(game.slug) ? (
             <Image

@@ -2,9 +2,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 2px;
+  gap: 8px;
+  margin-top: 12px;
 }
 
 .chip {
@@ -12,64 +11,76 @@
   min-height: 44px;
   align-items: center;
   gap: 8px;
-  padding: 8px 13px;
-  border: 1px solid rgb(242 239 232 / 16%);
-  border-radius: var(--radius-md);
-  background: rgb(242 239 232 / 4%);
-  color: #c9d0dc;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
   cursor: pointer;
   font:
-    var(--weight-semibold) var(--text-caption) var(--font-body),
+    var(--weight-regular) var(--text-footnote) var(--font-body),
     sans-serif;
-  letter-spacing: var(--tracking-loose);
   text-decoration: none;
   transition:
     border-color 0.2s ease,
-    background-color 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s ease;
+    color 0.2s ease;
 }
 
 .chip:focus-visible {
-  border-color: var(--ct);
-  background: rgb(126 196 242 / 10%);
-  color: #f2efe8;
+  border-color: var(--line-strong);
+  color: var(--ink);
 }
 
 @media (hover: hover) {
   .chip:hover {
-    border-color: var(--ct);
-    background: rgb(126 196 242 / 10%);
-    color: #f2efe8;
-    transform: translateY(-1px);
+    border-color: var(--line-strong);
+    color: var(--ink);
   }
 }
 
 .chipIcon {
   display: flex;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  filter: grayscale(1);
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.chipIcon img {
+  width: 100%;
+  height: 100%;
+}
+
+.chip:focus-visible .chipIcon {
+  opacity: 0.85;
+}
+
+@media (hover: hover) {
+  .chip:hover .chipIcon {
+    opacity: 0.85;
+  }
 }
 
 .githubIcon {
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-sm);
-  background: #161823;
+  background: var(--line-strong);
 }
 
 .githubIcon img {
+  width: 12px;
+  height: 12px;
   filter: invert(1);
 }
 
 .chip small {
-  padding-left: 8px;
-  border-left: 1px solid rgb(242 239 232 / 16%);
-  color: #f2efe8;
-  font:
-    var(--weight-semibold) var(--text-caption) var(--font-code),
-    var(--font-body);
+  color: var(--ink);
+  font: var(--weight-regular) var(--text-footnote) var(--font-body);
+  font-variant-numeric: tabular-nums;
 }
 
 .qqControl {
@@ -95,17 +106,15 @@
 
 .qr {
   position: absolute;
-  z-index: 4;
+  z-index: 2;
   bottom: calc(100% + 10px);
   left: 50%;
   display: none;
   width: max-content;
   padding: 12px 12px 10px;
-  border: 1px solid rgb(20 22 27 / 14%);
   border-radius: var(--radius-md);
-  background: #f6f4ef;
-  color: #14161b;
-  box-shadow: 0 18px 40px rgb(0 0 0 / 48%);
+  background: #f1efe8;
+  color: #171817;
   font:
     var(--weight-semibold) var(--text-caption) var(--font-body),
     sans-serif;
@@ -119,9 +128,10 @@
   border-radius: var(--radius-sm);
 }
 
-@media (max-width: 960px) {
-  .channels {
-    justify-content: flex-start;
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .chipIcon {
+    transition: none;
   }
 }
 

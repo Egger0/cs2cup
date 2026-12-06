@@ -40,10 +40,10 @@
 }
 
 .side strong {
-  font:
-    700 clamp(1.6rem, 5vw, 2.6rem) / 1 var(--font-display, var(--font-body)),
-    sans-serif;
+  font-size: clamp(1.4rem, 3vw, 1.875rem);
+  font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-tight);
+  line-height: 1.1;
 }
 
 .sideA strong {

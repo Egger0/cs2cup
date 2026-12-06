@@ -12,7 +12,9 @@
 .tableWrap {
   position: relative;
   overflow-x: auto;
-  border: 1px solid var(--admin-line, var(--line));
+  border: 1px solid var(--admin-line-strong, var(--line));
+  border-radius: var(--radius-md);
+  background: var(--admin-paper);
   overscroll-behavior-inline: contain;
   scrollbar-color: var(--admin-blue, var(--t)) var(--admin-paper-deep, var(--bg-2));
   scrollbar-width: thin;
@@ -27,7 +29,7 @@
   width: 100%;
   min-width: 1040px;
   border-collapse: collapse;
-  font-size: var(--text-subhead);
+  font-size: var(--text-footnote);
   white-space: nowrap;
 }
 
@@ -36,21 +38,20 @@
   color: var(--admin-muted, var(--muted));
   font-weight: var(--weight-medium);
   font-size: var(--text-caption);
-  letter-spacing: var(--tracking-caps);
-  padding: 11px 12px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--admin-line-strong, var(--line-strong));
-  background: rgba(20, 21, 20, 0.86);
+  background: #f7f7f7;
 }
 
 .table td {
-  padding: 12px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--admin-line, var(--line));
   transition: background 0.16s ease;
 }
 
 @media (hover: hover) {
   .table tbody tr:hover td {
-    background: rgba(109, 165, 211, 0.045);
+    background: var(--admin-hover);
   }
 }
 
@@ -125,7 +126,6 @@
   .tableWrap {
     width: 100%;
     background:
-      linear-gradient(90deg, transparent 85%, rgba(109, 165, 211, 0.09)),
-      var(--admin-paper-deep, var(--bg-2));
+      linear-gradient(90deg, transparent 85%, rgb(0 0 0 / 4%)), var(--admin-paper-deep, var(--bg-2));
   }
 }

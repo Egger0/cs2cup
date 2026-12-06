@@ -3,6 +3,7 @@ import { MeshBasicNodeMaterial } from 'three/webgpu'
 import { color, float, uv } from 'three/tsl'
 import { SVGLoader, type StrokeStyle } from 'three/addons/loaders/SVGLoader.js'
 import { random, cube, palette } from './terrain'
+import { instanced } from './batch'
 
 export async function makeEmblem() {
   const response = await fetch('/brand/club-mark.svg')
@@ -65,31 +66,30 @@ export async function makeEmblem() {
   group.add(shell)
   const corona = new T.Group()
   corona.name = 'corona'
+  const rays: T.Vector3[] = []
+  const tips: T.Vector3[] = []
   for (let i = 0; i < 160; i++) {
     const angle = random(i) * Math.PI * 2
     const r = 2.54 + random(i + 900) * 0.15
-    const ray = new T.Line(
-      new T.BufferGeometry().setFromPoints([
-        new T.Vector3(Math.cos(angle) * r, Math.sin(angle) * r, -0.1),
-        new T.Vector3(
-          Math.cos(angle) * (r + random(i + 1) * 0.3),
-          Math.sin(angle) * (r + random(i + 1) * 0.3),
-          -0.1,
-        ),
-      ]),
-      new T.LineBasicMaterial({ color: '#2477B9', transparent: true, opacity: 0.25 }),
+    const tip = r + random(i + 1) * 0.3
+    rays.push(
+      new T.Vector3(Math.cos(angle) * r, Math.sin(angle) * r, -0.1),
+      new T.Vector3(Math.cos(angle) * tip, Math.sin(angle) * tip, -0.1),
     )
-    corona.add(ray)
-    if (i % 5 === 0) {
-      const particle = cube(0.015, palette.blue, true)
-      particle.position.copy(
-        ray.geometry.attributes.position
-          ? new T.Vector3().fromBufferAttribute(ray.geometry.getAttribute('position'), 1)
-          : new T.Vector3(),
-      )
-      corona.add(particle)
-    }
+    if (i % 5 === 0) tips.push(rays.at(-1)!)
   }
+  corona.add(
+    new T.LineSegments(
+      new T.BufferGeometry().setFromPoints(rays),
+      new T.LineBasicMaterial({ color: '#2477B9', transparent: true, opacity: 0.25 }),
+    ),
+  )
+  const particle = cube(0.015, palette.blue, true)
+  corona.add(
+    instanced(particle.geometry, particle.material, tips.length, (i, target) =>
+      target.position.copy(tips[i]!),
+    ),
+  )
   group.add(corona)
   const halo = new MeshBasicNodeMaterial({
     transparent: true,

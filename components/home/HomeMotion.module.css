@@ -1,47 +1,27 @@
-.hubMotion {
-  --reveal-duration: 580ms;
-  --reveal-ease: cubic-bezier(0.16, 1, 0.3, 1);
-}
-.hubMotion [data-home-reveal='item'] {
-  transition:
-    opacity var(--reveal-duration) ease,
-    transform var(--reveal-duration) var(--reveal-ease);
-}
-.hubMotion [data-home-reveal='group'] > * {
-  transition:
-    opacity 520ms ease,
-    transform 620ms var(--reveal-ease),
-    background-color 200ms ease;
-}
-.hubMotion [data-home-reveal='group'] > :nth-child(2) {
-  transition-delay: 70ms, 70ms, 0ms;
-}
-.hubMotion [data-home-reveal='group'] > :nth-child(3) {
-  transition-delay: 140ms, 140ms, 0ms;
-}
 @media (prefers-reduced-motion: no-preference) {
-  :global(html[data-home-motion='ready'][data-home-effects='active'])
+  :global(html:not([data-home-effects='paused']))
     .hubMotion
-    [data-home-reveal='item']:not([data-visible='true']):not(:focus-within),
-  :global(html[data-home-motion='ready'][data-home-effects='active'])
+    :is([data-home-reveal='item'], [data-home-reveal='group'] > *) {
+    animation: settle linear both;
+    animation-timeline: view();
+    animation-range: entry 10% entry 90%;
+  }
+  :global(html:not([data-home-effects='paused']))
     .hubMotion
-    [data-home-reveal='group']:not([data-visible='true']):not(:focus-within)
-    > * {
-    opacity: 0;
-    transform: translateY(16px);
+    [data-home-reveal='group']
+    > :nth-child(2) {
+    animation-range: entry 20% entry 100%;
+  }
+  :global(html:not([data-home-effects='paused']))
+    .hubMotion
+    [data-home-reveal='group']
+    > :nth-child(3) {
+    animation-range: entry 30% cover 30%;
   }
 }
-:global(html[data-home-effects='paused']) .hubMotion [data-home-reveal],
-:global(html[data-home-effects='paused']) .hubMotion [data-home-reveal] > * {
-  opacity: 1;
-  transform: none;
-  transition: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hubMotion [data-home-reveal],
-  .hubMotion [data-home-reveal] > * {
-    opacity: 1;
-    transform: none;
-    transition: none;
+@keyframes settle {
+  from {
+    opacity: 0;
+    translate: 0 16px;
   }
 }

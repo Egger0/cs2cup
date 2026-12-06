@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { SectionHead } from '@/components/domain/Sections'
-import { Empty } from '@/components/ui'
+import { Avatar, ButtonLink, Empty } from '@/components/ui'
 import { cloudflareBindings } from '@/lib/cloudflare-bindings'
 import {
   loadoutLeaderboard,
@@ -10,14 +10,38 @@ import {
 import { safely } from '@/lib/queries/public'
 import styles from './Leaderboards.module.css'
 
-function Board({ rows, unit }: { rows: LeaderboardRow[]; unit: string }) {
-  if (!rows.length) return <Empty>还没有人上榜。</Empty>
+function Board({
+  rows,
+  unit,
+  empty,
+  action,
+}: {
+  rows: LeaderboardRow[]
+  unit: string
+  empty: string
+  action: { href: string; label: string }
+}) {
+  if (!rows.length)
+    return (
+      <Empty
+        action={
+          <ButtonLink href={action.href} size="mini">
+            {action.label}
+          </ButtonLink>
+        }
+      >
+        {empty}
+      </Empty>
+    )
   return (
     <ol className={styles.board}>
       {rows.map((row, index) => (
         <li key={row.handle}>
           <span className={styles.rank}>{index + 1}</span>
-          <Link href={`/players/${row.handle}`}>{row.name}</Link>
+          <Link href={`/players/${row.handle}`}>
+            <Avatar name={row.name} size={28} />
+            <span>{row.name}</span>
+          </Link>
           <span className={styles.score}>
             {row.score}
             <small>{unit}</small>
@@ -41,11 +65,21 @@ export async function Leaderboards() {
         <div className={styles.grid}>
           <section>
             <h3 className={styles.title}>星尘持有</h3>
-            <Board rows={stardust} unit="星尘" />
+            <Board
+              rows={stardust}
+              unit="星尘"
+              empty="还没有人上榜。注册账号就送 288 星尘，公开个人主页后会出现在这里。"
+              action={{ href: '/register', label: '注册领取星尘' }}
+            />
           </section>
           <section>
             <h3 className={styles.title}>改枪码人气</h3>
-            <Board rows={loadouts} unit="赞" />
+            <Board
+              rows={loadouts}
+              unit="赞"
+              empty="还没有改枪码被点赞。分享你的第一套改枪码，让大家来试。"
+              action={{ href: '/loadouts', label: '去分享改枪码' }}
+            />
           </section>
         </div>
       </div>

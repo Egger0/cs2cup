@@ -1,7 +1,7 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 40px 32px;
 }
 
 .card {
@@ -10,22 +10,15 @@
   composes: linkSheet from '@/components/ui/Surface.module.css';
   overflow: hidden;
   padding-block: 20px 22px;
-  border: 1px solid var(--line);
-  box-shadow: 0 1px 2px rgb(17 18 16 / 4%);
   color: var(--ink);
-  transition:
-    border-color 180ms ease,
-    box-shadow 200ms ease,
-    transform 200ms var(--ease-out);
 }
 
 .card::after {
   position: absolute;
-  right: 14px;
-  bottom: 16px;
+  right: 0;
+  bottom: 18px;
   width: 7px;
   height: 7px;
-  border-radius: 50%;
   background: var(--accent);
   content: '';
   opacity: 0;
@@ -36,12 +29,6 @@
 }
 
 @media (hover: hover) {
-  .card:hover {
-    border-color: color-mix(in srgb, var(--ct) 44%, var(--line-strong));
-    box-shadow: 0 12px 28px -20px rgb(17 18 16 / 22%);
-    transform: translateY(-2px);
-  }
-
   .card:hover::after {
     opacity: 1;
     transform: translateX(0);
@@ -62,21 +49,17 @@
 
 .seed {
   color: var(--muted-2);
-  font-family: var(--font-display), sans-serif;
-  font-size: var(--text-display);
+  font-size: var(--text-subhead);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-display);
+  font-weight: var(--weight-medium);
   line-height: 1;
 }
 
 .tag {
-  padding: 3px 9px;
+  padding: 2px 7px;
   color: var(--accent);
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-  border-radius: var(--radius-sm);
-  background: var(--accent-dim);
-  font-family: var(--font-code), var(--font-body);
+  border: 1px solid currentColor;
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
   font-weight: var(--weight-bold);
@@ -84,24 +67,23 @@
 }
 
 .name {
-  margin-top: 16px;
+  margin-top: 18px;
   color: var(--ink);
   font-size: var(--text-headline);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-tight);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tighter);
 }
 
 .meta {
-  margin-top: 6px;
+  margin-top: 7px;
   color: var(--muted);
-  font-family: var(--font-code), var(--font-body);
-  font-size: var(--text-caption);
+  font-size: var(--text-footnote);
   line-height: 1.55;
 }
 
 .roster {
-  margin-top: 16px;
-  padding-top: 12px;
+  margin-top: 18px;
+  padding-top: 14px;
   border-top: 1px solid var(--line);
   color: var(--muted-2);
   font-size: var(--text-footnote);
@@ -118,17 +100,15 @@
 }
 
 .playerName {
-  color: var(--ink);
+  color: var(--muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-footnote);
-  font-weight: var(--weight-medium);
 }
 
 .playerRole {
   flex: none;
   color: var(--muted-2);
-  font-family: var(--font-code), var(--font-body);
   font-size: var(--text-caption);
 }
 
@@ -139,16 +119,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card,
   .card::after {
     transition: none;
   }
 
   @media (hover: hover) {
-    .card:hover {
-      transform: none;
-    }
-
     .card:hover::after {
       transform: none;
     }

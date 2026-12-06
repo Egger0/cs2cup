@@ -1,3 +1,4 @@
+export { Avatar, AvatarStack } from './Avatar'
 export { Badge } from './Badge'
 export { Button, ButtonLink } from './Button'
 export { ConfirmButton } from './ConfirmButton'

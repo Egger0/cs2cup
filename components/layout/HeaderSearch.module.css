@@ -6,24 +6,19 @@
   width: 44px;
   height: 44px;
   color: var(--header-ink);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: 50%;
   transition:
     color 180ms ease,
-    border-color 180ms ease,
     background-color 180ms ease;
 }
 .search:focus-visible {
   color: var(--header-accent);
-  border-color: rgb(126 196 242 / 42%);
-  background: rgb(126 196 242 / 12%);
+  background: rgb(155 202 235 / 12%);
 }
 @media (hover: hover) {
   .search:hover {
     color: var(--header-accent);
-    border-color: rgb(126 196 242 / 42%);
-    background: rgb(126 196 242 / 12%);
+    background: rgb(155 202 235 / 12%);
   }
 }
 @media (max-width: 390px) {

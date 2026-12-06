@@ -1,0 +1,59 @@
+.feature {
+  --avatar-ring: rgb(16 21 25);
+  display: grid;
+  gap: 10px;
+  padding: 20px 22px 22px;
+  border: 1px solid rgb(155 202 235 / 18%);
+  border-radius: var(--radius-lg);
+  color: var(--space-ink);
+  background: rgb(12 17 21 / 48%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
+}
+
+.kicker {
+  color: var(--space-muted);
+  font-size: var(--text-caption);
+}
+
+.title {
+  overflow: hidden;
+  font-size: var(--text-title3);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.body {
+  display: grid;
+  gap: 6px;
+  color: var(--space-muted);
+  font-size: var(--text-footnote);
+  line-height: 1.6;
+}
+
+.body strong {
+  color: var(--space-ink);
+  font-weight: var(--weight-medium);
+}
+
+.action {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  color: var(--space);
+  background: var(--space-accent);
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-semibold);
+  transition: background-color 180ms ease;
+}
+
+@media (hover: hover) {
+  .action:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--space-accent) 76%, #fff);
+  }
+}

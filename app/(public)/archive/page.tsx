@@ -40,7 +40,12 @@ export default async function ArchivePage() {
         title="往届存档"
         lede={
           archivedCount > 0 || activities.length > 0
-            ? `已归档 ${archivedCount} 届赛事、${activities.length} 次社团活动的海报、奖品与现场影像。`
+            ? `已归档 ${[
+                archivedCount ? `${archivedCount} 届赛事` : '',
+                activities.length ? `${activities.length} 次社团活动` : '',
+              ]
+                .filter(Boolean)
+                .join('、')}的海报、奖品与现场影像。`
             : '赛事影像正在逐项核对，整理完成后会按赛季在这里归档。'
         }
         density="compact"

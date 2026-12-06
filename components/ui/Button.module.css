@@ -4,26 +4,26 @@
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 10px 20px;
+  padding: 0 22px;
   color: var(--ink);
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  background: transparent;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  font-weight: var(--weight-semibold);
+  border-radius: var(--radius-pill);
   font-size: var(--text-callout);
-  letter-spacing: var(--tracking-loose);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color 160ms ease,
     border-color 160ms ease,
     color 160ms ease,
-    transform 420ms var(--spring);
+    transform 480ms var(--spring);
   -webkit-tap-highlight-color: transparent;
 }
 
 @media (hover: hover) {
   .button:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--ink) 11%, transparent);
     border-color: var(--ink);
   }
 }
@@ -33,65 +33,62 @@
   transition-duration: 160ms, 160ms, 160ms, 90ms;
 }
 
+.button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .button:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 .primary {
-  color: var(--button-ink);
-  background: var(--accent);
-  border-color: var(--accent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%);
+  color: var(--bg);
+  background: var(--ink);
+  border-color: var(--ink);
 }
 
 @media (hover: hover) {
   .primary:hover:not(:disabled) {
-    background: var(--accent-strong);
-    border-color: var(--accent-strong);
-  }
-}
-
-.ghost {
-  background: transparent;
-  border-color: var(--line-strong);
-  color: var(--ct);
-}
-
-@media (hover: hover) {
-  .ghost:hover:not(:disabled) {
-    background: var(--ct-dim);
-    border-color: var(--ct);
+    background: color-mix(in srgb, var(--ink) 84%, var(--bg));
   }
 }
 
 .danger {
   color: var(--c4);
-  background: var(--danger-dim);
-  border-color: color-mix(in srgb, var(--c4) 30%, transparent);
+  border-color: color-mix(in srgb, var(--c4) 40%, transparent);
 }
 
 @media (hover: hover) {
   .danger:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--c4) 18%, transparent);
     border-color: var(--c4);
+    background: var(--danger-dim);
   }
 }
 
 .mini {
-  padding: 8px 14px;
+  min-height: 36px;
+  padding: 0 16px;
   font-size: var(--text-subhead);
-  border-radius: var(--radius-sm);
+}
+
+@media (pointer: fine) {
+  :global([data-admin-console]) .button {
+    min-height: 32px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-footnote);
+  }
+}
+
+@media (pointer: coarse) {
+  .mini {
+    min-height: 44px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .button {
-    transition:
-      background-color 160ms ease,
-      border-color 160ms ease,
-      color 160ms ease;
-  }
-
   .button:active:not(:disabled) {
     transform: none;
   }

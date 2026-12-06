@@ -26,6 +26,14 @@ const ready = () => page.locator('[data-solar-ready="true"]').waitFor({ timeout:
 const frames = () => page.locator('[data-render-count]').getAttribute('data-render-count')
 const checkFallback = async target => {
   await target.locator('[data-solar-fallback="true"]').waitFor({ timeout: 30000 })
+  await target.waitForFunction(
+    () =>
+      [...document.querySelector('#home-title').parentElement.children].every(
+        node => getComputedStyle(node).opacity === '1',
+      ),
+    null,
+    { timeout: 5000 },
+  )
   await target.locator('[data-solar-key="club"]').press('Enter')
   await target.getByRole('complementary', { name: '星体详情' }).waitFor()
   assert.equal(await target.locator('[data-solar-panel] a[href="/about#join"]').count(), 4)

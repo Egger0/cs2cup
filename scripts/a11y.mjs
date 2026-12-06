@@ -7,7 +7,7 @@ const BASE = resolveE2EBaseUrl()
 const PAGES = [
   '/',
   '/games',
-  '/games/cs2',
+  '/games/CS2',
   '/tournaments',
   '/tournaments/2026-nlc',
   '/tournaments/2026-nlc/schedule?state=all',

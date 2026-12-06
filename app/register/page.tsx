@@ -66,39 +66,37 @@ export default async function RegisterPage({
       </section>
 
       <section className={bandStyles.passBand} aria-labelledby="create-account-title">
-        <div className={bandStyles.authCard}>
-          <header className={bandStyles.passHeader}>
-            <h2 id="create-account-title">注册账号与成员申请</h2>
-            <p>填写一次，创建账号并提交成员资格审核。</p>
-          </header>
-          {entrySlug ? <RegistrationJourney slug={entrySlug} /> : null}
-          <div className={bandStyles.loginControl}>
-            <OAuthSignIn
-              from="register"
-              redirectKey={entrySlug ? 'registration' : 'account'}
-              tournamentSlug={entrySlug}
-              error={params.oauthError}
-            />
-            <RegisterForm
-              tournamentSlug={entrySlug}
-              initialError={typeof params.error === 'string' ? params.error : undefined}
-            />
-          </div>
-          <footer className={`${bandStyles.passFooter} ${styles.footer}`}>
-            <Link href={registrationAuthHref('login', entrySlug)} className={formStyles.createLink}>
-              已有账号？直接登录 →
-            </Link>
-            <Link
-              href={entrySlug ? `/tournaments/${entrySlug}` : '/tournaments'}
-              className={bandStyles.backLink}
-            >
-              <span aria-hidden="true">←</span> 先看看赛事
-            </Link>
-            <Link href="/privacy" className={bandStyles.backLink}>
-              隐私政策
-            </Link>
-          </footer>
+        <header className={bandStyles.passHeader}>
+          <h2 id="create-account-title">注册账号与成员申请</h2>
+          <p>填写一次，创建账号并提交成员资格审核。</p>
+        </header>
+        {entrySlug ? <RegistrationJourney slug={entrySlug} /> : null}
+        <div className={bandStyles.loginControl}>
+          <OAuthSignIn
+            from="register"
+            redirectKey={entrySlug ? 'registration' : 'account'}
+            tournamentSlug={entrySlug}
+            error={params.oauthError}
+          />
+          <RegisterForm
+            tournamentSlug={entrySlug}
+            initialError={typeof params.error === 'string' ? params.error : undefined}
+          />
         </div>
+        <footer className={`${bandStyles.passFooter} ${styles.footer}`}>
+          <Link href={registrationAuthHref('login', entrySlug)} className={formStyles.createLink}>
+            已有账号？直接登录 →
+          </Link>
+          <Link
+            href={entrySlug ? `/tournaments/${entrySlug}` : '/tournaments'}
+            className={bandStyles.backLink}
+          >
+            <span aria-hidden="true">←</span> 先看看赛事
+          </Link>
+          <Link href="/privacy" className={bandStyles.backLink}>
+            隐私政策
+          </Link>
+        </footer>
       </section>
     </main>
   )

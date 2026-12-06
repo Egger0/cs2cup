@@ -2,16 +2,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  background: color-mix(in srgb, currentColor 11%, transparent);
-  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
-  font-family: var(--font-code), var(--font-body);
+  padding: 3px 9px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  border-radius: var(--radius-xs);
+  line-height: 1.5;
+  border-radius: var(--radius-sm);
 }
 
 .neutral {
@@ -34,6 +32,5 @@
 .dot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
   background: currentColor;
 }

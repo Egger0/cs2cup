@@ -26,7 +26,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     (admin.hasProjectWork && (await canManageSandRoutes()))
 
   return (
-    <div className={`${theme.dark} ${styles.shell}`}>
+    <div className={`${theme.light} ${styles.shell}`} data-admin-console>
       <SiteIdentity />
       <SiteHeaderEntry
         setting={site}

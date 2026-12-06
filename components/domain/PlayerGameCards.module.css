@@ -86,11 +86,8 @@
 
 .code {
   color: color-mix(in srgb, var(--tone) 70%, #f1efe8);
-  font:
-    var(--weight-bold) var(--text-caption) var(--font-code),
-    monospace;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-medium);
 }
 
 .cardHead h3 {
@@ -109,10 +106,10 @@
 }
 
 .count strong {
-  font:
-    700 clamp(3.6rem, 9vw, 4.6rem) / 1 var(--font-display, var(--font-body)),
-    sans-serif;
+  font-size: var(--text-display);
   font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-light);
+  line-height: 1;
   text-shadow: 0 0 calc(var(--level) * 4px) color-mix(in srgb, var(--tone) 70%, transparent);
 }
 

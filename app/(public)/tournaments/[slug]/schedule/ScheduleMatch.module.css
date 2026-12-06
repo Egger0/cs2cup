@@ -28,7 +28,7 @@
 
 .nextMatch {
   background: var(--ct-dim);
-  box-shadow: inset 3px 0 0 var(--ct);
+  border-radius: var(--radius-md);
 }
 
 .when,
@@ -56,7 +56,7 @@
 .score,
 .status,
 .open {
-  font-family: var(--font-code), var(--font-body);
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
 }
 
@@ -159,11 +159,9 @@
   align-items: center;
   justify-content: center;
   min-height: 28px;
-  padding-inline: 10px;
-  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
-  background: color-mix(in srgb, currentColor 10%, transparent);
+  padding-inline: 8px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
   font-size: var(--text-caption);
-  font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-wide);
   white-space: nowrap;
   border-radius: var(--radius-pill);

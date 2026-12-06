@@ -19,11 +19,9 @@
 
 .meta {
   grid-column: 1;
-  color: var(--ct);
-  font-family: var(--font-code), var(--font-body);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-caps);
+  color: var(--muted);
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-medium);
   line-height: 1.4;
 }
 
@@ -37,11 +35,9 @@
   grid-column: 1;
   margin-top: 12px;
   color: var(--ink);
-  font-family:
-    'NLC Serif', 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
-  font-weight: var(--weight-heavy);
+  font-weight: var(--weight-light);
   letter-spacing: var(--tracking-tight);
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .pageTitle {
@@ -82,16 +78,12 @@
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  overflow: hidden;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .stat {
-  position: relative;
-  min-height: 120px;
-  padding: 22px clamp(16px, 2.2vw, 30px) 24px;
+  padding: 20px clamp(16px, 2.2vw, 30px) 22px;
   border-right: 1px solid var(--line);
 }
 
@@ -99,24 +91,12 @@
   border-right: 0;
 }
 
-.stat::before {
-  position: absolute;
-  top: 0;
-  left: clamp(16px, 2.2vw, 30px);
-  width: 28px;
-  height: 2px;
-  background: var(--accent);
-  content: '';
-}
-
 .statValue {
   color: var(--ink);
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-size: var(--text-title2);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-display);
-  line-height: 0.82;
+  font-weight: var(--weight-regular);
+  line-height: 1.2;
 }
 
 .statUnit {
@@ -127,22 +107,18 @@
 }
 
 .statKey {
-  margin-top: 22px;
+  margin-top: 8px;
   color: var(--muted-2);
-  font-family: var(--font-code), var(--font-body);
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-caption);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  font-size: var(--text-footnote);
 }
 
 .rules {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  overflow: hidden;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .rule {
@@ -157,12 +133,9 @@
 
 .ruleLabel {
   color: var(--accent);
-  font-family: var(--font-code), var(--font-body);
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
 }
 
 .ruleTitle {
@@ -303,7 +276,6 @@
   }
 
   .stat {
-    min-height: 112px;
     border-bottom: 1px solid var(--line);
   }
 

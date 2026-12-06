@@ -3,9 +3,9 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { transitionTo } from '@/components/layout/view-transition'
+import { formatSiteCompactDateTime } from '@/lib/datetime'
 import type { SolarData } from './system'
 import styles from './SolarPanel.module.css'
-import sections from './SolarPanelSections.module.css'
 
 const statuses: Record<string, string> = {
   registration: '报名中',
@@ -38,6 +38,10 @@ export function SolarPanel({
   const game = data.games.find(game => game.slug === selected)
   const event = data.tournaments.find(event => `event-${event.slug}` === selected)
   const events = data.tournaments.filter(event => event.gameId === game?.id)
+  const crowned = events
+    .filter(event => event.status === 'finished' && event.championName)
+    .sort((a, b) => b.season.localeCompare(a.season) || b.edition - a.edition)[0]
+  const next = events.some(event => event.id === data.currentId) ? data.next : null
   return (
     <>
       <div className={styles.scrim} aria-hidden />
@@ -53,7 +57,7 @@ export function SolarPanel({
               <br />
               四种上场方式。
             </h2>
-            <div className={sections.roles}>
+            <div className={styles.roles}>
               {roles.map(([symbol, name, copy]) => (
                 <Link key={symbol} href="/about#join">
                   <strong>{symbol}</strong>
@@ -71,10 +75,31 @@ export function SolarPanel({
             <p className={styles.kicker}>{game.nameEn ?? game.slug}</p>
             <h2 className={styles.gameTitle}>{game.name}</h2>
             <p>{game.tagline ?? game.description}</p>
-            <p className={styles.facts}>
-              {String(events.length).padStart(2, '0')} 届赛事 <span> / </span>
-              {['轨道视角', '近地视角', '地表视角'][level]}
-            </p>
+            {events.length > 0 && (
+              <dl className={styles.stats}>
+                <div>
+                  <dt>届数</dt>
+                  <dd>{events.length}</dd>
+                </div>
+                {crowned && (
+                  <div>
+                    <dt>上届冠军</dt>
+                    <dd>{crowned.championName}</dd>
+                  </div>
+                )}
+                {next && (
+                  <div>
+                    <dt>下一场</dt>
+                    <dd>
+                      <Link href={next.href}>
+                        {next.teamA} <span>vs</span> {next.teamB}
+                      </Link>
+                      <time dateTime={next.at}>{formatSiteCompactDateTime(next.at)}</time>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )}
             <div className={styles.zoom} aria-label="探索深度">
               {['轨道', '近地', '地表'].map((label, index) => (
                 <button
@@ -113,8 +138,8 @@ export function SolarPanel({
               {statuses[event.status]}
               {event.id === data.currentId ? ' / 当前赛事' : ''}
             </p>
-            {event.championName && <p className={sections.champion}>冠军 / {event.championName}</p>}
-            <div className={sections.eventLinks}>
+            {event.championName && <p className={styles.champion}>冠军 / {event.championName}</p>}
+            <div className={styles.eventLinks}>
               {[
                 ['register', '报名'],
                 ['schedule', '赛程'],
@@ -126,13 +151,6 @@ export function SolarPanel({
                 </Link>
               ))}
             </div>
-            {event.status === 'running' && (
-              <div className={sections.bracket} aria-label="八强汇合至冠军">
-                {['08', '04', '02', '01'].map(value => (
-                  <span key={value}>{value}</span>
-                ))}
-              </div>
-            )}
           </>
         )}
       </aside>

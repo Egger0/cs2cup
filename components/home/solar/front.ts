@@ -1,17 +1,9 @@
 import * as T from 'three'
 import { WebGPURenderer } from 'three/webgpu'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { PLANET_COLORS } from '@/lib/planets'
 import type { Backend } from './hardware'
 
-const ZONES: Record<string, string> = {
-  overview: '#9bcaeb',
-  club: '#f1efe8',
-  statement: '#9bcaeb',
-  wall: '#d6e1e6',
-  clubhouse: '#9bcaeb',
-  route: '#d4ab5c',
-}
+const SILVER = new T.Color('#c9d4d8')
+const GOLD = new T.Color('#d4ab5c')
 const metal = (color: string, roughness = 0.3) =>
   new T.MeshStandardMaterial({
     color,
@@ -49,43 +41,6 @@ function trophy(material: T.Material) {
   cup.children.forEach(child => (child.position.y -= 0.55))
   return cup
 }
-function headset(material: T.Material) {
-  const group = new T.Group()
-  group.add(new T.Mesh(new T.TorusGeometry(0.55, 0.08, 12, 48, Math.PI), material))
-  const pad = metal('#8c9aa0', 0.45)
-  for (const side of [-1, 1]) {
-    const cup = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.16, 32), pad)
-    cup.rotation.z = Math.PI / 2
-    cup.position.set(side * 0.55, -0.02, 0)
-    group.add(cup)
-  }
-  return group
-}
-function medal(material: T.Material) {
-  const group = new T.Group()
-  const disc = new T.Mesh(new T.CylinderGeometry(0.4, 0.4, 0.07, 48), material)
-  disc.rotation.x = Math.PI / 2
-  group.add(disc, new T.Mesh(new T.TorusGeometry(0.4, 0.035, 10, 48), material))
-  return group
-}
-const keycap = (material: T.Material) =>
-  new T.Mesh(new RoundedBoxGeometry(0.62, 0.36, 0.62, 4, 0.12), material)
-function mouse(material: T.Material) {
-  const shell = new T.Mesh(new T.CapsuleGeometry(0.3, 0.44, 8, 24), material)
-  shell.scale.set(1, 1, 0.55)
-  return shell
-}
-
-const PROPS: [(material: T.Material) => T.Object3D, string, number, number, number][] = [
-  [trophy, '#d4ab5c', 0.82, 0.3, 1],
-  [keycap, '#9bcaeb', 0.98, 1.4, -1],
-  [mouse, '#f1efe8', 0.74, 2.6, 1],
-  [headset, '#b28a51', 1.06, 3.6, -1],
-  [keycap, '#d94b58', 0.86, 4.5, 1],
-  [medal, '#c9d4d8', 0.95, 5.4, -1],
-  [keycap, '#8b9365', 0.78, 6.1, 1],
-]
-
 export async function startFront(host: HTMLElement, backend: Backend, signal: AbortSignal) {
   const renderer = new WebGPURenderer({
     antialias: true,
@@ -109,15 +64,9 @@ export async function startFront(host: HTMLElement, backend: Backend, signal: Ab
   const rim = new T.DirectionalLight('#9bcaeb', 1.8)
   rim.position.set(4, -1, -3)
   scene.add(new T.HemisphereLight('#dfe9ff', '#0c1014', 1.6), key, rim)
-  const tint = metal('#9bcaeb', 0.26)
+  const tint = metal('#c9d4d8', 0.26)
   const companion = trophy(tint)
   scene.add(companion)
-  const props = PROPS.map(([make, color, radius, angle, direction], index) => {
-    const object = make(metal(color, 0.34))
-    object.visible = false
-    scene.add(object)
-    return { object, radius, angle, direction, index }
-  })
   if (backend === 'webgpu') await renderer.compileAsync(scene, camera).catch(() => {})
   if (signal.aborted) {
     renderer.dispose()
@@ -130,14 +79,13 @@ export async function startFront(host: HTMLElement, backend: Backend, signal: Ab
   const animated = () =>
     !reduced.matches && document.documentElement.dataset.homeEffects !== 'paused'
   const root = document.documentElement
-  const colorTarget = new T.Color('#9bcaeb')
+  const colorTarget = SILVER.clone()
   let spin = 0
   let spinTarget = 0
   let tilt = 0
   let tiltTarget = 0
   let route = 0
-  let current = 'overview'
-  let routeVisible = false
+  let inRoute = false
   let presence = 0
   let drop = 1
   let frame = 0
@@ -147,32 +95,20 @@ export async function startFront(host: HTMLElement, backend: Backend, signal: Ab
   let half = 1
   let aspect = 1
   let unit = 1
-  const zone = () => {
-    const middle = window.innerHeight / 2
-    for (const node of document.body.querySelectorAll<HTMLElement>(
-      '[data-solar-chapter], [data-zone]',
-    )) {
-      const box = node.getBoundingClientRect()
-      if (box.top <= middle && box.bottom > middle)
-        return node.dataset.solarChapter ?? node.dataset.zone ?? 'overview'
-    }
-    return 'clubhouse'
-  }
   const read = () => {
     scrollFrame = 0
     const y = window.scrollY
     spinTarget = y * 0.0042
     tiltTarget = T.MathUtils.clamp((y - lastScroll) * 0.012, -0.5, 0.5)
     lastScroll = y
-    const key = zone()
-    current = key
-    colorTarget.set(ZONES[key] ?? PLANET_COLORS.get(key) ?? '#9bcaeb')
     const section = document.getElementById('route')
-    if (section) {
-      const box = section.getBoundingClientRect()
-      routeVisible = box.top < window.innerHeight && box.bottom > 0
-      route = T.MathUtils.clamp(-box.top / Math.max(1, box.height - window.innerHeight), 0, 1)
-    }
+    const box = section?.getBoundingClientRect()
+    const middle = window.innerHeight / 2
+    inRoute = Boolean(box && box.top <= middle && box.bottom > middle)
+    route = box
+      ? T.MathUtils.clamp(-box.top / Math.max(1, box.height - window.innerHeight), 0, 1)
+      : 0
+    colorTarget.lerpColors(SILVER, GOLD, T.MathUtils.smoothstep(route, 0.55, 0.95))
     invalidate()
   }
   const schedule = () => {
@@ -185,9 +121,7 @@ export async function startFront(host: HTMLElement, backend: Backend, signal: Ab
     const dt = Math.min((now - last) / 1000, 0.05)
     last = now
     const ease = moving ? 1 - Math.exp(-6 * dt) : 1
-    const arrived = root.dataset.homeEntry !== 'intro' || root.dataset.solarArrived === ''
-    const shown =
-      arrived && current !== 'overview' && !(current === 'route' && window.innerWidth < 700) ? 1 : 0
+    const shown = inRoute ? 1 : 0
     presence += (shown - presence) * (moving ? 1 - Math.exp(-4 * dt) : 1)
     drop += (1 - shown - drop) * (moving ? 1 - Math.exp(-2.6 * dt) : 1)
     spin += ((moving ? spinTarget : 0.6) - spin) * ease
@@ -203,24 +137,6 @@ export async function startFront(host: HTMLElement, backend: Backend, signal: Ab
       0,
     )
     companion.rotation.set(0.28 + tilt, spin, tilt * 0.4)
-    const envelope =
-      T.MathUtils.smoothstep(route, 0, 0.08) * (1 - T.MathUtils.smoothstep(route, 0.94, 1))
-    for (const prop of props) {
-      prop.object.visible = moving && routeVisible && envelope > 0.01
-      if (!prop.object.visible) continue
-      const angle = prop.angle + route * Math.PI * 1.6 * prop.direction
-      const depth = Math.sin(angle * 2 + prop.index) * 1.6
-      prop.object.position.set(
-        Math.cos(angle) * prop.radius * half * Math.min(aspect, 1.5),
-        Math.sin(angle) * prop.radius * half * 0.6 * Math.min(1, aspect * 1.2) +
-          half * (aspect < 1 ? 0.14 : 0.06),
-        depth,
-      )
-      prop.object.scale.setScalar(
-        half * 0.24 * Math.min(1, aspect * 1.3) * envelope * (1 + depth * 0.08),
-      )
-      prop.object.rotation.set(route * 5 + prop.index, route * 7 * prop.direction, route * 3)
-    }
     renderer.render(scene, camera)
     const settled =
       Math.abs(spinTarget - spin) < 1e-3 &&
@@ -258,7 +174,7 @@ export async function startFront(host: HTMLElement, backend: Backend, signal: Ab
   const observer = new MutationObserver(invalidate)
   observer.observe(root, {
     attributes: true,
-    attributeFilter: ['data-solar-arrived', 'data-home-effects'],
+    attributeFilter: ['data-home-effects'],
   })
   window.addEventListener('scroll', schedule, { passive: true })
   window.addEventListener('resize', resize)

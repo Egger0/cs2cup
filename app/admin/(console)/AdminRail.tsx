@@ -6,7 +6,6 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import styles from './AdminRail.module.css'
 
 interface RailLink {
-  index: string
   href: string
   label: string
   exact?: boolean
@@ -51,9 +50,6 @@ export function AdminRail({
                   className={styles.link}
                   aria-current={active ? 'page' : undefined}
                 >
-                  <span className={styles.index} aria-hidden="true">
-                    {link.index}
-                  </span>
                   {link.label}
                 </Link>
               )

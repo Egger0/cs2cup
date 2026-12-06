@@ -6,6 +6,7 @@ import { cube, palette } from './terrain'
 const DUST = 18
 const LENGTH = 1.9
 const AXIS = new T.Vector3(1, 0, 0)
+const grain = new T.Object3D()
 const FLAT = new T.Quaternion().setFromAxisAngle(AXIS, -Math.PI / 2)
 
 export function makeComet() {
@@ -28,11 +29,11 @@ export function makeComet() {
   const tail = new T.Mesh(new T.PlaneGeometry(1, 1), material)
   tail.name = 'tail'
   comet.add(head, tail)
-  for (let i = 0; i < DUST; i++) {
-    const dust = cube(0.02, palette.blue, true)
-    dust.name = 'dust'
-    comet.add(dust)
-  }
+  const grain = cube(0.02, palette.blue, true)
+  const dust = new T.InstancedMesh(grain.geometry, grain.material, DUST)
+  dust.name = 'dust'
+  dust.frustumCulled = false
+  comet.add(dust)
   return comet
 }
 
@@ -44,16 +45,17 @@ export function updateComet(comet: T.Object3D, head: T.Vector3, seconds: number)
   tail.position.copy(away).multiplyScalar(LENGTH / 2)
   tail.quaternion.setFromUnitVectors(AXIS, away).multiply(FLAT)
   tail.scale.set(LENGTH, 0.24, 1)
-  let index = 0
-  for (const dust of comet.children) {
-    if (dust.name !== 'dust') continue
+  const dust = comet.getObjectByName('dust') as T.InstancedMesh
+  for (let index = 0; index < DUST; index++) {
     const t = (index / DUST + seconds * 0.11) % 1
-    dust.position
+    grain.position
       .copy(away)
       .multiplyScalar(t * LENGTH)
       .addScaledVector(side, Math.sin(index * 1.7 + seconds * 0.6) * 0.09 * t)
-    dust.position.y = Math.sin(index * 2.3) * 0.03 * t
-    dust.scale.setScalar(1 - t * 0.85)
-    index++
+    grain.position.y = Math.sin(index * 2.3) * 0.03 * t
+    grain.scale.setScalar(1 - t * 0.85)
+    grain.updateMatrix()
+    dust.setMatrixAt(index, grain.matrix)
   }
+  dust.instanceMatrix.needsUpdate = true
 }

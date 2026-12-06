@@ -16,7 +16,7 @@ try {
   const expectedCounts = {
     admin_account: 1,
     club_member: 1,
-    game: 1,
+    game: 3,
     guestbook_message: 1,
     match: 3,
     match_map: 1,
@@ -24,7 +24,7 @@ try {
     player: 20,
     post: 1,
     team: 4,
-    tournament: 2,
+    tournament: 4,
   }
 
   for (const [table, expected] of Object.entries(expectedCounts)) {
