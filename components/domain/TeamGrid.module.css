@@ -49,11 +49,9 @@
 
 .seed {
   color: var(--muted-2);
-  font-family: var(--font-display), sans-serif;
-  font-size: var(--text-display);
+  font-size: var(--text-subhead);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-display);
+  font-weight: var(--weight-medium);
   line-height: 1;
 }
 

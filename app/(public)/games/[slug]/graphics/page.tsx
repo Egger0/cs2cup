@@ -47,12 +47,9 @@ export default async function GraphicsPage({ params }: { params: Promise<{ slug:
             </Empty>
           ) : (
             <div className={styles.presets}>
-              {presets.map((preset, index) => (
+              {presets.map(preset => (
                 <article key={preset.id} className={styles.preset} data-rise>
                   <header className={styles.head}>
-                    <span className={styles.index} aria-hidden="true">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
                     <div className={styles.heading}>
                       <h2>{preset.title}</h2>
                       <p className={styles.facts}>

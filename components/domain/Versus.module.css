@@ -39,11 +39,10 @@
 .tag {
   margin-top: 8px;
   color: var(--ink);
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(1.8rem, 4.4vw, 3.4rem);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-loose);
-  line-height: 0.9;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.1;
 }
 
 .name {
@@ -61,12 +60,10 @@
 }
 
 .score {
-  font-family: var(--font-display), sans-serif;
-  font-weight: var(--weight-heavy);
-  font-size: clamp(2rem, 5vw, 3.6rem);
+  font-weight: var(--weight-light);
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  letter-spacing: var(--tracking-loose);
   white-space: nowrap;
 }
 

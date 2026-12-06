@@ -133,10 +133,10 @@
 
 .price {
   color: var(--space-ink);
-  font:
-    var(--weight-semibold) var(--text-title2) / 1 var(--font-display),
-    sans-serif;
-  letter-spacing: var(--tracking-tight);
+  font-size: var(--text-title3);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+  line-height: 1;
   text-shadow: 0 1px 8px rgb(0 0 0 / 70%);
 }
 
@@ -246,10 +246,8 @@
 .usage b {
   margin-inline-end: 4px;
   color: var(--space-ink);
-  font:
-    var(--weight-semibold) var(--text-body) var(--font-display),
-    sans-serif;
-  letter-spacing: var(--tracking-tight);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
 }
 
 .meta {

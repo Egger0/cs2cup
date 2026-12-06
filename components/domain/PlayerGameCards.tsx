@@ -67,7 +67,7 @@ export function PlayerGameCards({ cards }: { cards: readonly PlayerGameCard[] })
               <h3>{card.name}</h3>
             </header>
             <p className={styles.count}>
-              <strong>{String(card.entries).padStart(2, '0')}</strong>
+              <strong>{card.entries}</strong>
               <span>届校内赛</span>
             </p>
             <div className={styles.emblems} aria-label={`${card.name}勋章`}>

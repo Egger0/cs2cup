@@ -136,9 +136,9 @@
 
 .stat b {
   color: var(--ink);
-  font-family: var(--font-display), sans-serif;
-  font-size: var(--text-display);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-tight);
+  font-size: var(--text-title3);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  letter-spacing: 0;
   line-height: 1;
 }

@@ -9,19 +9,10 @@
 
 .head {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: clamp(14px, 3vw, 32px);
   align-items: start;
   padding-block: clamp(18px, 2.4vw, 26px);
-}
-
-.index {
-  color: var(--accent);
-  font-family: var(--font-display), sans-serif;
-  font-size: var(--text-title1);
-  font-weight: var(--weight-medium);
-  line-height: 1.1;
-  letter-spacing: var(--tracking-display);
 }
 
 .heading h2 {
@@ -93,11 +84,10 @@
 
 @media (max-width: 640px) {
   .head {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .head > :last-child {
-    grid-column: 2;
     justify-self: start;
   }
 }

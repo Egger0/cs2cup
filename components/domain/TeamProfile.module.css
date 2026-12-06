@@ -62,9 +62,8 @@
 
 .recordValue {
   color: var(--ink);
-  font-family: var(--font-display), sans-serif;
-  font-weight: var(--weight-heavy);
-  font-size: var(--text-title1);
+  font-weight: var(--weight-regular);
+  font-size: var(--text-title2);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }

@@ -29,8 +29,8 @@
 }
 
 .result :is(h2, .prizeName) {
-  font-family: var(--font-display), var(--font-body), sans-serif;
-  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+  font-weight: var(--weight-light);
   line-height: 1.08;
 }
 

@@ -18,9 +18,10 @@
 }
 .capacity strong {
   color: var(--ct);
-  font:
-    var(--weight-medium) 3rem/1 var(--font-display),
-    sans-serif;
+  font-size: var(--text-title1);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-light);
+  line-height: 1;
 }
 .capacity p > span {
   color: var(--muted);

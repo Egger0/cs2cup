@@ -50,7 +50,7 @@ export default async function HandbookPage() {
                   />
                 </div>
                 <ul className={styles.list} data-rise="2">
-                  {group.map((document, index) => {
+                  {group.map(document => {
                     const type = document.fileName ? handbookFileType(document.fileName) : null
                     const href = document.url ?? `/handbook/files/${document.id}`
                     return (
@@ -60,9 +60,6 @@ export default async function HandbookPage() {
                           href={href}
                           {...(document.url ? { target: '_blank', rel: 'noreferrer' } : {})}
                         >
-                          <span className={styles.index} aria-hidden="true">
-                            {String(index + 1).padStart(2, '0')}
-                          </span>
                           <span className={styles.copy}>
                             <strong>{document.title}</strong>
                             {document.summary ? <span>{document.summary}</span> : null}
