@@ -86,11 +86,8 @@
 
 .code {
   color: color-mix(in srgb, var(--tone) 70%, #f1efe8);
-  font:
-    var(--weight-bold) var(--text-caption) var(--font-code),
-    monospace;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-medium);
 }
 
 .cardHead h3 {

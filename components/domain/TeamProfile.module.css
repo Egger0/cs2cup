@@ -72,8 +72,6 @@
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-footnote);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
   color: var(--muted-2);
   margin-top: 8px;
 }
@@ -94,8 +92,6 @@
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-footnote);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
   color: var(--t);
 }
 

@@ -112,8 +112,6 @@
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-footnote);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
 }
 
 .rules {
@@ -138,8 +136,6 @@
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
 }
 
 .ruleTitle {
