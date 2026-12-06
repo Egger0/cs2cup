@@ -91,6 +91,9 @@
 }
 
 .roleHolder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   font-family: var(--font-body), sans-serif;
   font-weight: var(--weight-bold);
   font-size: var(--text-headline);

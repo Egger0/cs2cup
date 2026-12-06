@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
-import { ButtonLink } from '@/components/ui'
+import { Avatar, AvatarStack, ButtonLink } from '@/components/ui'
 import { CopyTextButton } from '@/components/ui/CopyTextButton'
+import { MastheadFeature } from '@/components/domain/MastheadFeature'
 import { PostList } from '@/components/domain/PostList'
 import { PageMasthead, SectionHead, StatRow } from '@/components/domain/Sections'
 import {
@@ -40,7 +41,23 @@ export default async function ClubPage() {
 
   return (
     <>
-      <PageMasthead title={<span className={styles.clubTitle}>{setting.clubName}</span>} />
+      <PageMasthead
+        title={<span className={styles.clubTitle}>{setting.clubName}</span>}
+        lede="宁理杯的主办方，也是校园里找队友的地方。"
+        feature={
+          members.length ? (
+            <MastheadFeature
+              kicker="核心团队"
+              title={members.map(member => member.name).join('、')}
+              href="#join"
+              action="加入我们"
+            >
+              <AvatarStack names={members.map(member => member.name)} />
+              <span>解说、导播、摄影、设计和赛事运营都还缺人。</span>
+            </MastheadFeature>
+          ) : null
+        }
+      />
       <section className="section">
         <div className="wrap">
           <div data-rise="2">
@@ -138,7 +155,10 @@ export default async function ClubPage() {
                 {members.map(member => (
                   <article key={member.id} className={styles.role}>
                     <div className={styles.roleName}>{member.role}</div>
-                    <div className={styles.roleHolder}>{member.name}</div>
+                    <div className={styles.roleHolder}>
+                      <Avatar name={member.name} size={40} />
+                      {member.name}
+                    </div>
                     {member.intro ? <p className={styles.roleIntro}>{member.intro}</p> : null}
                   </article>
                 ))}
