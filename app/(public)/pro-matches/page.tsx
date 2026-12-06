@@ -2,9 +2,11 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PageMasthead } from '@/components/domain/Sections'
 import { cloudflareBindings } from '@/lib/cloudflare-bindings'
+import { listCs2News } from '@/lib/cs2-news'
 import { formatSiteCompactDateTime, formatSiteTime, siteDayKey } from '@/lib/datetime'
 import { proEventLabel, proStageLabel } from '@/lib/pro-fixture-labels'
 import { listProFixtures, proTeamLogoHref, type ProFixture } from '@/lib/pro-fixtures'
+import { OfficialNews } from './OfficialNews'
 import RefreshScores from './RefreshScores'
 import TeamLogo from './TeamLogo'
 import styles from './pro-matches.module.css'
@@ -79,8 +81,10 @@ export default async function ProMatchesPage({
     view?: string | string[]
   }>
 }) {
-  const [{ fixtures: allFixtures, syncedAt }, query] = await Promise.all([
-    listProFixtures(cloudflareBindings().db),
+  const database = cloudflareBindings().db
+  const [{ fixtures: allFixtures, syncedAt }, news, query] = await Promise.all([
+    listProFixtures(database),
+    listCs2News(database, { limit: 3, days: 14 }).catch(() => []),
     searchParams,
   ])
   const view = query.view === 'results' || query.view === 'live' ? query.view : 'schedule'
@@ -123,11 +127,12 @@ export default async function ProMatchesPage({
     <>
       <PageMasthead
         title="CS2 职业赛程"
-        lede="S 级赛事的赛程与大比分，时间均为北京时间。"
+        lede="S 级赛事的赛程、大比分和官方更新，时间均为北京时间。"
         density="compact"
       />
       <div className={`wrap ${styles.shell}`}>
         <RefreshScores />
+        {view === 'schedule' && !date && !selected ? <OfficialNews news={news} /> : null}
         <nav className={styles.views} aria-label="按比赛状态查看">
           <Link href="/pro-matches/picks">星尘竞猜</Link>
           <Link
