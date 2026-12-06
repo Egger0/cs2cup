@@ -144,7 +144,6 @@
 
 .readout b {
   color: #ffd166;
-  font-family: var(--space-serif);
   font-size: 44px;
   line-height: 1;
   font-variant-numeric: tabular-nums;

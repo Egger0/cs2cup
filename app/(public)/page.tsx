@@ -1,5 +1,4 @@
 import type { Viewport } from 'next'
-import { preload } from 'react-dom'
 import { HomeBackdrop } from '@/components/home/HomeBackdrop'
 import { HomeHero } from '@/components/home/HomeHero'
 import { HomeHub } from '@/components/home/HomeHub'
@@ -52,11 +51,6 @@ function upcomingMatches(
 }
 
 export default async function HomePage() {
-  preload('/fonts/noto-serif-sc-display.woff2', {
-    as: 'font',
-    type: 'font/woff2',
-    crossOrigin: 'anonymous',
-  })
   const [tournament, posts, games, tournaments, photos] = await Promise.all([
     safely(getCurrentTournament, null),
     safely(() => listPosts(3, 'latest'), []),

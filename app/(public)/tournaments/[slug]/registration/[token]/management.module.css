@@ -23,9 +23,8 @@
 }
 
 .statusPanel h2 {
-  font-family: var(--space-serif);
   font-size: clamp(1.75rem, 3.6vw, 2.5rem);
-  font-weight: var(--weight-heavy);
+  font-weight: var(--weight-light);
   line-height: 1.15;
 }
 

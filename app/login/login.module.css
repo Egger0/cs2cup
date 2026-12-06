@@ -121,10 +121,9 @@
 
 .hero h1 {
   max-width: 16ch;
-  font-family: var(--space-serif);
   font-size: clamp(2.125rem, 3.5vw, 3rem);
-  font-weight: var(--weight-heavy);
-  letter-spacing: var(--tracking-tighter);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-tight);
   line-height: 1.12;
   text-shadow: 0 12px 60px rgb(0 0 0 / 55%);
 }
