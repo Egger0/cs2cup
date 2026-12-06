@@ -12,8 +12,8 @@
   --line: light-dark(rgba(23, 24, 23, 0.15), rgba(241, 239, 232, 0.16));
   --line-strong: light-dark(#aaa69b, rgba(241, 239, 232, 0.32));
   --ink: light-dark(#171817, #f1efe8);
-  --muted: light-dark(#5f605a, #c0c1ba);
-  --muted-2: light-dark(#62645d, #b0b2ac);
+  --muted: light-dark(#53544e, #c0c1ba);
+  --muted-2: light-dark(#5a5b54, #b0b2ac);
   --ct: light-dark(#0b4d87, #8fc8ef);
   --ct-dim: light-dark(rgba(11, 77, 135, 0.1), rgba(143, 200, 239, 0.12));
   --t: var(--ct);
@@ -72,8 +72,8 @@
   --line: rgba(23, 24, 23, 0.15);
   --line-strong: #aaa69b;
   --ink: #171817;
-  --muted: #5f605a;
-  --muted-2: #62645d;
+  --muted: #53544e;
+  --muted-2: #5a5b54;
   --ct: #0b4d87;
   --ct-dim: rgba(11, 77, 135, 0.1);
   --t: var(--ct);

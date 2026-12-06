@@ -62,7 +62,7 @@
   max-width: 62ch;
   margin-top: 6px;
   color: var(--muted);
-  font-size: var(--text-subhead);
+  font-size: var(--text-callout);
   line-height: 1.6;
 }
 

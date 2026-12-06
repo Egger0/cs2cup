@@ -52,7 +52,7 @@
   display: block;
   margin-top: 6px;
   color: var(--muted);
-  font-size: var(--text-footnote);
+  font-size: var(--text-subhead);
 }
 
 .state {
