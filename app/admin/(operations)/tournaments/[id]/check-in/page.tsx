@@ -7,7 +7,7 @@ import {
   ParticipantSignOut,
   PrivateSessionActionForm,
   PrivateSessionBoundary,
-} from '@/app/me/ParticipantSessionBoundary'
+} from '@/app/(public)/me/ParticipantSessionBoundary'
 import { staffSessionRemainingMs, TournamentStaffAccessError } from '@/lib/auth'
 import { participantStaffCheckInPath } from '@/lib/participant-return'
 import { getTournamentCheckInDesk } from '@/lib/queries/staff-check-in'

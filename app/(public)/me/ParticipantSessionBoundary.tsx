@@ -19,8 +19,6 @@ import {
 } from '@/lib/participant-session-events'
 import { PARTICIPANT_SIGNED_OUT_LOGIN_PATH } from '@/lib/passkey-login-recovery'
 import { safeParticipantReturnPath } from '@/lib/participant-return'
-
-import pageStyles from './me.module.css'
 import styles from './session-boundary.module.css'
 
 const MAX_TIMER_DELAY = 2_147_000_000
@@ -261,7 +259,7 @@ export function PrivateSessionBoundary({
   if (mode !== 'open') {
     const failed = mode === 'sign-out-error'
     return (
-      <main id="main" className={pageStyles.page}>
+      <div className="wrap">
         <section
           className={styles.safeShell}
           role={failed ? 'alert' : 'status'}
@@ -283,7 +281,7 @@ export function PrivateSessionBoundary({
             </div>
           ) : null}
         </section>
-      </main>
+      </div>
     )
   }
 
