@@ -34,15 +34,8 @@
   cursor: pointer;
 }
 
-.form button {
-  min-height: 44px;
-  padding-inline: 24px;
-  color: var(--button-ink);
-  background: var(--ct);
-  border: 0;
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-  font-weight: var(--weight-semibold);
+.form > button {
+  flex: none;
 }
 
 .output {
@@ -120,10 +113,6 @@
 @media (max-width: 580px) {
   .form {
     padding-left: 16px;
-  }
-
-  .form button {
-    padding-inline: 18px;
   }
 
   .hit {

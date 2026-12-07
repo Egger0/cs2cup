@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { formatSiteCompactDateTime } from '@/lib/datetime'
 import { FollowTournament } from '@/components/discovery/FollowTournament'
 import { ShareButton } from '@/components/share/ShareButton'
+import { GlassFill } from '@/components/ui/GlassFill'
 import { Icon } from '@/components/ui/Icon'
 import type { PublicShare } from '@/lib/share-poster'
 import styles from './TournamentHeader.module.css'
@@ -62,7 +63,8 @@ export function TournamentHeader({
     <>
       <FollowTournament id={tournamentId} title={share.title} />
       <ShareButton share={share}>分享赛事</ShareButton>
-      <a href={`${base}/calendar.ics`} download>
+      <a href={`${base}/calendar.ics`} download data-glass-host="">
+        <GlassFill material="clear" />
         <Icon name="calendar" size={16} />
         加入日历
       </a>
@@ -102,7 +104,8 @@ export function TournamentHeader({
 
               <div className={styles.controls}>
                 {onRegisterPage ? null : (
-                  <Link href={primaryAction.href} className={styles.primary}>
+                  <Link href={primaryAction.href} className={styles.primary} data-glass-host="">
+                    <GlassFill />
                     {primaryAction.label} <Icon name="arrow" size={16} />
                   </Link>
                 )}

@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/Icon'
 import { HomeMotionControl } from './HomeMotionControl'
 import { HomeSignalChip } from './HomeSignalChip'
 import styles from './HomeHero.module.css'
+import { GlassFill } from '@/components/ui/GlassFill'
 
 const ENTRY = `try{var d=document.documentElement,n=performance.getEntriesByType('navigation')[0],i=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(n&&n.type==='back_forward');d.dataset.homeEntry=i?'intro':'instant';if(i)setTimeout(function(){if(!('solarSteering' in d.dataset))d.dataset.solarLate=''},1500);history.scrollRestoration=i?'manual':'auto'}catch(e){document.documentElement.dataset.homeEntry='instant'}`
 
@@ -32,7 +33,8 @@ export function HomeHero({
           </h1>
           <p className={styles.tagline}>在宁理，为热爱上场。</p>
           <div className={styles.actions}>
-            <Link href="/tournaments" className={styles.primary}>
+            <Link href="/tournaments" className={styles.primary} data-glass-host="">
+              <GlassFill />
               浏览全部赛事 <Icon name="arrow" size={16} />
             </Link>
             <Link href="/about#join" className={styles.secondary}>

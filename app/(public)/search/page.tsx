@@ -1,6 +1,6 @@
 import Form from 'next/form'
 import Link from 'next/link'
-import { ButtonLink, Empty } from '@/components/ui'
+import { Button, ButtonLink, Empty } from '@/components/ui'
 import { Icon } from '@/components/ui/Icon'
 import { PageMasthead } from '@/components/domain/Sections'
 import { safely, search } from '@/lib/queries/public'
@@ -46,7 +46,9 @@ export default async function SearchPage({
               placeholder="宁理杯、战队名或 M4A1"
               aria-label="搜索内容"
             />
-            <button type="submit">搜索</button>
+            <Button type="submit" variant="primary">
+              搜索
+            </Button>
           </Form>
 
           {query ? (
