@@ -30,6 +30,7 @@ const PAGES = [
 ]
 
 const browser = await chromium.launch()
+const gpuBrowser = await chromium.launch({ args: ['--enable-gpu', '--ignore-gpu-blocklist'] })
 const rows = []
 let failed = 0
 
@@ -204,6 +205,62 @@ if (inShard(1)) {
   await ctx.close()
 }
 
+const GLASS_LONG_FRAME_MS = 50
+const GLASS_LONG_FRAMES = 3
+
+if (inShard(1)) {
+  const ctx = await gpuBrowser.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block' })
+  const guard = await installLoopbackRequestGuard(ctx)
+  const page = await ctx.newPage()
+  const cdp = await ctx.newCDPSession(page)
+  await page.goto(BASE + '/tournaments', { waitUntil: 'networkidle' })
+  const bar = page.getByRole('navigation', { name: '底部导航' })
+  const renderer = await page.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl2')
+    const info = gl?.getExtension('WEBGL_debug_renderer_info')
+    return info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : 'none'
+  })
+  const hardware = !/swiftshader|llvmpipe|softpipe|software|^none$/i.test(renderer)
+  if (hardware) await bar.locator('canvas').waitFor({ state: 'attached' })
+  const drawn = (await bar.locator('canvas').count()) > 0
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+  const gesture = async () => {
+    await page.evaluate(() => {
+      window.__frames = []
+      let last = performance.now()
+      const tick = now => {
+        window.__frames.push(now - last)
+        last = now
+        if (window.__frames.length < 120) requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    })
+    const tab = await bar.getByRole('tab', { selected: true }).boundingBox()
+    const other = await bar.getByRole('tab', { selected: false }).first().boundingBox()
+    await page.mouse.move(tab.x + tab.width / 2, tab.y + tab.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(other.x + other.width / 2, other.y + other.height / 2, { steps: 30 })
+    await page.mouse.move(tab.x + tab.width / 2, tab.y + tab.height / 2, { steps: 30 })
+    await page.mouse.up()
+    await page.waitForFunction(() => window.__frames.length >= 120, null, { timeout: 15_000 })
+    return page.evaluate(() => window.__frames.slice(1))
+  }
+  const frames = await gesture()
+  const long = frames.filter(ms => ms > GLASS_LONG_FRAME_MS).length
+  const worst = Math.round(Math.max(...frames))
+  const stayed = new URL(page.url()).pathname === '/tournaments'
+  const janky = long > GLASS_LONG_FRAMES || !stayed || drawn !== hardware
+  if (janky) failed += 1
+  rows.push({ path: 'glass' })
+  console.log(
+    `${janky ? 'FAIL' : 'PASS'}  ${'tab bar glass'.padEnd(32)} ${long} frames over ` +
+      `${GLASS_LONG_FRAME_MS}ms of ${frames.length}, worst ${worst}ms (4x CPU, budget ${GLASS_LONG_FRAMES}, ` +
+      `${drawn ? 'glass' : 'CSS fallback'} on ${hardware ? 'GPU' : 'software renderer'})`,
+  )
+  guard.assertSafe()
+  await ctx.close()
+}
+
 console.log(
   `\nBudget: total ${BUDGET.transferKb}KB · JS ${BUDGET.jsKb}KB · images ${BUDGET.imageKb}KB · ` +
     `fonts ${BUDGET.fontKb}KB · LCP ${BUDGET.lcpMs}ms · CLS ${BUDGET.clsScore} · requests ${BUDGET.requests}`,
@@ -214,4 +271,5 @@ console.log(
 )
 console.log(`${rows.length - failed}/${rows.length} pages within budget`)
 await browser.close()
+await gpuBrowser.close()
 if (failed) process.exit(1)

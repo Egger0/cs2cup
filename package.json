@@ -8,9 +8,9 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "predev": "node scripts/generate-static-images.mjs",
+    "predev": "node scripts/generate-static-images.mjs && npm run vendor:types",
     "dev": "npm run db:local:migrate && next dev",
-    "prebuild": "node scripts/generate-static-images.mjs",
+    "prebuild": "node scripts/generate-static-images.mjs && npm run vendor:types",
     "build": "next build --webpack",
     "cf:build": "opennextjs-cloudflare build",
     "cf:release": "npm run cf:build && npm run cf:size",
@@ -22,7 +22,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit",
+    "typecheck": "next typegen && npm run vendor:types && tsc --noEmit",
     "test:seeding": "node --experimental-strip-types scripts/seeding-test.mjs",
     "test:schedule": "node --experimental-strip-types scripts/schedule-test.mjs",
     "test:icalendar": "node --experimental-strip-types scripts/icalendar-test.mjs && node --experimental-strip-types scripts/tournament-calendar-test.mjs",
@@ -124,13 +124,18 @@
     "test:role-management": "node --conditions=react-server --experimental-strip-types scripts/identity-role-management-test.mjs",
     "test:rule-links": "node --experimental-strip-types scripts/rule-link-test.mjs",
     "test:android-signing": "node --experimental-strip-types scripts/android-signing-test.mjs",
-    "test:design-tokens": "node scripts/design-token-test.mjs"
+    "test:design-tokens": "node scripts/design-token-test.mjs",
+    "test:vendor-integrity": "node scripts/vendor-integrity-test.mjs",
+    "vendor:types": "tsc -p vendor"
   },
   "dependencies": {
     "@fontsource-variable/big-shoulders": "5.3.0",
     "@fontsource-variable/jetbrains-mono": "5.3.0",
     "@simplewebauthn/browser": "14.0.0",
     "@simplewebauthn/server": "14.0.0",
+    "@ui-sdk/core": "0.1.0-beta.24",
+    "@ui-sdk/react": "0.1.0-beta.24",
+    "@vendor/liquid-glass": "0.0.0",
     "google-auth-library": "11.3.4",
     "next": "16.3.8",
     "qrcode": "1.5.4",
@@ -142,6 +147,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
     "@opennextjs/cloudflare": "^1.20.4",
+    "@tailwindcss/postcss": "4.3.5",
     "@types/node": "24.13.3",
     "@types/qrcode": "1.5.6",
     "@types/react": "19.2.18",
@@ -152,6 +158,7 @@
     "playwright": "^1.62.1",
     "prettier": "3.8.1",
     "sharp": "0.35.5",
+    "tailwindcss": "4.3.5",
     "typescript": "^6.0.3",
     "wrangler": "^4.127.0"
   },
@@ -160,5 +167,8 @@
     "@next/eslint-plugin-next": {
       "fast-glob": "npm:tinyglobby@0.2.17"
     }
-  }
+  },
+  "workspaces": [
+    "vendor"
+  ]
 }

@@ -11,6 +11,7 @@ const { stdout } = await promisify(execFile)('git', [
   '-z',
   '*.css',
   ':!public/**',
+  ':!vendor/**',
 ])
 
 const rules = [

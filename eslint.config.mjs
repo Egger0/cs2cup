@@ -12,6 +12,7 @@ const config = [
       'dist/**',
       'migration-output/**',
       'public/**',
+      'vendor/**',
     ],
   },
   ...coreWebVitals,

@@ -40,7 +40,7 @@ function scriptComments(source, kind) {
 const violations = []
 const { stdout } = await run(
   'git',
-  ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
+  ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', '.', ':!vendor/**'],
   { encoding: 'utf8' },
 )
 for (const path of stdout.split('\0').filter(Boolean)) {

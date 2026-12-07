@@ -1,12 +1,23 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import type { CSSProperties } from 'react'
 import { usePathname } from 'next/navigation'
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react'
 import { Icon } from '@/components/ui/Icon'
 import { ACCOUNT_PREFIXES, isCurrentPath } from '@/lib/site-navigation'
 import styles from './TabBar.module.css'
 import { UnreadBadge } from './UnreadBadge'
+
+const GlassLens = dynamic(
+  async () => {
+    const { hasHardwareGlass } = await import('@/lib/hardware-glass')
+    if (!hasHardwareGlass()) return () => null
+    return (await import('@vendor/liquid-glass/glass-lens')).GlassLens
+  },
+  { ssr: false },
+)
+const COMPACT = '(max-width: 960px)'
 
 const TABS = [
   { href: '/', label: '首页', icon: 'home' },
@@ -24,40 +35,36 @@ export function TabBar({
   onMore: (button: HTMLButtonElement) => void
 }) {
   const pathname = usePathname()
+  const compact = useMatchMedia(COMPACT)
   const signedIn = accountHref !== '/login'
   const onAccount = signedIn && ACCOUNT_PREFIXES.some(prefix => isCurrentPath(pathname, prefix))
   const onGames = !signedIn && isCurrentPath(pathname, '/games')
-  const current = (href: string) => (isCurrentPath(pathname, href) ? 'page' : undefined)
-  const found = TABS.findIndex(tab => isCurrentPath(pathname, tab.href))
-  const onMoreRoute = found < 0 && !onAccount && !onGames
-  const index = onAccount || onGames ? TABS.length : onMoreRoute ? TABS.length + 1 : found
+  const accountTab = signedIn
+    ? { href: accountHref, label: '我的', icon: 'user' as const, current: onAccount }
+    : { href: '/games', label: '项目', icon: 'grid' as const, current: onGames }
+  const tabs = [
+    ...TABS.map(tab => ({ ...tab, current: isCurrentPath(pathname, tab.href) })),
+    accountTab,
+  ]
+  const selected = tabs.find(tab => tab.current)?.href ?? null
+  const onMoreRoute = selected === null
   return (
     <nav
       className={styles.bar}
       onClick={() => navigator.vibrate?.(8)}
       aria-label="底部导航"
       hidden={hidden}
-      style={{ '--count': TABS.length + 2, '--index': Math.max(index, 0) } as CSSProperties}
+      data-glass-host=""
     >
-      <span className={styles.lens} data-visible={index >= 0 || undefined} aria-hidden="true" />
-      {TABS.map(tab => (
-        <Link key={tab.href} href={tab.href} aria-current={current(tab.href)}>
-          <Icon name={tab.icon} size={22} />
-          <span>{tab.label}</span>
-        </Link>
-      ))}
-      {signedIn ? (
-        <Link href={accountHref} aria-current={onAccount ? 'page' : undefined}>
-          <Icon name="user" size={22} />
-          <span>我的</span>
-          <UnreadBadge enabled={accountHref === '/me'} />
-        </Link>
-      ) : (
-        <Link href="/games" aria-current={onGames ? 'page' : undefined}>
-          <Icon name="grid" size={22} />
-          <span>项目</span>
-        </Link>
-      )}
+      {compact ? <GlassLens value={selected} /> : null}
+      <div className={styles.tabs} role="tablist" aria-label="底部导航">
+        {tabs.map(tab => (
+          <Tab key={tab.href} href={tab.href} current={tab.current} icon={tab.icon}>
+            {tab.label}
+            {tab.href === '/me' ? <UnreadBadge enabled /> : null}
+          </Tab>
+        ))}
+      </div>
       <button
         type="button"
         aria-haspopup="dialog"
@@ -65,8 +72,45 @@ export function TabBar({
         onClick={event => onMore(event.currentTarget)}
       >
         <Icon name="more" size={22} />
-        <span>更多</span>
+        <span className={styles.label}>更多</span>
       </button>
     </nav>
   )
+}
+
+function Tab({
+  href,
+  current,
+  icon,
+  children,
+}: {
+  href: string
+  current: boolean
+  icon: ComponentProps<typeof Icon>['name']
+  children: ReactNode
+}) {
+  return (
+    <Link
+      href={href}
+      role="tab"
+      aria-selected={current}
+      aria-current={current ? 'page' : undefined}
+    >
+      {current ? <span className={styles.highlight} data-glass-highlight="" aria-hidden /> : null}
+      <Icon name={icon} size={22} />
+      <span className={styles.label}>{children}</span>
+    </Link>
+  )
+}
+
+function useMatchMedia(query: string) {
+  const [matches, setMatches] = useState(false)
+  useEffect(() => {
+    const media = matchMedia(query)
+    const update = () => setMatches(media.matches)
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [query])
+  return matches
 }
