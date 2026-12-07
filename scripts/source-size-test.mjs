@@ -10,7 +10,7 @@ const execFileAsync = promisify(execFile)
 async function sourceFiles() {
   const { stdout } = await execFileAsync(
     'git',
-    ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
+    ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', '.', ':!vendor/**'],
     { encoding: 'utf8' },
   )
   return stdout
