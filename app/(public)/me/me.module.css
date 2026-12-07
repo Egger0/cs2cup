@@ -4,7 +4,6 @@
 }
 
 .notice {
-  margin-bottom: 24px;
   padding: 14px 18px;
   border-left: 3px solid var(--accent);
   background: var(--accent-dim);

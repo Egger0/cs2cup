@@ -19,7 +19,6 @@
 }
 
 .inbox {
-  margin-bottom: clamp(24px, 4vw, 40px);
   border-top: 3px solid var(--honour);
 }
 
@@ -291,10 +290,6 @@
 .cardFoot {
   padding-block: 12px;
   border-top: 1px solid var(--line);
-}
-
-.create {
-  margin-top: clamp(24px, 4vw, 40px);
 }
 
 .success,
