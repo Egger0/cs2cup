@@ -26,3 +26,4 @@ public/photos/
 output/playwright/
 AGENTS.md
 CLAUDE.md
+/vendor/types/

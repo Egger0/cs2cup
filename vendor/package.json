@@ -1,0 +1,17 @@
+{
+  "name": "@vendor/liquid-glass",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./controls/*": {
+      "types": "./types/controls/*.d.ts",
+      "default": "./liquid-glass/controls/*.tsx"
+    },
+    "./*": {
+      "types": "./types/*.d.ts",
+      "default": "./liquid-glass/*.tsx"
+    }
+  }
+}
