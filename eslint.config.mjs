@@ -30,14 +30,14 @@ const config = [
   {
     files: [
       'app/admin/**/check-in/page.tsx',
-      'app/me/ParticipantSessionBoundary.tsx',
-      'app/me/page.tsx',
+      'app/(public)/me/ParticipantSessionBoundary.tsx',
+
       'components/layout/SiteHeaderEntry.tsx',
     ],
     rules: { '@next/next/no-html-link-for-pages': 'off' },
   },
   {
-    files: ['app/me/ParticipantSessionBoundary.tsx'],
+    files: ['app/(public)/me/ParticipantSessionBoundary.tsx'],
     rules: { 'react-hooks/set-state-in-effect': 'off' },
   },
   {

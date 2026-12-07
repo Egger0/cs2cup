@@ -106,6 +106,7 @@ try {
   ]
   const writing = [
     'scripts/discovery-browser.mjs',
+    'scripts/navigation-browser.mjs',
     'scripts/frontend-browser.mjs',
     'scripts/auth-feedback-browser.mjs',
     'scripts/identity-signup-browser.mjs',

@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { formatSiteDateTime } from '@/lib/datetime'
 import type { ParticipantNextMatch } from '@/lib/queries/participant-next-match'
@@ -172,7 +173,7 @@ export function NextMatchBrief({
             {nextMatch.match.roundLabel} · BO{nextMatch.match.bestOf}
           </span>
         </p>
-        <a href={matchHref}>查看对局详情</a>
+        <Link href={matchHref}>查看对局详情</Link>
       </footer>
     </section>
   )

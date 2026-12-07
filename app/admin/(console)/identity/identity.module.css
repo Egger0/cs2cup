@@ -85,7 +85,7 @@
 }
 
 .card[data-overdue='true'] {
-  border-left: 3px solid #b28400;
+  border-left: 3px solid var(--honour);
 }
 
 .card > header {
@@ -100,7 +100,7 @@
 }
 
 .card[data-overdue='true'] header p {
-  color: #b28400;
+  color: var(--honour);
 }
 
 .card h2 {

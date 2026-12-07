@@ -1,3 +1,4 @@
+import Form from 'next/form'
 import Link from 'next/link'
 import { ButtonLink, Empty } from '@/components/ui'
 import { Icon } from '@/components/ui/Icon'
@@ -36,7 +37,7 @@ export default async function SearchPage({
       />
       <section className="section">
         <div className="wrap">
-          <form className={styles.form} action="/search" role="search">
+          <Form className={styles.form} action="/search" role="search">
             <Icon name="search" size={20} />
             <input
               type="search"
@@ -46,7 +47,7 @@ export default async function SearchPage({
               aria-label="搜索内容"
             />
             <button type="submit">搜索</button>
-          </form>
+          </Form>
 
           {query ? (
             <div className={styles.output}>

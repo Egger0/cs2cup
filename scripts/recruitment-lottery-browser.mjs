@@ -108,7 +108,7 @@ try {
     { times: 1 },
   )
   await draw.click()
-  await member.page.getByRole('alert').waitFor()
+  await member.page.getByRole('alert').getByText('网络不稳，请再抽一次。').waitFor()
   await draw.waitFor()
   assert.equal(
     await member.page.getByRole('heading', { name: '这一局掉线了' }).count(),
