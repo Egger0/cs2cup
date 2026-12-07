@@ -10,10 +10,12 @@ import styles from './TabBar.module.css'
 import { UnreadBadge } from './UnreadBadge'
 
 const GlassLens = dynamic(
-  () => import('@vendor/liquid-glass/glass-lens').then(module => module.GlassLens),
-  {
-    ssr: false,
+  async () => {
+    const { hasHardwareGlass } = await import('@/lib/hardware-glass')
+    if (!hasHardwareGlass()) return () => null
+    return (await import('@vendor/liquid-glass/glass-lens')).GlassLens
   },
+  { ssr: false },
 )
 const COMPACT = '(max-width: 960px)'
 

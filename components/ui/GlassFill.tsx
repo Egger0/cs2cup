@@ -1,10 +1,13 @@
 'use client'
 
-import { lazy, Suspense, useEffect, useRef, useSyncExternalStore } from 'react'
+import type { GlassLayerProps } from '@vendor/liquid-glass/glass-layer'
+import { lazy, Suspense, useEffect, useRef, useSyncExternalStore, type ComponentType } from 'react'
 
-const GlassLayer = lazy(() =>
-  import('@vendor/liquid-glass/glass-layer').then(module => ({ default: module.GlassLayer })),
-)
+const GlassLayer = lazy(async (): Promise<{ default: ComponentType<GlassLayerProps> }> => {
+  const { hasHardwareGlass } = await import('@/lib/hardware-glass')
+  if (!hasHardwareGlass()) return { default: () => null }
+  return { default: (await import('@vendor/liquid-glass/glass-layer')).GlassLayer }
+})
 
 const INTENT = ['pointerenter', 'pointerdown', 'focusin'] as const
 const listeners = new Set<() => void>()

@@ -215,7 +215,14 @@ if (inShard(1)) {
   const cdp = await ctx.newCDPSession(page)
   await page.goto(BASE + '/tournaments', { waitUntil: 'networkidle' })
   const bar = page.getByRole('navigation', { name: '底部导航' })
-  await bar.locator('canvas').waitFor({ state: 'attached' })
+  const renderer = await page.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl2')
+    const info = gl?.getExtension('WEBGL_debug_renderer_info')
+    return info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : 'none'
+  })
+  const hardware = !/swiftshader|llvmpipe|softpipe|software|^none$/i.test(renderer)
+  if (hardware) await bar.locator('canvas').waitFor({ state: 'attached' })
+  const drawn = (await bar.locator('canvas').count()) > 0
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
   const gesture = async () => {
     await page.evaluate(() => {
@@ -242,12 +249,13 @@ if (inShard(1)) {
   const long = frames.filter(ms => ms > GLASS_LONG_FRAME_MS).length
   const worst = Math.round(Math.max(...frames))
   const stayed = new URL(page.url()).pathname === '/tournaments'
-  const janky = long > GLASS_LONG_FRAMES || !stayed
+  const janky = long > GLASS_LONG_FRAMES || !stayed || drawn !== hardware
   if (janky) failed += 1
   rows.push({ path: 'glass' })
   console.log(
     `${janky ? 'FAIL' : 'PASS'}  ${'tab bar glass'.padEnd(32)} ${long} frames over ` +
-      `${GLASS_LONG_FRAME_MS}ms of ${frames.length}, worst ${worst}ms (4x CPU, budget ${GLASS_LONG_FRAMES})`,
+      `${GLASS_LONG_FRAME_MS}ms of ${frames.length}, worst ${worst}ms (4x CPU, budget ${GLASS_LONG_FRAMES}, ` +
+      `${drawn ? 'glass' : 'CSS fallback'} on ${hardware ? 'GPU' : 'software renderer'})`,
   )
   guard.assertSafe()
   await ctx.close()
