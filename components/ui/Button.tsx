@@ -1,6 +1,7 @@
 import Link, { type LinkProps } from 'next/link'
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, Ref } from 'react'
 import styles from './Button.module.css'
+import { GlassFill } from './GlassFill'
 
 type ButtonVariant = 'primary' | 'ghost' | 'danger'
 type ButtonSize = 'md' | 'mini'
@@ -23,16 +24,42 @@ function buttonClasses(variant: ButtonVariant, size: ButtonSize, className?: str
     .join(' ')
 }
 
-export function Button({ variant = 'ghost', size = 'md', className, ...props }: ButtonProps) {
-  const classes = buttonClasses(variant, size, className)
-  return <button className={classes} {...props} />
+export function Button({
+  variant = 'ghost',
+  size = 'md',
+  className,
+  children,
+  ...props
+}: ButtonProps) {
+  const glass = variant === 'primary'
+  return (
+    <button
+      className={buttonClasses(variant, size, className)}
+      data-glass-host={glass ? '' : undefined}
+      {...props}
+    >
+      {glass ? <GlassFill disabled={props.disabled} /> : null}
+      {children}
+    </button>
+  )
 }
 
 export function ButtonLink({
   variant = 'ghost',
   size = 'md',
   className,
+  children,
   ...props
 }: ButtonLinkProps) {
-  return <Link className={buttonClasses(variant, size, className)} {...props} />
+  const glass = variant === 'primary'
+  return (
+    <Link
+      className={buttonClasses(variant, size, className)}
+      data-glass-host={glass ? '' : undefined}
+      {...props}
+    >
+      {glass ? <GlassFill /> : null}
+      {children}
+    </Link>
+  )
 }
