@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRef } from 'react'
-import { ConfirmButton } from '@/components/ui'
+import { Button, ConfirmButton } from '@/components/ui'
 import { formatSiteDateTime } from '@/lib/datetime'
 import type { SquadTournament } from '@/lib/squad-registration'
 import type { Squad } from '@/lib/squads'
@@ -129,9 +129,9 @@ export function SquadCard({
               placeholder="对方的用户名或公开主页地址"
             />
           </label>
-          <button type="submit" className={styles.primaryButton} disabled={pending}>
+          <Button type="submit" variant="primary" disabled={pending}>
             发出邀请
-          </button>
+          </Button>
         </form>
       ) : null}
 
@@ -208,9 +208,9 @@ export function SquadCard({
                       aria-label="学院"
                       placeholder="学院（选填）"
                     />
-                    <button type="submit" className={styles.primaryButton} disabled={pending}>
+                    <Button type="submit" variant="primary" disabled={pending}>
                       提交报名
-                    </button>
+                    </Button>
                   </form>
                 ) : (
                   <small>{full ? '由队长提交报名' : '名单填满后可报名'}</small>

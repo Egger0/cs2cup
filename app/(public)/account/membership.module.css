@@ -149,7 +149,6 @@
   outline: 1px solid var(--accent);
 }
 
-.form button,
 .pendingActions button {
   min-height: 44px;
   padding: 10px 20px;
@@ -166,16 +165,12 @@
     color 0.2s ease;
 }
 
-.form button {
+.form > button {
   justify-self: start;
   margin-top: 4px;
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--button-ink);
 }
 
 @media (hover: hover) {
-  .form button:hover:not(:disabled),
   .pendingActions button:hover:not(:disabled) {
     border-color: var(--ink);
     background: var(--ink);
@@ -183,7 +178,6 @@
   }
 }
 
-.form button:disabled,
 .pendingActions button:disabled {
   opacity: 0.55;
   cursor: wait;
@@ -241,7 +235,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .form button,
   .pendingActions button {
     transition: none;
   }

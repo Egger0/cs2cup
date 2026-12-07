@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import { formatSiteNumericDateTime } from '@/lib/datetime'
 import styles from './security.module.css'
+import { Button } from '@/components/ui'
 
 interface PasskeySummary {
   credentialId: string
@@ -205,8 +206,9 @@ export function PasskeyManager() {
                 onChange={event => setLabel(event.currentTarget.value)}
               />
             </label>
-            <button
+            <Button
               type="button"
+              variant="primary"
               disabled={working || supported !== true}
               onClick={() => void enroll()}
             >
@@ -217,7 +219,7 @@ export function PasskeyManager() {
                     ? '等待设备确认…'
                     : '添加通行密钥'
                   : '当前浏览器不支持'}
-            </button>
+            </Button>
           </div>
         </>
       )}

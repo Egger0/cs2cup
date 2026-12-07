@@ -82,7 +82,6 @@
   gap: 8px;
 }
 
-.primaryButton,
 .quietButton {
   min-height: 44px;
   padding: 9px 18px;
@@ -93,27 +92,17 @@
   cursor: pointer;
 }
 
-.primaryButton {
-  background: var(--accent);
-  color: var(--button-ink);
-}
-
 .quietButton {
   background: color-mix(in srgb, var(--ink) 7%, transparent);
   color: var(--ink);
 }
 
 @media (hover: hover) {
-  .primaryButton:hover:not(:disabled) {
-    filter: brightness(1.1);
-  }
-
   .quietButton:hover:not(:disabled) {
     background: color-mix(in srgb, var(--ink) 12%, transparent);
   }
 }
 
-.primaryButton:disabled,
 .quietButton:disabled {
   opacity: 0.5;
   cursor: wait;

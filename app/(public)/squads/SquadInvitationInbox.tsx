@@ -5,6 +5,7 @@ import { respondToSquadInvitationAction } from './actions'
 import { SquadFeedback } from './SquadFeedback'
 import styles from './squads.module.css'
 import { useSquadAction } from './useSquadAction'
+import { Button } from '@/components/ui'
 
 export function SquadInvitationInbox({ items }: { items: SquadInvitation[] }) {
   const { pending, feedback, run } = useSquadAction()
@@ -29,14 +30,14 @@ export function SquadInvitationInbox({ items }: { items: SquadInvitation[] }) {
               </span>
             </div>
             <div className={styles.inboxActions}>
-              <button
+              <Button
                 type="button"
-                className={styles.primaryButton}
+                variant="primary"
                 disabled={pending || item.openSeats < 1}
                 onClick={() => run(() => respondToSquadInvitationAction(item.id, true))}
               >
                 加入战队
-              </button>
+              </Button>
               <button
                 type="button"
                 className={styles.quietButton}

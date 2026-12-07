@@ -5,6 +5,7 @@ import { createSquadAction } from './actions'
 import { SquadFeedback } from './SquadFeedback'
 import styles from './squads.module.css'
 import { useSquadAction } from './useSquadAction'
+import { Button } from '@/components/ui'
 
 export function CreateSquadForm({
   games,
@@ -80,9 +81,9 @@ export function CreateSquadForm({
             ))}
           </fieldset>
         ) : null}
-        <button type="submit" className={styles.primaryButton} disabled={pending}>
+        <Button type="submit" variant="primary" disabled={pending}>
           {pending ? '创建中…' : '创建战队'}
-        </button>
+        </Button>
       </form>
       <SquadFeedback feedback={feedback} />
     </section>

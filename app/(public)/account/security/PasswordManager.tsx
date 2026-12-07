@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
 import styles from './security.module.css'
+import { Button } from '@/components/ui'
 
 async function responseMessage(response: Response) {
   const payload = (await response.json().catch(() => null)) as { error?: string } | null
@@ -125,9 +126,9 @@ export function PasswordManager({
             required
           />
         </label>
-        <button type="submit" disabled={working}>
+        <Button type="submit" variant="primary" disabled={working}>
           {working ? '正在安全更新…' : recovery ? '完成恢复并登录' : '更新密码'}
-        </button>
+        </Button>
       </form>
       {error ? (
         <p id="password-error" className={styles.error} role="alert">

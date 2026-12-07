@@ -84,8 +84,6 @@
 .passkeyList button,
 .sessionList button,
 .section > button,
-.enroll button,
-.securityForm button,
 .codeReceipt button {
   min-height: 44px;
   padding: 9px 18px;
@@ -163,21 +161,9 @@
   font-size: var(--text-footnote);
 }
 
-.securityForm button,
-.enroll button {
+.securityForm > button,
+.enroll > button {
   justify-self: start;
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--button-ink);
-}
-
-@media (hover: hover) {
-  .securityForm button:hover:not(:disabled),
-  .enroll button:hover:not(:disabled) {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--bg);
-  }
 }
 
 .currentBadge {
@@ -244,15 +230,9 @@
   font-size: var(--text-subhead);
 }
 
-.enroll button {
-  min-height: 44px;
-}
-
 .passkeyList button:disabled,
 .sessionList button:disabled,
-.section > button:disabled,
-.enroll button:disabled,
-.securityForm button:disabled {
+.section > button:disabled {
   opacity: 0.55;
   cursor: wait;
 }
@@ -294,8 +274,6 @@
   .passkeyList button,
   .sessionList button,
   .section > button,
-  .enroll button,
-  .securityForm button,
   .codeReceipt button {
     transition: none;
   }
