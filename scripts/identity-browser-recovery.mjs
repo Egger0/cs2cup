@@ -84,6 +84,14 @@ export async function verifyRecoveryPasswordCycle({
       page.getByRole('button', { name: '使用账号密码登录' }).click(),
     ])
     await page.getByRole('heading', { name: '我的账号', level: 1 }).waitFor()
+
+    await page.goto(`${base}/account/security`)
+    const password = page.locator('section', { has: page.getByRole('heading', { name: '密码' }) })
+    await password.locator('input[name="currentPassword"]').fill(NEW_PASSWORD)
+    await password.locator('input[name="password"]').fill(user.password)
+    await password.locator('input[name="passwordConfirmation"]').fill(user.password)
+    await password.getByRole('button', { name: '更新密码' }).click()
+    await password.getByRole('status').waitFor()
     staleRuntimeErrors.assertClean('stale recovery session')
   } finally {
     staleGuard.assertSafe()
