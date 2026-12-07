@@ -103,6 +103,7 @@ try {
     'scripts/layout-browser.mjs',
     'scripts/header-fallback-browser.mjs',
     'scripts/home-motion-browser.mjs',
+    'scripts/glass-browser.mjs',
   ]
   const writing = [
     'scripts/discovery-browser.mjs',
