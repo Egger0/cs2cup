@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { ButtonLink } from '@/components/ui'
 import { Icon } from '@/components/ui/Icon'
 import { formatSiteDateTime } from '@/lib/datetime'
 import { registrationAvailability } from '@/lib/registration'
@@ -67,17 +66,6 @@ export function TournamentEntryPanel({
           ? '赛事延期，请留意新的赛程安排'
           : '具体对局时间以赛程页为准'}
       </p>
-      <ButtonLink
-        href={
-          open
-            ? `${base}/register`
-            : `${base}/${tournament.status === 'finished' ? 'results' : 'schedule'}`
-        }
-        variant="primary"
-      >
-        {open ? '组队报名' : tournament.status === 'finished' ? '回顾本届战报' : '查看比赛日程'}
-        <Icon name="arrow" />
-      </ButtonLink>
       <Link href="/me" className={styles.mine}>
         已经报名？管理我的赛事 <Icon name="diagonal" size={14} />
       </Link>

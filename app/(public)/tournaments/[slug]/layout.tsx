@@ -90,9 +90,6 @@ export default async function TournamentLayout({
   const base = `/tournaments/${slug}`
   const status = STATUS_TEXT[tournament.status]
   const eyebrow = tournament.heroEyebrow ? `${tournament.heroEyebrow} · ${status}` : status
-  const seats: [number, number] = registration
-    ? [registration.taken, registration.cap]
-    : [teams.length, tournament.teamCap]
 
   return (
     <>
@@ -112,9 +109,7 @@ export default async function TournamentLayout({
         edition={tournament.edition}
         season={tournament.season}
         tagline={tournament.lede}
-        seats={seats}
         played={headToHead ? [played, playable] : null}
-        deadline={formatSiteDateTime(tournament.regDeadline ?? '')}
         primaryAction={
           registration?.open
             ? { href: `${base}/register`, label: '组队报名' }
