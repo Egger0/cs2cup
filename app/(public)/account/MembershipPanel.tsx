@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { formatSiteNumericDateTime } from '@/lib/datetime'
 import type { AccountOverview } from '@/lib/identity/account-overview'
 import styles from './membership.module.css'
+import { Button } from '@/components/ui'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -236,13 +237,13 @@ export function MembershipPanel({
               {error}
             </p>
           ) : null}
-          <button type="submit" disabled={working}>
+          <Button type="submit" variant="primary" disabled={working}>
             {working
               ? '正在提交…'
               : state === 'changes_requested'
                 ? '更新并重新提交'
                 : '提交资格申请'}
-          </button>
+          </Button>
         </form>
       ) : null}
 

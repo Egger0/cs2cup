@@ -1,5 +1,4 @@
 .receipt {
-  margin-top: clamp(24px, 4vw, 40px);
   border: 1px solid var(--line-strong);
   background: var(--surface);
 }

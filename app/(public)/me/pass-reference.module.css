@@ -5,7 +5,6 @@
   grid-template-columns: minmax(150px, 0.55fr) auto minmax(200px, 1fr) auto;
   align-items: center;
   gap: 12px clamp(16px, 3vw, 30px);
-  margin-bottom: clamp(20px, 3vw, 32px);
   padding-block: 14px;
 }
 

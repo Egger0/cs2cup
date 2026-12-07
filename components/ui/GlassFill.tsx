@@ -24,13 +24,17 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener)
 }
 
-export function GlassFill({ disabled }: { disabled?: boolean }) {
+export function GlassFill({ disabled, eager }: { disabled?: boolean; eager?: boolean }) {
   const active = useSyncExternalStore(
     subscribe,
     () => wanted,
     () => false,
   )
   const probe = useRef<HTMLSpanElement>(null)
+
+  useEffect(() => {
+    if (eager) want()
+  }, [eager])
 
   useEffect(() => {
     const host = probe.current?.parentElement

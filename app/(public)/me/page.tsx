@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import { ButtonLink } from '@/components/ui'
 import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { AccountShell } from '@/components/account/AccountShell'
@@ -70,7 +70,9 @@ function EmptyEntries({ hint }: { hint: ReactNode }) {
     <section className={styles.empty} aria-labelledby="empty-title">
       <h2 id="empty-title">还没有赛事报名</h2>
       <p>{hint}</p>
-      <Link href="/tournaments">浏览公开赛事</Link>
+      <ButtonLink href="/tournaments" variant="primary">
+        浏览公开赛事
+      </ButtonLink>
     </section>
   )
 }

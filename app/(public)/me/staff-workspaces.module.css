@@ -2,7 +2,6 @@
   composes: sheet from '@/components/ui/Surface.module.css';
   display: grid;
   gap: clamp(18px, 3vw, 32px);
-  margin-bottom: clamp(20px, 3vw, 32px);
   padding-top: clamp(20px, 3vw, 28px);
 }
 

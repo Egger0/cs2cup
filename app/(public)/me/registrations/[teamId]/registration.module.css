@@ -1,6 +1,5 @@
 .status {
   display: grid;
-  margin-bottom: clamp(20px, 3vw, 32px);
   border-top: 1px solid var(--line-strong);
   border-bottom: 1px solid var(--line-strong);
 }
@@ -29,7 +28,6 @@
 }
 
 .editor {
-  margin-bottom: clamp(20px, 3vw, 32px);
   padding: clamp(20px, 3vw, 34px);
   border: 1px solid var(--line-strong);
   background: var(--surface);

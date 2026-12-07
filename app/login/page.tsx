@@ -103,12 +103,7 @@ export default async function ParticipantLoginPage({
         </div>
       </section>
 
-      <section className={bandStyles.passBand} aria-labelledby="passkey-action-title">
-        <header className={bandStyles.passHeader}>
-          <h2 id="passkey-action-title">登录</h2>
-          <p>登录后，继续填写报名或查看已保存的资料。</p>
-        </header>
-
+      <section className={bandStyles.passBand} aria-labelledby="participant-login-title">
         {entrySlug ? <RegistrationJourney slug={entrySlug} /> : null}
 
         {notice ? (

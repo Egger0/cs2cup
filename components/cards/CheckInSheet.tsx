@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { GlassFill } from '@/components/ui/GlassFill'
 import { useSheetDrag } from '@/components/ui/useSheetDrag'
 import sheet from '@/components/ui/Sheet.module.css'
 import styles from './CheckInSheet.module.css'
@@ -64,12 +65,14 @@ export function CheckInSheet({
     <dialog
       ref={dialog}
       className={`${styles.dialog} ${sheet.sheet}`}
+      data-glass-host=""
       aria-labelledby={`check-in-${teamId}`}
       onClose={onClose}
       onClick={event => {
         if (event.target === event.currentTarget) dialog.current?.close()
       }}
     >
+      <GlassFill eager />
       <div className={styles.body}>
         <p className={styles.kicker}>现场签到 · {teamTag}</p>
         <h2 id={`check-in-${teamId}`}>{teamName}</h2>

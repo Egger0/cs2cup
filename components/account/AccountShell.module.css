@@ -3,6 +3,9 @@
 }
 
 .main {
+  display: grid;
+  gap: clamp(20px, 3vw, 32px);
+  align-content: start;
   width: 100%;
   max-width: var(--wrap);
   margin-inline: auto;

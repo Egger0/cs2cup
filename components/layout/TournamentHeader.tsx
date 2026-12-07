@@ -32,9 +32,7 @@ interface TournamentHeaderProps {
   edition: number
   season: string
   tagline: string
-  seats: [number, number]
   played: [number, number] | null
-  deadline: string | null
   primaryAction: { href: string; label: string }
   next: NextMatchSummary | null
   tournamentId: number
@@ -50,9 +48,7 @@ export function TournamentHeader({
   edition,
   season,
   tagline,
-  seats,
   played,
-  deadline,
   primaryAction,
   next,
   tournamentId,
@@ -113,27 +109,14 @@ export function TournamentHeader({
                 <div className={styles.toolGroup}>{tools}</div>
               </div>
 
-              {compact ? null : (
+              {compact || !played ? null : (
                 <div className={styles.rail}>
                   <span className={styles.railItem}>
                     <span className={styles.railValue}>
-                      {seats[0]}
-                      <span className={styles.railTotal}>/{seats[1]}</span>
+                      {played[0]}
+                      <span className={styles.railTotal}>/{played[1]}</span>
                     </span>
-                    <span className={styles.railKey}>已报名 · 含待审核</span>
-                  </span>
-                  {played ? (
-                    <span className={styles.railItem}>
-                      <span className={styles.railValue}>
-                        {played[0]}
-                        <span className={styles.railTotal}>/{played[1]}</span>
-                      </span>
-                      <span className={styles.railKey}>已完赛</span>
-                    </span>
-                  ) : null}
-                  <span className={styles.railItem}>
-                    <span className={styles.deadline}>{deadline ?? '暂未公布'}</span>
-                    <span className={styles.railKey}>报名截止 · 北京时间</span>
+                    <span className={styles.railKey}>已完赛</span>
                   </span>
                 </div>
               )}
