@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { d1UtcTimestampToIso, formatSiteDateTime, isIsoInstant } from '@/lib/datetime'
 import { participantCheckInReceipt } from '@/lib/check-in-receipt'
 import type { ParticipantTournamentEntry } from '@/lib/queries/participant-account'
@@ -115,8 +116,8 @@ export function EntryDossier({
 
       <footer className={styles.fileFooter}>
         <span className={styles.footerLinks}>
-          {managementHref ? <a href={managementHref}>管理报名</a> : null}
-          <a href={`/tournaments/${encodeURIComponent(entry.tournament.slug)}`}>查看赛事</a>
+          {managementHref ? <Link href={managementHref}>管理报名</Link> : null}
+          <Link href={`/tournaments/${encodeURIComponent(entry.tournament.slug)}`}>查看赛事</Link>
         </span>
         <span>
           {relationship

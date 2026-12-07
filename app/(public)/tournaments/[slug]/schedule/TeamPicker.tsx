@@ -1,5 +1,6 @@
 'use client'
 
+import Form from 'next/form'
 import styles from './ScheduleFilters.module.css'
 
 export function TeamPicker({
@@ -14,7 +15,7 @@ export function TeamPicker({
   selected: string
 }) {
   return (
-    <form className={styles.team} action={base} method="get">
+    <Form className={styles.team} action={base} scroll={false}>
       <input type="hidden" name="state" value={state} />
       <select
         name="team"
@@ -35,6 +36,6 @@ export function TeamPicker({
           筛选
         </button>
       </noscript>
-    </form>
+    </Form>
   )
 }

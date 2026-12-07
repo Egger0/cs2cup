@@ -31,7 +31,7 @@ const config = [
     files: [
       'app/admin/**/check-in/page.tsx',
       'app/(public)/me/ParticipantSessionBoundary.tsx',
-      'app/(public)/me/page.tsx',
+
       'components/layout/SiteHeaderEntry.tsx',
     ],
     rules: { '@next/next/no-html-link-for-pages': 'off' },

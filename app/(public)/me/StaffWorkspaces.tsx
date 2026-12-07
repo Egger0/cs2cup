@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { ParticipantCheckInWorkspace } from '@/lib/queries/staff-check-in'
 import styles from './staff-workspaces.module.css'
 
@@ -35,7 +36,7 @@ export function StaffWorkspaces({
       <ul>
         {workspaces.map(workspace => (
           <li key={workspace.id}>
-            <a href={`/admin/tournaments/${workspace.id}/check-in`}>
+            <Link href={`/admin/tournaments/${workspace.id}/check-in`}>
               <span className={styles.signal} aria-hidden="true" />
               <span className={styles.copy}>
                 <small>
@@ -44,21 +45,21 @@ export function StaffWorkspaces({
                 <strong>{workspace.title}</strong>
               </span>
               <span className={styles.action}>进入签到台</span>
-            </a>
+            </Link>
           </li>
         ))}
       </ul>
       {pages > 1 ? (
         <nav className={styles.pagination} aria-label="现场签到工作区分页">
           {page > 1 ? (
-            <a href={page === 2 ? '/me' : `/me?staffPage=${page - 1}`}>上一页</a>
+            <Link href={page === 2 ? '/me' : `/me?staffPage=${page - 1}`}>上一页</Link>
           ) : (
             <span />
           )}
           <span>
             第 {page} / {pages} 页
           </span>
-          {page < pages ? <a href={`/me?staffPage=${page + 1}`}>下一页</a> : <span />}
+          {page < pages ? <Link href={`/me?staffPage=${page + 1}`}>下一页</Link> : <span />}
         </nav>
       ) : null}
     </section>
