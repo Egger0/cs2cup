@@ -150,7 +150,7 @@ jobs:
           - name: keyboard
             scripts: keyboard
           - name: navigation
-            scripts: header-fallback-browser,home-motion-browser
+            scripts: header-fallback-browser,home-motion-browser,glass-browser
           - name: layout
             scripts: layout-browser
           - name: admin

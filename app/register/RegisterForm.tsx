@@ -6,6 +6,7 @@ import { PasswordInput } from '@/components/ui/PasswordInput'
 import { registrationAuthHref } from '@/lib/registration-navigation'
 import formStyles from '../login/credential-form.module.css'
 import styles from './register.module.css'
+import { GlassFill } from '@/components/ui/GlassFill'
 
 const SETUP_FAILURE = '注册暂时不可用，请稍后重试。'
 
@@ -258,7 +259,13 @@ export function RegisterForm({
           ) : null}
         </p>
       ) : null}
-      <button className={formStyles.passwordButton} type="submit" disabled={working}>
+      <button
+        className={formStyles.passwordButton}
+        type="submit"
+        disabled={working}
+        data-glass-host=""
+      >
+        <GlassFill disabled={working} />
         <span>{working ? '正在创建并提交…' : '创建账号并提交申请'}</span>
         <span aria-hidden="true">→</span>
       </button>

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { GlassFill } from '@/components/ui/GlassFill'
 import { Icon } from '@/components/ui/Icon'
 import type { PublicShare } from '@/lib/share-poster'
 import { ShareDialog } from './ShareDialog'
@@ -27,8 +28,10 @@ export function ShareButton({
         type="button"
         className={className ? `${styles.trigger} ${className}` : styles.trigger}
         aria-haspopup="dialog"
+        data-glass-host=""
         onClick={() => setOpen(true)}
       >
+        <GlassFill material="clear" />
         <Icon name="share" />
         {children}
       </button>

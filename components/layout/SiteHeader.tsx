@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { GlassFill } from '@/components/ui/GlassFill'
 import type { SiteSetting } from '@/lib/types'
 import { AccountPortal } from './AccountPortal'
 import { SiteHeaderFallback, type SiteNavLink } from './SiteHeaderFallback'
@@ -171,7 +172,9 @@ export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
               className={open ? `${styles.register} ${styles.concealed}` : styles.register}
               aria-hidden={open || undefined}
               tabIndex={open ? -1 : undefined}
+              data-glass-host=""
             >
+              <GlassFill />
               注册
             </Link>
           ) : null}

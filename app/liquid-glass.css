@@ -3,3 +3,9 @@
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 @source '../vendor/liquid-glass';
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@layer components {
+  dialog:modal[data-glass-host] {
+    position: fixed;
+  }
+}

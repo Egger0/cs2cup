@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react'
 import { PasswordInput } from '@/components/ui/PasswordInput'
 import { registrationAuthHref } from '@/lib/registration-navigation'
 import formStyles from './credential-form.module.css'
+import { GlassFill } from '@/components/ui/GlassFill'
 
 const FAILURE_COPY: Record<string, string> = {
   invalid: '用户名或密码不正确，请重新输入。',
@@ -130,7 +131,9 @@ export function PasswordLoginForm({
         type="submit"
         disabled={working}
         aria-label={working ? '正在登录' : '使用账号密码登录'}
+        data-glass-host=""
       >
+        <GlassFill disabled={working} />
         <span>{working ? '正在登录…' : '登录'}</span>
         <span aria-hidden="true">→</span>
       </button>

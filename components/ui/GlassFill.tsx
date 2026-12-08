@@ -1,6 +1,6 @@
 'use client'
 
-import type { GlassLayerProps } from '@vendor/liquid-glass/glass-layer'
+import type { GlassLayerProps, GlassMaterial } from '@vendor/liquid-glass/glass-layer'
 import { lazy, Suspense, useEffect, useRef, useSyncExternalStore, type ComponentType } from 'react'
 
 const GlassLayer = lazy(async (): Promise<{ default: ComponentType<GlassLayerProps> }> => {
@@ -24,7 +24,15 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener)
 }
 
-export function GlassFill({ disabled, eager }: { disabled?: boolean; eager?: boolean }) {
+export function GlassFill({
+  disabled,
+  eager,
+  material = 'tinted',
+}: {
+  disabled?: boolean
+  eager?: boolean
+  material?: GlassMaterial
+}) {
   const active = useSyncExternalStore(
     subscribe,
     () => wanted,
@@ -48,7 +56,7 @@ export function GlassFill({ disabled, eager }: { disabled?: boolean; eager?: boo
   if (active)
     return (
       <Suspense>
-        <GlassLayer material="tinted" disabled={disabled} />
+        <GlassLayer material={material} disabled={disabled} />
       </Suspense>
     )
   return <span ref={probe} hidden />
