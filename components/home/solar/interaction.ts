@@ -57,8 +57,8 @@ export function bindInteraction(
       ((event.clientX - rect.left) / rect.width) * 2 - 1,
       ((event.clientY - rect.top) / rect.height) * 2 - 1,
     )
-    if (pointers.has(event.pointerId))
-      pointers.set(event.pointerId, new T.Vector2(event.clientX, event.clientY))
+    const pointer = pointers.get(event.pointerId)
+    pointer?.set(event.clientX, event.clientY)
     if (pointers.size === 2) {
       moved = 10
       const [a, b] = [...pointers.values()]
@@ -68,7 +68,7 @@ export function bindInteraction(
         pinch = distance
       }
       if (!pinch) pinch = distance
-    } else if (state.dragging && state.selected) {
+    } else if (pointer && state.dragging && state.selected) {
       const displacement = new T.Vector2(
         (event.clientX - down.x) * 0.005,
         (event.clientY - down.y) * 0.005,
@@ -107,7 +107,7 @@ export function bindInteraction(
     invalidate()
   }
   const start = (event: PointerEvent) => {
-    if (event.button !== 0 || blocked(event)) return
+    if (event.button !== 0 || pointers.size >= 2 || blocked(event)) return
     pointers.set(event.pointerId, new T.Vector2(event.clientX, event.clientY))
     down.set(event.clientX, event.clientY)
     lastMove = event.timeStamp
@@ -119,7 +119,13 @@ export function bindInteraction(
     if (!pointers.delete(event.pointerId)) return
     state.dragging = pointers.size > 0
     pinch = 0
-    if (moved < 6 && event.type !== 'pointercancel') select(hit(event)?.key ?? null)
+    const remaining = pointers.values().next().value
+    if (remaining) {
+      down.copy(remaining)
+      lastMove = event.timeStamp
+      state.velocity.set(0, 0)
+    } else if (event.type === 'pointercancel') state.velocity.set(0, 0)
+    else if (moved < 6) select(hit(event)?.key ?? null)
     invalidate()
   }
   const wheel = (event: WheelEvent) => {

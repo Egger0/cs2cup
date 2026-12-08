@@ -8,32 +8,47 @@ import { lookupLoadoutCodeAction } from './actions'
 import styles from './LoadoutLookup.module.css'
 
 type Found = Awaited<ReturnType<typeof lookupLoadoutCodeAction>>
+type LookupResult = { slug: string; code: string; attempt: number } & (
+  | { status: 'checked'; result: Found }
+  | { status: 'failed' }
+)
 
 export function useLoadoutLookup(slug: string, value: string) {
-  const [found, setFound] = useState<{ code: string; result: Found } | null>(null)
+  const [lookup, setLookup] = useState<LookupResult | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const parsed = value.trim() ? parsePastedLoadout(value) : null
   const code = parsed?.code ?? null
   useEffect(() => {
     if (!code) return
     let cancelled = false
     const timer = setTimeout(() => {
-      lookupLoadoutCodeAction(slug, code)
-        .then(result => {
-          if (!cancelled) setFound({ code, result })
-        })
-        .catch(() => {})
+      lookupLoadoutCodeAction(slug, code).then(
+        result => {
+          if (!cancelled) setLookup({ slug, code, attempt, status: 'checked', result })
+        },
+        () => {
+          if (!cancelled) setLookup({ slug, code, attempt, status: 'failed' })
+        },
+      )
     }, 250)
     return () => {
       cancelled = true
       clearTimeout(timer)
     }
-  }, [slug, code])
-  return { parsed, found: code && found?.code === code ? found.result : null }
+  }, [slug, code, attempt])
+  const current =
+    lookup?.slug === slug && lookup.code === code && lookup.attempt === attempt ? lookup : null
+  return {
+    parsed,
+    status: parsed ? (current?.status ?? 'pending') : 'idle',
+    found: current?.status === 'checked' ? current.result : null,
+    retry: () => setAttempt(value => value + 1),
+  }
 }
 
 export function LoadoutLookup({ slug }: { slug: string }) {
   const [value, setValue] = useState('')
-  const { parsed, found } = useLoadoutLookup(slug, value)
+  const { parsed, found, status, retry } = useLoadoutLookup(slug, value)
   const sharedAt = parsed ? codeSharedAt(parsed.code) : null
 
   return (
@@ -52,6 +67,15 @@ export function LoadoutLookup({ slug }: { slug: string }) {
       <p className={styles.result} aria-live="polite">
         {!value.trim() ? null : !parsed ? (
           '还没认出改枪码：需要完整串，或末尾 21 位码。'
+        ) : status === 'pending' ? (
+          '正在查询这套改枪码…'
+        ) : status === 'failed' ? (
+          <>
+            查询失败，请稍后重试。{' '}
+            <button type="button" onClick={retry}>
+              重试
+            </button>
+          </>
         ) : found ? (
           <>
             已收录{found.source === 'official' ? '在官方精选' : `，由 ${found.authorName} 分享`}：

@@ -24,12 +24,14 @@ export function SolarPanel({
   data,
   selected,
   level,
+  canZoom,
   onZoom,
   onBack,
 }: {
   data: SolarData
   selected: string | null
   level: number
+  canZoom: boolean
   onZoom: (level: number) => void
   onBack: () => void
 }) {
@@ -100,18 +102,20 @@ export function SolarPanel({
                 )}
               </dl>
             )}
-            <div className={styles.zoom} aria-label="探索深度">
-              {['轨道', '近地', '地表'].map((label, index) => (
-                <button
-                  type="button"
-                  key={label}
-                  aria-pressed={index === level}
-                  onClick={() => onZoom(index)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            {canZoom ? (
+              <div className={styles.zoom} aria-label="探索深度">
+                {['轨道', '近地', '地表'].map((label, index) => (
+                  <button
+                    type="button"
+                    key={label}
+                    aria-pressed={index === level}
+                    onClick={() => onZoom(index)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
             {!events.length && (
               <p>这个项目还没有办过比赛。社团有服务器、有裁判、有海报设计，缺的是发起人。</p>
             )}

@@ -51,10 +51,12 @@ export function LoadoutFilters({
   facets,
   total,
   signedIn,
+  member,
   lookup,
 }: {
   slug: string
   signedIn: boolean
+  member: boolean
   lookup: React.ReactNode
   state: BrowseState
   facets: Awaited<ReturnType<typeof loadoutFacets>>
@@ -64,13 +66,16 @@ export function LoadoutFilters({
   const chip = (label: string, active: boolean, target: string, count?: number) => (
     <Link
       key={label}
-      href={target}
+      href={member ? target : '/account'}
       className={styles.chip}
       aria-current={active ? 'true' : undefined}
+      aria-label={member ? undefined : `${label} · 仅社员筛选，前往账号`}
+      prefetch={member ? undefined : false}
       scroll={false}
     >
       {label}
       {count === undefined ? null : <small>{count}</small>}
+      {member ? null : <small>仅社员筛选</small>}
     </Link>
   )
   const modeCount = (mode: LoadoutMode, source?: LoadoutSource) =>
@@ -128,11 +133,17 @@ export function LoadoutFilters({
         {row(
           '来源',
           <>
-            {chip(
-              '全部',
-              !state.source && !state.saved,
-              href({ source: null, saved: false }),
-              modeCount(state.mode),
+            {member ? (
+              chip(
+                '全部',
+                !state.source && !state.saved,
+                href({ source: null, saved: false }),
+                modeCount(state.mode),
+              )
+            ) : (
+              <span className={styles.chip} aria-current="true">
+                全部 <small>{modeCount(state.mode)}</small>
+              </span>
             )}
             {(Object.keys(SOURCES) as LoadoutSource[]).map(entry =>
               chip(
@@ -142,10 +153,12 @@ export function LoadoutFilters({
                 modeCount(state.mode, entry),
               ),
             )}
-            {signedIn ? chip('我的收藏', state.saved, href({ source: null, saved: true })) : null}
+            {member && signedIn
+              ? chip('我的收藏', state.saved, href({ source: null, saved: true }))
+              : null}
           </>,
         )}
-        {categories.size
+        {member && categories.size
           ? row(
               '枪种',
               <>
@@ -161,7 +174,7 @@ export function LoadoutFilters({
               </>,
             )
           : null}
-        {weapons.length > 1
+        {member && weapons.length > 1
           ? row(
               '武器',
               <>
@@ -177,7 +190,7 @@ export function LoadoutFilters({
               </>,
             )
           : null}
-        {more.length ? (
+        {member && more.length ? (
           <details className={styles.more} open={Boolean(chosen.length) || undefined}>
             <summary>
               更多筛选
@@ -242,61 +255,30 @@ export function LoadoutFilters({
             </Link>
           ) : null}
         </p>
-        <nav className={styles.sort} aria-label="排序">
-          <a
-            className={styles.random}
-            href={`/games/${slug}/loadouts/random?${new URLSearchParams(
-              Object.entries({
-                mode: state.mode,
-                source: state.source,
-                weapon: state.weapon,
-                price: state.price,
-                map: state.map,
-                tag: state.tag,
-                saved: state.saved ? '1' : null,
-              }).filter((entry): entry is [string, string] => Boolean(entry[1])),
-            )}`}
-          >
-            随机来一把
-          </a>
-          {(Object.keys(SORTS) as VisibleSort[]).map(entry =>
-            chip(SORTS[entry], entry === state.sort, href({ sort: entry })),
-          )}
-        </nav>
+        {member ? (
+          <nav className={styles.sort} aria-label="排序">
+            <a
+              className={styles.random}
+              href={`/games/${slug}/loadouts/random?${new URLSearchParams(
+                Object.entries({
+                  mode: state.mode,
+                  source: state.source,
+                  weapon: state.weapon,
+                  price: state.price,
+                  map: state.map,
+                  tag: state.tag,
+                  saved: state.saved ? '1' : null,
+                }).filter((entry): entry is [string, string] => Boolean(entry[1])),
+              )}`}
+            >
+              随机来一把
+            </a>
+            {(Object.keys(SORTS) as VisibleSort[]).map(entry =>
+              chip(SORTS[entry], entry === state.sort, href({ sort: entry })),
+            )}
+          </nav>
+        ) : null}
       </div>
     </>
-  )
-}
-
-export function LoadoutPager({
-  slug,
-  state,
-  pages,
-}: {
-  slug: string
-  state: BrowseState
-  pages: number
-}) {
-  if (pages <= 1) return null
-  return (
-    <nav className={styles.pager} aria-label="翻页">
-      {state.page > 1 ? (
-        <Link href={browseHref(slug, state, { ...state, page: state.page - 1 })} scroll={false}>
-          ← 上一页
-        </Link>
-      ) : (
-        <span />
-      )}
-      <span>
-        {state.page} / {pages}
-      </span>
-      {state.page < pages ? (
-        <Link href={browseHref(slug, state, { ...state, page: state.page + 1 })} scroll={false}>
-          下一页 →
-        </Link>
-      ) : (
-        <span />
-      )}
-    </nav>
   )
 }

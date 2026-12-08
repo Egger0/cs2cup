@@ -25,6 +25,17 @@
   transform: translate(calc(var(--pull) * 40px - 44px), -50%) scale(calc(0.6 + var(--pull) * 0.4));
 }
 
+.back[data-tracking],
+.refresh[data-tracking] {
+  transition: none;
+}
+
+@media (display-mode: standalone) {
+  :global(html):has(.refresh) {
+    overscroll-behavior: none;
+  }
+}
+
 .back::before {
   content: '';
   position: absolute;

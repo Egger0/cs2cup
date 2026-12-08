@@ -250,6 +250,12 @@
   transform: translateY(-100%);
 }
 
+:global(html[data-header-hidden]) .dock:focus-within .inner,
+:global(html[data-header-hidden]) .dock:focus-within::before {
+  transform: none;
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .inner,
   .dock::before {

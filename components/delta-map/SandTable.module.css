@@ -25,6 +25,15 @@
   animation: reveal 900ms ease both;
 }
 
+.table[data-mode='loading'] .viewport canvas {
+  visibility: hidden;
+}
+
+.region[aria-pressed='true'] {
+  color: #06070a;
+  background: #ffd166;
+}
+
 @keyframes reveal {
   from {
     opacity: 0;
@@ -32,7 +41,7 @@
 }
 
 .viewport[data-nudge]::after {
-  content: '点一下沙盘，即可用滚轮缩放';
+  content: '按住 Ctrl 滚动，或使用缩放按钮';
   position: absolute;
   z-index: 3;
   top: 50%;

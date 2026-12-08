@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { DeltaMapSummary } from '@/lib/delta-sand'
 import {
   ROUTE_NOTE_LIMIT,
+  ROUTE_STOPS,
   RUN_METERS_PER_SECOND,
   routeMeters,
   type SandPlan,
@@ -45,6 +46,7 @@ export function SandRoute({
 }) {
   const [copied, setCopied] = useState(false)
   const distance = routeMeters(route, map.meters)
+  const atLimit = route.length >= ROUTE_STOPS.max
   const at = stop !== null && stop < route.length ? stop : null
   const annotate = (index: number, note: string) =>
     onRoute(route.map((point, other) => (other === index ? [point[0], point[1], note] : point)))
@@ -65,6 +67,7 @@ export function SandRoute({
           type="button"
           className={tools.primary}
           aria-pressed={routing}
+          disabled={atLimit && !routing}
           onClick={() => onRouting(!routing)}
         >
           {routing ? '完成规划' : route.length ? '继续加站' : '开始规划'}
@@ -88,6 +91,12 @@ export function SandRoute({
           {copied ? '链接已复制' : '复制路线链接'}
         </button>
       </div>
+
+      {atLimit ? (
+        <p className={tools.empty} role="status">
+          路线最多 {ROUTE_STOPS.max} 站，撤销一步后可继续加站。
+        </p>
+      ) : null}
 
       {route.length ? (
         <>

@@ -49,13 +49,20 @@ export function createOrbit(camera: T.PerspectiveCamera) {
       )
     },
     rotate(dx: number, dy: number) {
-      goal.azimuth -= dx * 0.006
-      goal.polar -= dy * 0.004
+      goal.azimuth = view.azimuth - dx * 0.006
+      goal.polar = view.polar - dy * 0.004
       clamp()
+      view.azimuth = goal.azimuth
+      view.polar = goal.polar
+      apply()
     },
-    zoom(factor: number) {
-      goal.distance *= factor
+    zoom(factor: number, direct = false) {
+      goal.distance = (direct ? view.distance : goal.distance) * factor
       clamp()
+      if (direct) {
+        view.distance = goal.distance
+        apply()
+      }
     },
     aim(target: T.Vector3, distance: number, polar = goal.polar) {
       goal.target.copy(target)
@@ -96,13 +103,18 @@ export function bindOrbit(
   const pointers = new Map<number, { x: number; y: number }>()
   let travel = 0
   let pinch = 0
-  let engaged = false
+  let activeUntil = 0
+  const pinchDistance = () => {
+    const [a, b] = pointers.values()
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0
+  }
   const down = (event: PointerEvent) => {
+    if (event.button !== 0 || pointers.size >= 2) return
+    if (!pointers.size) travel = 0
+    else travel = 6
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
     canvas.setPointerCapture(event.pointerId)
-    travel = 0
-    pinch = 0
-    engaged = true
+    pinch = pinchDistance()
   }
   const move = (event: PointerEvent) => {
     const last = pointers.get(event.pointerId)
@@ -116,40 +128,42 @@ export function bindOrbit(
     last.y = event.clientY
     travel += Math.abs(dx) + Math.abs(dy)
     if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()]
-      const distance = Math.hypot(a!.x - b!.x, a!.y - b!.y)
-      if (pinch) orbit.zoom(pinch / Math.max(1, distance))
+      const distance = pinchDistance()
+      if (pinch) orbit.zoom(pinch / Math.max(1, distance), true)
       pinch = distance
       orbit.rotate(0, dy / 2)
     } else orbit.rotate(dx, event.pointerType === 'touch' ? 0 : dy)
+    activeUntil = performance.now() + 140
     poke()
   }
   const up = (event: PointerEvent) => {
-    if (pointers.delete(event.pointerId) && travel < 6 && !pointers.size) tap(event)
+    if (!pointers.delete(event.pointerId)) return
+    if (event.type === 'pointercancel') travel = 6
+    else if (travel < 6 && !pointers.size) tap(event)
     pinch = 0
   }
   const wheel = (event: WheelEvent) => {
-    if (!engaged && !event.ctrlKey) return nudge()
+    if (!event.ctrlKey) return nudge()
     event.preventDefault()
-    orbit.zoom(Math.exp(event.deltaY * (event.ctrlKey ? 0.01 : 0.0012)))
+    orbit.zoom(Math.exp(event.deltaY * 0.01))
     poke()
   }
-  const leave = () => {
-    engaged = false
-    hover(null)
-  }
+  const leave = () => hover(null)
   canvas.addEventListener('pointerdown', down)
   canvas.addEventListener('pointermove', move)
   canvas.addEventListener('pointerup', up)
   canvas.addEventListener('pointercancel', up)
   canvas.addEventListener('pointerleave', leave)
   canvas.addEventListener('wheel', wheel, { passive: false })
-  return () => {
-    canvas.removeEventListener('pointerdown', down)
-    canvas.removeEventListener('pointermove', move)
-    canvas.removeEventListener('pointerup', up)
-    canvas.removeEventListener('pointercancel', up)
-    canvas.removeEventListener('pointerleave', leave)
-    canvas.removeEventListener('wheel', wheel)
+  return {
+    moving: (now: number) => now < activeUntil,
+    dispose() {
+      canvas.removeEventListener('pointerdown', down)
+      canvas.removeEventListener('pointermove', move)
+      canvas.removeEventListener('pointerup', up)
+      canvas.removeEventListener('pointercancel', up)
+      canvas.removeEventListener('pointerleave', leave)
+      canvas.removeEventListener('wheel', wheel)
+    },
   }
 }

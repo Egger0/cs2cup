@@ -8,11 +8,13 @@ import styles from './SandTools.module.css'
 export function SandSearch({
   data,
   points,
+  flat,
   onPoint,
   onRegion,
 }: {
   data: DeltaMapData | null
   points: SandPoint[]
+  flat: boolean
   onPoint: (point: SandPoint) => void
   onRegion: (x: number, y: number) => void
 }) {
@@ -48,7 +50,7 @@ export function SandSearch({
               onClick={() => onRegion(x, y)}
             >
               <b>{name}</b>
-              <small>飞到这个区域</small>
+              <small>{flat ? '在图上标出区域' : '飞到这个区域'}</small>
             </button>
           ))}
           {hits.map((point, index) => (

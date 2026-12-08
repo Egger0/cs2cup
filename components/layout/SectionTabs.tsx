@@ -1,10 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import styles from './SectionTabs.module.css'
-import { transitionTo } from './view-transition'
 
 export interface SectionTab {
   href: string
@@ -23,7 +22,6 @@ export function SectionTabs({
   trailing?: ReactNode
 }) {
   const pathname = usePathname()
-  const router = useRouter()
   const tabsRef = useRef<HTMLElement>(null)
   const [scrollable, setScrollable] = useState(false)
 
@@ -77,7 +75,6 @@ export function SectionTabs({
               <Link
                 key={tab.href}
                 href={tab.href}
-                onClick={event => transitionTo(event, tab.href, href => router.push(href))}
                 className={active ? `${styles.tab} ${styles.active}` : styles.tab}
                 aria-current={active ? 'page' : undefined}
               >

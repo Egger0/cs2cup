@@ -7,6 +7,7 @@ import { listCs2News } from '@/lib/cs2-news'
 import { formatSiteCompactDateTime, formatSiteTime, siteDayKey } from '@/lib/datetime'
 import { proEventLabel, proStageLabel } from '@/lib/pro-fixture-labels'
 import { listProFixtures, proTeamLogoHref, type ProFixture } from '@/lib/pro-fixtures'
+import { FixtureFilterLink, FixtureFilters } from './FixtureFilters'
 import { OfficialNews } from './OfficialNews'
 import RefreshScores from './RefreshScores'
 import TeamLogo from './TeamLogo'
@@ -103,9 +104,13 @@ export default async function ProMatchesPage({
     ...new Set(fixtures.map(match => siteDayKey(match.scheduled_at) ?? '').filter(Boolean)),
   ]
   const date = typeof query.date === 'string' && days.includes(query.date) ? query.date : ''
+  const dated = fixtures.filter(match => {
+    const day = siteDayKey(match.scheduled_at)
+    return day && (!date || day === date)
+  })
 
   const eventList = new Map<string, { label: string; count: number }>()
-  for (const match of fixtures) {
+  for (const match of dated) {
     const key = fixtureEvent(match)
     const event = eventList.get(key)
     if (event) event.count++
@@ -113,10 +118,10 @@ export default async function ProMatchesPage({
   }
   const selected = typeof query.event === 'string' && eventList.has(query.event) ? query.event : ''
   const groups = new Map<string, Map<string, ProFixture[]>>()
-  for (const match of fixtures) {
+  for (const match of dated) {
     const day = siteDayKey(match.scheduled_at)
     const event = fixtureEvent(match)
-    if (!day || (date && day !== date) || (selected && event !== selected)) continue
+    if (!day || (selected && event !== selected)) continue
     const sections = groups.get(day) ?? new Map()
     const matches = sections.get(event) ?? []
     matches.push(match)
@@ -135,7 +140,10 @@ export default async function ProMatchesPage({
           星尘竞猜 <Icon name="arrow" size={16} />
         </Link>
       </PageMasthead>
-      <div className={`wrap ${styles.shell}`}>
+      <FixtureFilters
+        selection={matchHref(date, selected, view)}
+        className={`wrap ${styles.shell}`}
+      >
         <RefreshScores />
         {view === 'schedule' && !date && !selected ? <OfficialNews news={news} /> : null}
         <nav className={styles.views} aria-label="按比赛状态查看">
@@ -162,18 +170,29 @@ export default async function ProMatchesPage({
           <section className={styles.calendar} aria-labelledby="fixture-calendar">
             <h2 id="fixture-calendar">赛程日历</h2>
             <nav className={styles.dates} aria-label="按比赛日期查看">
-              <Link href={matchHref('', selected, view)} aria-current={!date ? 'page' : undefined}>
+              <FixtureFilterLink href={matchHref('', selected, view)} active={!date}>
                 全部
-              </Link>
+              </FixtureFilterLink>
               {days.map(day => (
-                <Link
+                <FixtureFilterLink
                   key={day}
-                  href={matchHref(day, selected, view)}
-                  aria-current={day === date ? 'page' : undefined}
+                  href={matchHref(
+                    day,
+                    selected &&
+                      fixtures.some(
+                        match =>
+                          siteDayKey(match.scheduled_at) === day &&
+                          fixtureEvent(match) === selected,
+                      )
+                      ? selected
+                      : '',
+                    view,
+                  )}
+                  active={day === date}
                 >
                   <strong>{day.slice(5).replace('-', '/')}</strong>
                   <span>{day === today ? '今天' : weekday.format(dayDate(day))}</span>
-                </Link>
+                </FixtureFilterLink>
               ))}
             </nav>
           </section>
@@ -183,22 +202,19 @@ export default async function ProMatchesPage({
             <nav className={styles.events} aria-labelledby="fixture-events">
               <h2 id="fixture-events">近期赛事</h2>
               <div className={styles.eventLinks}>
-                <Link
-                  href={matchHref(date, '', view)}
-                  aria-current={!selected ? 'page' : undefined}
-                >
+                <FixtureFilterLink href={matchHref(date, '', view)} active={!selected}>
                   <span>全部赛事</span>
-                  <small>{fixtures.length} 场</small>
-                </Link>
+                  <small>{dated.length} 场</small>
+                </FixtureFilterLink>
                 {[...eventList.entries()].map(([key, event]) => (
-                  <Link
+                  <FixtureFilterLink
                     key={key}
                     href={matchHref(date, key, view)}
-                    aria-current={selected === key ? 'page' : undefined}
+                    active={selected === key}
                   >
                     <span>{event.label}</span>
                     <small>{event.count} 场</small>
-                  </Link>
+                  </FixtureFilterLink>
                 ))}
               </div>
             </nav>
@@ -242,7 +258,7 @@ export default async function ProMatchesPage({
             </footer>
           </div>
         </div>
-      </div>
+      </FixtureFilters>
     </>
   )
 }
