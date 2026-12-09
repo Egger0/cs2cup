@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -20,6 +20,11 @@ export interface SiteHeaderProps {
   accountLink: SiteNavLink
 }
 
+function controlFitsViewport(button: HTMLButtonElement) {
+  const { left, top, right, bottom } = button.getBoundingClientRect()
+  return left >= 0 && top >= 0 && right <= window.innerWidth && bottom <= window.innerHeight
+}
+
 export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
   const pathname = usePathname()
   const [{ open, instant }, setMenu] = useState({ open: false, instant: false })
@@ -27,8 +32,10 @@ export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
   const brandRef = useRef<HTMLAnchorElement>(null)
   const headerRef = useRef<HTMLElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  const desktopToggleRef = useRef<HTMLButtonElement>(null)
+  const moreRef = useRef<HTMLButtonElement>(null)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
-  const restoreFrame = useRef(0)
+  const restoreFocus = useRef(false)
   const brandName = setting.clubName === '宁波理工电竞社' ? '宁理电竞社' : setting.clubName
   const usesDefaultMark = !setting.logoUrl || setting.logoUrl === '/brand/club-logo.jpg'
   const active = links.reduce((best, link, index) => {
@@ -73,11 +80,8 @@ export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
   }, [])
 
   const closeMenu = useCallback((instant: boolean) => {
+    restoreFocus.current = true
     setMenu({ open: false, instant })
-    window.cancelAnimationFrame(restoreFrame.current)
-    restoreFrame.current = window.requestAnimationFrame(() =>
-      triggerRef.current?.focus({ preventScroll: true }),
-    )
   }, [])
 
   useEffect(() => {
@@ -85,20 +89,68 @@ export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
     window.addEventListener('popstate', close)
     return () => {
       window.removeEventListener('popstate', close)
-      window.cancelAnimationFrame(restoreFrame.current)
+      delete document.documentElement.dataset.directoryGutter
     }
   }, [])
 
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    if (open) {
+      const previousOverflow = root.style.overflow
+      const inertTargets = document.querySelectorAll<HTMLElement>('main, footer, .skip')
+      root.style.overflow = 'hidden'
+      inertTargets.forEach(element => {
+        element.inert = true
+      })
+      return () => {
+        root.style.overflow = previousOverflow
+        inertTargets.forEach(element => {
+          element.inert = false
+        })
+      }
+    }
+
+    const update = () =>
+      root.toggleAttribute('data-directory-gutter', root.clientWidth < window.innerWidth)
+    const resizeObserver = new ResizeObserver(update)
+    update()
+    resizeObserver.observe(root)
+    window.addEventListener('resize', update)
+    return () => {
+      resizeObserver.disconnect()
+      window.removeEventListener('resize', update)
+    }
+  }, [open])
+
+  useLayoutEffect(() => {
+    if (open || !restoreFocus.current) return
+    restoreFocus.current = false
+    const desktopToggle = desktopToggleRef.current
+    for (const button of new Set([triggerRef.current, desktopToggle, moreRef.current])) {
+      if (!button?.isConnected || button.disabled || button.closest('[inert]')) continue
+      const { visibility, pointerEvents } = getComputedStyle(button)
+      if (visibility !== 'visible' || pointerEvents === 'none' || !button.getClientRects().length)
+        continue
+      const isDesktop = button === desktopToggle
+      if (isDesktop) delete document.documentElement.dataset.headerHidden
+      if (!controlFitsViewport(button)) {
+        const container = button.closest(isDesktop ? '[data-layout-container]' : 'nav')
+        for (const animation of container?.getAnimations() ?? []) {
+          if (
+            animation instanceof CSSAnimation ||
+            (animation instanceof CSSTransition && animation.transitionProperty === 'transform')
+          )
+            animation.finish()
+        }
+        if (!controlFitsViewport(button)) continue
+      }
+      button.focus({ preventScroll: true })
+      if (document.activeElement === button) break
+    }
+  }, [open])
+
   useEffect(() => {
     if (!open) return
-
-    const inertTargets = document.querySelectorAll<HTMLElement>('main, footer, .skip')
-    const root = document.documentElement
-    const previousOverflow = root.style.overflow
-    inertTargets.forEach(element => {
-      element.inert = true
-    })
-    root.style.overflow = 'hidden'
 
     const focusMenu = () =>
       menuRef.current
@@ -132,10 +184,6 @@ export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
     return () => {
       window.clearTimeout(focusTimer)
       document.removeEventListener('keydown', handleKeyDown)
-      root.style.overflow = previousOverflow
-      inertTargets.forEach(element => {
-        element.inert = false
-      })
     }
   }, [open, active, instant, closeMenu])
 
@@ -145,7 +193,7 @@ export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
       closeMenu(instant)
       return
     }
-    window.cancelAnimationFrame(restoreFrame.current)
+    restoreFocus.current = false
     triggerRef.current = event.currentTarget
     setMenu({ open: true, instant })
   }
@@ -197,6 +245,7 @@ export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
           </div>
           {clientReady ? (
             <button
+              ref={desktopToggleRef}
               type="button"
               className={`${styles.toggle} ${styles.menuToggle}`}
               aria-controls="site-menu"
@@ -212,7 +261,9 @@ export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
         </div>
       </div>
 
-      {clientReady ? <TabBar accountHref={accountLink.href} hidden={open} onMore={toggle} /> : null}
+      {clientReady ? (
+        <TabBar accountHref={accountLink.href} hidden={open} moreRef={moreRef} onMore={toggle} />
+      ) : null}
 
       <StarMap
         ref={menuRef}

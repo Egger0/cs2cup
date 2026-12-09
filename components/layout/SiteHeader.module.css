@@ -1,4 +1,4 @@
-:global(html):has(.dock) {
+:global(html[data-directory-gutter]):has(.dock) {
   scrollbar-gutter: stable;
 }
 

@@ -9,6 +9,7 @@ import {
   type ComponentProps,
   type MouseEventHandler,
   type ReactNode,
+  type Ref,
 } from 'react'
 import { Icon } from '@/components/ui/Icon'
 import { ACCOUNT_PREFIXES, isCurrentPath } from '@/lib/site-navigation'
@@ -34,10 +35,12 @@ const TABS = [
 export function TabBar({
   accountHref,
   hidden,
+  moreRef,
   onMore,
 }: {
   accountHref: string
   hidden: boolean
+  moreRef: Ref<HTMLButtonElement>
   onMore: MouseEventHandler<HTMLButtonElement>
 }) {
   const pathname = usePathname()
@@ -73,6 +76,7 @@ export function TabBar({
         ))}
       </div>
       <button
+        ref={moreRef}
         type="button"
         aria-haspopup="dialog"
         data-active={onMoreRoute || undefined}

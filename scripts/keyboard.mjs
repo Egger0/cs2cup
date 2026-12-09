@@ -1,4 +1,5 @@
 import { chromium } from 'playwright'
+import { checkDirectoryFocus } from './keyboard-directory.mjs'
 import { installLoopbackRequestGuard, resolveE2EBaseUrl } from './loopback-url.mjs'
 
 const BASE = resolveE2EBaseUrl()
@@ -214,6 +215,7 @@ await mobile.keyboard.press('Escape')
 await mobile.waitForTimeout(350)
 check('Escape closes the directory', (await mobileToggle.getAttribute('aria-expanded')) === 'false')
 check('Focus returns to the directory control', await hasFocus(mobileMore))
+await checkDirectoryFocus(mobile, BASE, check)
 
 await mobile.goto(`${BASE}/tournaments/2026-nlc/register`, { waitUntil: 'domcontentloaded' })
 const mobileTabs = mobile.getByRole('navigation', { name: '赛事导航' })
