@@ -3,7 +3,14 @@
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState, type ComponentProps, type ReactNode } from 'react'
+import {
+  useEffect,
+  useState,
+  type ComponentProps,
+  type MouseEventHandler,
+  type ReactNode,
+  type Ref,
+} from 'react'
 import { Icon } from '@/components/ui/Icon'
 import { ACCOUNT_PREFIXES, isCurrentPath } from '@/lib/site-navigation'
 import styles from './TabBar.module.css'
@@ -28,11 +35,13 @@ const TABS = [
 export function TabBar({
   accountHref,
   hidden,
+  moreRef,
   onMore,
 }: {
   accountHref: string
   hidden: boolean
-  onMore: (button: HTMLButtonElement) => void
+  moreRef: Ref<HTMLButtonElement>
+  onMore: MouseEventHandler<HTMLButtonElement>
 }) {
   const pathname = usePathname()
   const compact = useMatchMedia(COMPACT)
@@ -53,7 +62,8 @@ export function TabBar({
       className={styles.bar}
       onClick={() => navigator.vibrate?.(8)}
       aria-label="底部导航"
-      hidden={hidden}
+      inert={hidden}
+      data-menu-hidden={hidden || undefined}
       data-glass-host=""
     >
       {compact ? <GlassLens value={selected} /> : null}
@@ -66,10 +76,12 @@ export function TabBar({
         ))}
       </div>
       <button
+        ref={moreRef}
         type="button"
         aria-haspopup="dialog"
         data-active={onMoreRoute || undefined}
-        onClick={event => onMore(event.currentTarget)}
+        aria-controls="site-menu"
+        onClick={onMore}
       >
         <Icon name="more" size={22} />
         <span className={styles.label}>更多</span>
