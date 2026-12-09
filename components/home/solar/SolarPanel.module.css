@@ -21,16 +21,18 @@
   }
 }
 .panel {
+  --panel-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
   position: absolute;
   z-index: 4;
   top: calc(var(--header-height) + 40px);
   right: var(--pad);
   display: flex;
   width: min(380px, 34vw);
-  max-height: calc(100% - var(--header-height) - 120px);
+  max-height: calc(100% - var(--header-height) - max(120px, 48px + var(--panel-bottom)));
   flex-direction: column;
   gap: 22px;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   scrollbar-width: none;
   color: var(--space-ink);
   font-size: var(--text-callout);
@@ -254,11 +256,10 @@
   }
   .panel {
     top: auto;
-    right: var(--pad);
-    bottom: 16px;
-    left: var(--pad);
+    bottom: max(16px, var(--panel-bottom));
+    inset-inline: var(--pad);
     width: auto;
-    max-height: min(460px, 56svh);
+    max-height: min(460px, 56svh, 100% - var(--header-height) - var(--panel-bottom) - 8px);
     gap: 14px;
   }
   .panel h2 {
@@ -274,7 +275,8 @@
   }
   .panel {
     top: calc(var(--header-height) + 8px);
-    bottom: 8px;
+    bottom: max(8px, var(--panel-bottom));
+    left: auto;
     width: min(340px, 44vw);
     max-height: none;
     gap: 10px;

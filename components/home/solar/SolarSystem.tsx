@@ -21,6 +21,7 @@ export function SolarSystem({ data }: { data: SolarData }) {
   const [selected, setSelected] = useState<string | null>(null)
   const [level, setLevel] = useState(0)
   const [fallback, setFallback] = useState(false)
+  const [hasRenderer, setHasRenderer] = useState(false)
   const select = useCallback((key: string | null, record = true) => {
     const active = document.activeElement
     if (active instanceof HTMLElement && active.dataset.solarKey && active.dataset.solarKey !== key)
@@ -118,6 +119,7 @@ export function SolarSystem({ data }: { data: SolarData }) {
         if (controller.signal.aborted || gaveUp) instance?.destroy()
         else {
           runtime.current = instance
+          setHasRenderer(Boolean(instance))
           instance?.focus(selection.current)
           instance?.progress(path.current.value, path.current.keys)
           if (instance && chosen) {
@@ -160,6 +162,7 @@ export function SolarSystem({ data }: { data: SolarData }) {
     }
   }, [data, select, zoom, back])
   const hover = (key: string | null) => runtime.current?.hover(key)
+  const canZoom = hasRenderer && !fallback
   const bodies = [
     { key: 'club', label: '宁理电竞社', sub: 'EST. 2022', event: false, detail: '' },
     ...data.games.flatMap(game => [
@@ -211,8 +214,24 @@ export function SolarSystem({ data }: { data: SolarData }) {
               className={`${styles.anchor} ${focusStyles.anchor}`}
               aria-label={`${body.label} ${body.sub}`}
               aria-pressed={selected === body.key}
-              onFocus={() => hover(body.key)}
-              onBlur={() => hover(null)}
+              onFocus={event => {
+                const anchor = event.currentTarget
+                if (!fallback && anchor.matches(':focus-visible')) {
+                  const box = anchor.getBoundingClientRect()
+                  const visible =
+                    anchor.dataset.visible === 'true' &&
+                    box.left >= 0 &&
+                    box.top >= 76 &&
+                    box.right <= document.documentElement.clientWidth &&
+                    box.bottom <= document.documentElement.clientHeight
+                  anchor.dataset.keyboardFocus = visible ? 'projected' : 'fallback'
+                }
+                hover(body.key)
+              }}
+              onBlur={event => {
+                delete event.currentTarget.dataset.keyboardFocus
+                hover(null)
+              }}
               onMouseEnter={() => hover(body.key)}
               onMouseLeave={() => hover(null)}
               onClick={() => select(body.key)}
@@ -224,8 +243,19 @@ export function SolarSystem({ data }: { data: SolarData }) {
           ))}
         </nav>
         <div key={`${selected}:${level}`} className={focusStyles.transition} aria-hidden="true" />
-        <SolarPanel data={data} selected={selected} level={level} onZoom={zoom} onBack={back} />
-        <p className={styles.hint} data-visible={Boolean(selected)} data-solar-reserve>
+        <SolarPanel
+          data={data}
+          selected={selected}
+          level={level}
+          canZoom={canZoom}
+          onZoom={zoom}
+          onBack={back}
+        />
+        <p
+          className={styles.hint}
+          data-visible={canZoom && data.games.some(game => game.slug === selected)}
+          data-solar-reserve
+        >
           拖拽旋转 · 双指缩放 · Esc 返回
         </p>
       </div>

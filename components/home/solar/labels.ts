@@ -80,12 +80,20 @@ export function createLabels(anchors: HTMLElement[]) {
         box.x + box.width <= width - 16 &&
         box.y + box.height <= height - 16
       const placed: Box[] = []
+      const focused = anchors.find(
+        anchor => anchor === document.activeElement && anchor.dataset.keyboardFocus,
+      )
+      if (focused) {
+        const rect = focused.getBoundingClientRect()
+        placed.push({ x: rect.left, y: rect.top, width: rect.width, height: rect.height })
+      }
       const hoveredFirst = [...anchors].sort(
         (a, b) =>
           Number(b.dataset.solarAnchor === state.hovered) -
           Number(a.dataset.solarAnchor === state.hovered),
       )
       for (const anchor of hoveredFirst) {
+        if (anchor === focused) continue
         const key = anchor.dataset.solarAnchor
         const body = system.bodies.find(item => item.key === key)
         if (!body) continue

@@ -14,7 +14,7 @@ export interface SandCallbacks {
   hover: (point: SandPoint | null) => void
   select: (point: SandPoint | null) => void
   ground: (x: number, y: number) => void
-  ready: () => void
+  ready: (mapId: string) => void
   fail: () => void
 }
 
@@ -59,6 +59,7 @@ export async function startSandTable(
   let height = 1
   let disposed = false
   let announced = false
+  let pendingReady: string | null = null
   let showing = 0
   let inside: number | null = null
   let inset = 0
@@ -87,18 +88,19 @@ export async function startSandTable(
     world.scale.y = 0.02 + ease(rise) * 0.98
     const unfolding = content.step(seconds, still, rise)
     const moving = still ? (orbit.snap(), false) : orbit.step(seconds)
-    if (moving) adaptation.sample(elapsed, width, height)
+    const active = moving || unfolding || rise < 1 || gestures.moving(now)
+    if (active && !still && adaptation.sample(elapsed, width, height)) return
     refine?.(orbit.view.distance / orbit.home.distance, orbit.view.target)
-    const active = moving || unfolding || rise < 1
     sharpness(active)
     content.settle(camera, width, height, labels)
     renderer.render(scene, camera)
     host.style.setProperty('--azimuth', `${-orbit.view.azimuth}rad`)
     if (content.plate)
       labels = placeAnchors(overlay, content.locate, world, camera, width, height, rise > 0.6)
-    if (!announced && content.plate) {
+    if (pendingReady !== null) {
       announced = true
-      callbacks.ready()
+      callbacks.ready(pendingReady)
+      pendingReady = null
     }
     if (active) frame = requestAnimationFrame(draw)
   }
@@ -132,7 +134,7 @@ export async function startSandTable(
   }
   let hoverFrame = 0
   let nudged = 0
-  const unbind = bindOrbit(
+  const gestures = bindOrbit(
     canvas,
     orbit,
     poke,
@@ -192,13 +194,16 @@ export async function startSandTable(
   resize()
 
   return {
-    async show(data: DeltaMapData) {
+    async show(data: DeltaMapData | null) {
       const token = ++showing
       refine = null
+      pendingReady = null
+      if (!data) return
       const map = await loadImagery(data.id, 1024).catch(() => null)
       if (disposed || token !== showing) return map?.dispose()
       if (!map) return callbacks.fail()
       content.setMap(data, map)
+      pendingReady = data.id
       inside = null
       level = null
       rise = 0
@@ -278,7 +283,7 @@ export async function startSandTable(
       cancelAnimationFrame(hoverFrame)
       clearTimeout(nudged)
       size.disconnect()
-      unbind()
+      gestures.dispose()
       canvas.removeEventListener('webglcontextlost', lost)
       document.removeEventListener('visibilitychange', visibility)
       content.clear()

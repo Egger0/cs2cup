@@ -8,6 +8,7 @@ import { PLANET_COLORS } from '@/lib/planets'
 import { getGame, safely } from '@/lib/queries/public'
 import { canManageSandRoutes } from '@/lib/project-content-access'
 import { findSandPlan, listSandPlans } from '@/lib/sand-route-store'
+import { parseRouteQuery } from '@/lib/sand-routes'
 import theme from '@/app/site-theme.module.css'
 import styles from './maps.module.css'
 
@@ -36,9 +37,9 @@ export default async function MapsPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>
-  searchParams: Promise<{ map?: string; plan?: string }>
+  searchParams: Promise<{ map?: string; plan?: string; level?: string; route?: string | string[] }>
 }) {
-  const [{ slug }, { map, plan }] = await Promise.all([params, searchParams])
+  const [{ slug }, { map, plan, level, route }] = await Promise.all([params, searchParams])
   const game = await getGame(slug)
   if (!game?.loadoutCodes) notFound()
   const [approved, linked] = await Promise.all([
@@ -48,6 +49,15 @@ export default async function MapsPage({
   const shared =
     linked && (linked.approved || (await safely(canManageSandRoutes, false))) ? linked : null
   const plans = shared && !shared.approved ? [shared, ...approved] : approved
+  const initialMap = deltaMap(shared?.mapId ?? map)
+  const requestedLevel = Number(level)
+  const initialLevel =
+    Number.isInteger(requestedLevel) &&
+    requestedLevel >= 0 &&
+    requestedLevel < initialMap.levels.length
+      ? requestedLevel
+      : 0
+  const routeCode = typeof route === 'string' ? route : null
   const loadouts = `/games/${game.slug}/loadouts`
 
   return (
@@ -66,8 +76,11 @@ export default async function MapsPage({
 
       <section className={`${theme.dark} ${styles.stage}`} id="sandtable">
         <SandTable
+          key={JSON.stringify([initialMap.id, initialLevel, shared?.id, routeCode])}
           maps={DELTA_MAPS}
-          initial={deltaMap(shared?.mapId ?? map).id}
+          initial={initialMap.id}
+          initialLevel={initialLevel}
+          initialRoute={parseRouteQuery(routeCode)}
           loadouts={loadouts}
           plans={plans}
           shared={shared}

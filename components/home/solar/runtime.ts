@@ -130,8 +130,15 @@ export async function startSolar(
     const elapsed = now - rendered
     const delta = Math.min(elapsed / 1000, 0.05)
     rendered = now
-    if (moving && looping && active && state.entry >= 1 && state.chapter === 'near')
+    if (
+      moving &&
+      looping &&
+      active &&
+      state.entry >= 1 &&
+      state.chapter === 'near' &&
       adaptation.sample(elapsed, width, height)
+    )
+      return
     if (moving) seconds += delta
     if (state.entry < 1) state.entry = moving ? Math.min(1, state.entry + delta / entryDuration) : 1
     const root = document.documentElement

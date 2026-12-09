@@ -1,10 +1,3 @@
-.anchor[data-visible='false']:focus-visible {
-  top: calc(var(--header-height) + 24px);
-  left: 24px;
-  opacity: 1;
-  pointer-events: auto;
-  transform: none;
-}
 .detail {
   display: none;
   max-width: 230px;

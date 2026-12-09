@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import { PageMasthead, SectionHead } from '@/components/domain/Sections'
 import { ButtonLink, Empty } from '@/components/ui'
 import { cloudflareBindings } from '@/lib/cloudflare-bindings'
@@ -26,7 +26,8 @@ import { PLANET_COLORS } from '@/lib/planets'
 import { getGame } from '@/lib/queries/public'
 import { sharedCache } from '@/lib/shared-cache'
 import { LoadoutCards } from './LoadoutCards'
-import { LoadoutFilters, LoadoutPager, type BrowseState } from './LoadoutFilters'
+import { LoadoutFilters, type BrowseState } from './LoadoutFilters'
+import { LoadoutPager } from './LoadoutPager'
 import { LoadoutLookup } from './LoadoutLookup'
 import { HeroBuild, HeroStats } from './LoadoutHero'
 import { LoadoutSubmitForm } from './LoadoutSubmitForm'
@@ -79,7 +80,7 @@ export default async function LoadoutsPage({
   params: Promise<{ slug: string }>
   searchParams: Promise<Search>
 }) {
-  const [{ slug }, search] = await Promise.all([params, searchParams])
+  const [{ slug }, requested] = await Promise.all([params, searchParams])
   const game = await getGame(slug)
   if (!game?.loadoutCodes) notFound()
   const db = cloudflareBindings().db
@@ -89,11 +90,12 @@ export default async function LoadoutsPage({
       ? context.account.id
       : null
 
-  const restricted = Object.keys(search).some(
-    key => key !== 'mode' && key !== 'paste' && search[key as keyof Search],
-  )
   const member = accountId ? await isApprovedMember(accountId) : false
-  if (restricted && !member) redirect(`/games/${game.slug}/loadouts`)
+  const { mode: requestedMode, paste } = requested
+  const search: Search = member ? requested : { mode: requestedMode, paste }
+  const lockedSelection =
+    !member &&
+    Object.entries(requested).some(([key, value]) => key !== 'mode' && key !== 'paste' && value)
 
   const mode = pick(search.mode, Object.keys(LOADOUT_MODES) as LoadoutMode[]) ?? 'operations'
   const source = pick(search.source, ['member', 'official'] as LoadoutSource[])
@@ -167,7 +169,9 @@ export default async function LoadoutsPage({
     facets.groups
       .filter(group => group.source === from)
       .reduce((sum, group) => sum + group.count, 0)
-  const filtered = Boolean(category || weapon || price || state.map || state.tag || state.saved)
+  const filtered = Boolean(
+    source || category || weapon || price || state.map || state.tag || state.saved,
+  )
 
   return (
     <>
@@ -212,8 +216,9 @@ export default async function LoadoutsPage({
           ) : null}
           {member ? null : (
             <p className={styles.gate}>
-              完整筛选、翻页和随机抽取仅对社员开放，<Link href="/account">登录并申请入社</Link>
-              后即可使用。
+              {lockedSelection ? '已显示公开列表，链接中的社员筛选条件未应用。' : null}
+              完整筛选、翻页和随机抽取仅对社员开放，
+              <Link href="/account">前往账号查看入社资格</Link>。
             </p>
           )}
           <LoadoutFilters
@@ -222,6 +227,7 @@ export default async function LoadoutsPage({
             facets={facets}
             total={total}
             signedIn={Boolean(accountId)}
+            member={member}
             lookup={<LoadoutLookup slug={game.slug} />}
           />
 
@@ -242,7 +248,9 @@ export default async function LoadoutsPage({
                 : `${LOADOUT_MODES[mode]}还是一片空白，第一套方案等你来填。`}
             </Empty>
           )}
-          <LoadoutPager slug={game.slug} state={state} pages={Math.ceil(total / PAGE_SIZE)} />
+          {member ? (
+            <LoadoutPager slug={game.slug} state={state} pages={Math.ceil(total / PAGE_SIZE)} />
+          ) : null}
 
           {expired.codes.length ? (
             <details className={styles.expired}>

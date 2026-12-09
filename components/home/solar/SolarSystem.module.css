@@ -133,6 +133,17 @@
   color: #fff;
   opacity: 1;
 }
+.overlay[data-solar-fallback='false'] .anchor:focus-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: none;
+}
+.overlay[data-solar-fallback='false'] .anchor[data-keyboard-focus='fallback']:focus-visible {
+  top: calc(var(--header-height) + 24px);
+  left: var(--pad);
+  transform: none;
+}
 .anchor[data-satellite='true'] > span:first-child {
   font-size: var(--text-caption);
   font-weight: var(--weight-medium);

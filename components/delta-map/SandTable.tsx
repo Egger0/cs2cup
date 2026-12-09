@@ -5,13 +5,11 @@ import { hardwareBackend } from '@/components/home/solar/hardware'
 import {
   NIGHT_LEVEL,
   SAND_DEFAULT_KINDS,
-  mapDataUrl,
-  type DeltaMapData,
   type DeltaMapSummary,
   type SandKind,
   type SandPoint,
 } from '@/lib/delta-sand'
-import type { SandPlan } from '@/lib/sand-routes'
+import { ROUTE_STOPS, type SandPlan, type Waypoint } from '@/lib/sand-routes'
 import type { SandRuntime } from './runtime'
 import { SandDrawer, type SandTab } from './SandDrawer'
 import { SandLayers } from './SandLayers'
@@ -19,16 +17,21 @@ import { SandRail } from './SandRail'
 import { SandStage, type SandMode } from './SandStage'
 import styles from './SandTable.module.css'
 import { useSandRoute } from './useSandRoute'
+import { useSandData } from './useSandData'
 
 export function SandTable({
   maps,
   initial,
+  initialLevel,
+  initialRoute,
   loadouts,
   plans,
   shared,
 }: {
   maps: DeltaMapSummary[]
   initial: string
+  initialLevel: number
+  initialRoute: Waypoint[]
   loadouts: string
   plans: SandPlan[]
   shared: SandPlan | null
@@ -36,34 +39,34 @@ export function SandTable({
   const host = useRef<HTMLDivElement>(null)
   const overlay = useRef<HTMLDivElement>(null)
   const runtime = useRef<SandRuntime | null>(null)
-  const cache = useRef(new Map<string, Promise<DeltaMapData>>())
   const ground = useRef<(x: number, y: number) => void>(() => {})
   const pickRef = useRef<(point: SandPoint | null) => void>(() => {})
   const [mapId, setMapId] = useState(initial)
-  const [level, setLevel] = useState(shared?.level ?? 0)
+  const [level, setLevel] = useState(shared?.level ?? initialLevel)
   const [kinds, setKinds] = useState<ReadonlySet<SandKind>>(() => new Set(SAND_DEFAULT_KINDS))
-  const [data, setData] = useState<DeltaMapData | null>(null)
   const [mode, setMode] = useState<SandMode>('loading')
+  const [renderedMap, setRenderedMap] = useState<string | null>(null)
   const [booted, setBooted] = useState(false)
   const [hovered, setHovered] = useState<SandPoint | null>(null)
   const [selected, setSelected] = useState<SandPoint | null>(null)
   const [building, setBuilding] = useState<number | null>(null)
   const [floor, setFloor] = useState<string | null>(null)
-  const { route, routing, stop, plan, setRouting, setStop, edit, open } = useSandRoute(shared)
+  const [region, setRegion] = useState<[number, number] | null>(null)
+  const { route, routing, stop, plan, setRouting, setStop, edit, open } = useSandRoute(
+    shared,
+    initialRoute,
+  )
   const [tab, setTab] = useState<SandTab>('intel')
   const drawer = useRef<HTMLDivElement>(null)
   const map = maps.find(entry => entry.id === mapId) ?? maps[0]!
-  const current = data?.id === map.id ? data : null
+  const { data: current, failed, retry } = useSandData(map.id)
+  const stageMode = !current || (mode === 'solid' && renderedMap !== map.id) ? 'loading' : mode
 
   useEffect(() => {
-    const params = new URLSearchParams(location.search)
-    const saved = Number(params.get('level'))
     const controller = new AbortController()
-    queueMicrotask(() => {
-      if (controller.signal.aborted) return
-      if (saved > 0 && !params.has('plan')) setLevel(saved)
-    })
+    let gaveUp = false
     const give = () => {
+      gaveUp = true
       runtime.current?.destroy()
       runtime.current = null
       if (!controller.signal.aborted) setMode('flat')
@@ -88,7 +91,10 @@ export function SandTable({
             hover: setHovered,
             select: point => pickRef.current(point),
             ground: (x, y) => ground.current(x, y),
-            ready: () => setMode('solid'),
+            ready: id => {
+              setRenderedMap(id)
+              setMode('solid')
+            },
             fail: give,
           },
           controller.signal,
@@ -96,7 +102,7 @@ export function SandTable({
       })
       .then(instance => {
         window.clearTimeout(watchdog)
-        if (controller.signal.aborted) return instance?.destroy()
+        if (controller.signal.aborted || gaveUp) return instance?.destroy()
         runtime.current = instance
         setBooted(Boolean(instance))
       })
@@ -110,24 +116,6 @@ export function SandTable({
   }, [])
 
   useEffect(() => {
-    let active = true
-    const pending =
-      cache.current.get(map.id) ??
-      fetch(mapDataUrl(map.id)).then(response => {
-        if (!response.ok) throw new Error(`Map data ${response.status}`)
-        return response.json() as Promise<DeltaMapData>
-      })
-    cache.current.set(map.id, pending)
-    pending.then(
-      value => active && setData(value),
-      () => cache.current.delete(map.id),
-    )
-    return () => {
-      active = false
-    }
-  }, [map.id])
-
-  useEffect(() => {
     const url = new URL(location.href)
     url.searchParams.set('map', map.id)
     if (level) url.searchParams.set('level', String(level))
@@ -137,7 +125,7 @@ export function SandTable({
 
   const levelName = map.levels[level] ?? ''
   useEffect(() => {
-    if (booted && current) void runtime.current?.show(current)
+    if (booted) void runtime.current?.show(current)
   }, [booted, current])
   useEffect(() => {
     if (booted) runtime.current?.level(level)
@@ -162,6 +150,7 @@ export function SandTable({
   }, [booted])
 
   const focusPoint = (point: SandPoint) => {
+    setRegion(null)
     setSelected(point)
     setKinds(previous => (previous.has(point[0]) ? previous : new Set([...previous, point[0]])))
     const [owner, code] = (point[6] ?? '').split(':')
@@ -176,12 +165,14 @@ export function SandTable({
     }
   }
   useEffect(() => {
+    const append = (point: Waypoint) =>
+      edit(previous => (previous.length >= ROUTE_STOPS.max ? previous : [...previous, point]))
     ground.current = (x, y) => {
-      if (routing) edit(previous => [...previous, [x, y]])
+      if (routing) append([x, y])
       else runtime.current?.focus(x, y)
     }
     pickRef.current = point => {
-      if (routing && point && !point[6]) edit(previous => [...previous, [point[1], point[2]]])
+      if (routing && point && !point[6]) append([point[1], point[2]])
       else setSelected(point)
     }
   }, [routing, edit])
@@ -198,25 +189,41 @@ export function SandTable({
     setHovered(null)
     setBuilding(null)
     setFloor(null)
+    setRegion(null)
+  }
+
+  const focusRegion = (x: number, y: number) => {
+    reset()
+    if (stageMode === 'solid') runtime.current?.focus(x, y, 1.3)
+    if (stageMode === 'flat') {
+      setRegion([x, y])
+      host.current
+        ?.querySelector(`[data-sand-region][data-x="${x}"][data-y="${y}"]`)
+        ?.scrollIntoView({ block: 'nearest' })
+    }
   }
 
   const chooseMap = (id: string) => {
     if (id === map.id) return
     setMapId(id)
     setLevel(0)
+    setTab('intel')
+    setRouting(false)
     edit([])
     reset()
   }
   const points = current?.levels[level]?.points ?? []
 
   return (
-    <div className={styles.table} data-mode={mode} data-routing={routing}>
+    <div className={styles.table} data-mode={stageMode} data-routing={routing}>
       <SandStage
         host={host}
         overlay={overlay}
         data={current}
         mapId={map.id}
-        mode={mode}
+        mode={stageMode}
+        failed={failed}
+        region={region}
         level={level}
         kinds={kinds}
         pinned={hovered ?? selected}
@@ -226,7 +233,11 @@ export function SandTable({
         route={route}
         stop={stop}
         runtime={runtime}
-        onPoint={focusPoint}
+        onPoint={point => {
+          if (routing && !point[6]) ground.current(point[1], point[2])
+          else focusPoint(point)
+        }}
+        onRegion={focusRegion}
         onFloor={setFloor}
         onGround={(x, y) => ground.current(x, y)}
         onStop={visit}
@@ -242,6 +253,9 @@ export function SandTable({
         <SandDrawer
           map={map}
           data={current}
+          failed={failed}
+          onRetry={retry}
+          flat={stageMode === 'flat'}
           level={level}
           tab={tab}
           selected={selected}
@@ -259,10 +273,7 @@ export function SandTable({
             reset()
           }}
           onPoint={focusPoint}
-          onRegion={(x, y) => {
-            reset()
-            runtime.current?.focus(x, y, 1.3)
-          }}
+          onRegion={focusRegion}
           onBuilding={(index, code) => {
             setSelected(null)
             setBuilding(index)

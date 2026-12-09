@@ -92,6 +92,34 @@
   scrollbar-width: thin;
 }
 
+.retry {
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 0 14px;
+  border: 1px solid rgb(155 202 235 / 62%);
+  border-radius: var(--radius-sm);
+  color: var(--space-ink);
+  font: var(--weight-medium) var(--text-footnote) var(--font-body);
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.retry:focus-visible {
+  outline: 2px solid var(--honour);
+  outline-offset: 2px;
+}
+
+.retry:active {
+  background: rgb(155 202 235 / 16%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .retry:hover {
+    border-color: var(--honour);
+  }
+}
+
 .boss {
   display: flex;
   gap: 10px;

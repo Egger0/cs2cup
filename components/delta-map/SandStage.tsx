@@ -1,4 +1,4 @@
-import type { CSSProperties, MouseEvent, ReactNode, RefObject } from 'react'
+import { useRef, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import {
   SAND_KINDS,
   floorImageUrl,
@@ -25,6 +25,8 @@ export function SandStage({
   data,
   mapId,
   mode,
+  failed,
+  region,
   level,
   kinds,
   pinned,
@@ -36,6 +38,7 @@ export function SandStage({
   runtime,
   children,
   onPoint,
+  onRegion,
   onFloor,
   onGround,
   onStop,
@@ -46,6 +49,8 @@ export function SandStage({
   data: DeltaMapData | null
   mapId: string
   mode: SandMode
+  failed: boolean
+  region: [number, number] | null
   level: number
   kinds: ReadonlySet<SandKind>
   pinned: SandPoint | null
@@ -57,11 +62,13 @@ export function SandStage({
   runtime: RefObject<SandRuntime | null>
   children: ReactNode
   onPoint: (point: SandPoint) => void
+  onRegion: (x: number, y: number) => void
   onFloor: (code: string) => void
   onGround: (x: number, y: number) => void
   onStop: (index: number) => void
   onOverview: () => void
 }) {
+  const poster = useRef<HTMLImageElement>(null)
   const flat = mode === 'flat'
   const inside = building === null ? null : (data?.buildings[building] ?? null)
   const frame = inside && floor ? inside.frames[inside.floors.indexOf(floor)] : undefined
@@ -70,16 +77,16 @@ export function SandStage({
   )
   const tap = (event: MouseEvent<HTMLDivElement>) => {
     if (!flat || !routing || event.target !== event.currentTarget) return
-    const rect = event.currentTarget.getBoundingClientRect()
-    const side = Math.min(rect.width, rect.height)
-    const x = (event.clientX - rect.left - (rect.width - side) / 2) / side
-    const y = (event.clientY - rect.top - (rect.height - side) / 2) / side
+    const rect = poster.current?.getBoundingClientRect()
+    if (!rect?.width || !rect.height) return
+    const x = (event.clientX - rect.left) / rect.width
+    const y = (event.clientY - rect.top) / rect.height
     if (x >= 0 && y >= 0 && x <= 1 && y <= 1) onGround(x, y)
   }
   const conditions = pinned?.[4].split(' · ') ?? []
   return (
     <div ref={host} className={styles.viewport} data-sand-stage>
-      <img className={styles.poster} src={mapImageUrl(mapId, 1024)} alt="" />
+      <img ref={poster} className={styles.poster} src={mapImageUrl(mapId, 1024)} alt="" />
       {flat && frame ? (
         <img
           className={styles.floorPlan}
@@ -133,10 +140,12 @@ export function SandStage({
                 type="button"
                 className={styles.region}
                 data-sand-anchor
+                data-sand-region
                 data-x={x}
                 data-y={y}
+                aria-pressed={flat ? region?.[0] === x && region?.[1] === y : undefined}
                 style={spot(x, y)}
-                onClick={() => runtime.current?.focus(x, y)}
+                onClick={() => onRegion(x, y)}
               >
                 {name}
               </button>
@@ -201,12 +210,14 @@ export function SandStage({
         </div>
       ) : null}
       <p className={hud.hint} aria-live="polite">
-        {routing
-          ? '点沙盘添加途经点'
-          : mode === 'flat'
-            ? '俯视图模式：这台设备没有开启 3D'
-            : mode === 'loading'
-              ? '沙盘展开中'
+        {mode === 'loading'
+          ? failed
+            ? null
+            : '沙盘展开中'
+          : routing
+            ? '点沙盘添加途经点'
+            : mode === 'flat'
+              ? '俯视图模式：这台设备没有开启 3D'
               : null}
       </p>
     </div>
