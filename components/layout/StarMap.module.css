@@ -1,48 +1,27 @@
 .menu {
   position: fixed;
   z-index: 1;
-  inset: 0;
+  inset: var(--header-height) 0 0;
   overflow: hidden auto;
   overscroll-behavior: contain;
-  padding: calc(var(--header-height) + clamp(20px, 4vh, 40px))
-    max(var(--pad), calc((100% - var(--wrap)) / 2 + var(--pad))) 48px;
+  padding: clamp(20px, 4vh, 40px) max(var(--pad), calc((100% - var(--wrap)) / 2 + var(--pad))) 48px;
   color: #f1efe8;
   background: rgb(8 10 13 / 96%);
   -webkit-backdrop-filter: blur(24px) saturate(1.4);
   backdrop-filter: blur(24px) saturate(1.4);
-  clip-path: circle(0 at var(--origin));
+  clip-path: inset(0 0 100% 0);
   pointer-events: none;
   visibility: hidden;
-  animation: conceal 320ms cubic-bezier(0.7, 0, 0.84, 0);
-  transition: visibility 0s linear 320ms;
+  transition:
+    clip-path var(--directory-duration) var(--ease-out),
+    visibility 0s linear var(--directory-duration);
 }
 
 .menu[data-open] {
-  clip-path: none;
+  clip-path: inset(0);
   pointer-events: auto;
   visibility: visible;
-  animation: reveal 560ms cubic-bezier(0.16, 1, 0.3, 1);
-  transition: none;
-}
-
-@keyframes reveal {
-  from {
-    clip-path: circle(0 at var(--origin));
-  }
-
-  to {
-    clip-path: circle(150vmax at var(--origin));
-  }
-}
-
-@keyframes conceal {
-  from {
-    clip-path: circle(150vmax at var(--origin));
-  }
-
-  to {
-    clip-path: circle(0 at var(--origin));
-  }
+  transition-delay: 0s;
 }
 
 .utility {
@@ -144,7 +123,7 @@
     background: rgb(0 0 0 / 40%);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 240ms ease;
+    transition: opacity var(--directory-duration) var(--ease-out);
   }
 
   .scrim[data-open] {
@@ -154,7 +133,7 @@
 
   .menu {
     bottom: auto;
-    max-height: 100dvh;
+    max-height: calc(100dvh - var(--header-height));
     padding-bottom: 40px;
     border-bottom: 1px solid rgb(241 239 232 / 10%);
     box-shadow: 0 30px 80px rgb(0 0 0 / 40%);
@@ -177,11 +156,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .menu,
-  .menu[data-open] {
-    animation: none;
-  }
-
   .searchLink,
   .group a {
     transition: none;

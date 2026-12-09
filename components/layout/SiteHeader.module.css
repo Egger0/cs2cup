@@ -1,8 +1,13 @@
+:global(html):has(.dock) {
+  scrollbar-gutter: stable;
+}
+
 .dock {
   --header-ink: #f1efe8;
   --header-muted: rgb(241 239 232 / 64%);
   --header-line: rgb(241 239 232 / 12%);
   --header-accent: #9bcaeb;
+  --directory-duration: 180ms;
   position: fixed;
   top: 0;
   right: 0;
@@ -46,8 +51,23 @@
   backdrop-filter: none;
 }
 
-.dock[data-open]::before {
-  display: none;
+.dock[data-open] {
+  --directory-duration: 220ms;
+  --directory-dock-opacity: 1;
+}
+
+.dock[data-menu-instant] {
+  --directory-duration: 0ms;
+}
+
+.dock::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: rgb(8 10 13 / 96%);
+  content: '';
+  opacity: var(--directory-dock-opacity, 0);
+  transition: opacity var(--directory-duration) var(--ease-out);
 }
 
 .dock :focus-visible {
@@ -155,6 +175,26 @@
   gap: 4px;
 }
 
+.navigation {
+  display: contents;
+}
+
+.utilities {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+}
+
+.navigation > *,
+.utilities {
+  transition: opacity var(--directory-duration) var(--ease-out);
+}
+
+.dock[data-open] :is(.navigation > *, .utilities) {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .toggle {
   display: inline-grid;
   width: 44px;
@@ -220,12 +260,31 @@
 }
 
 @media (max-width: 960px) {
+  .menuToggle {
+    position: absolute;
+    inset-inline-end: var(--pad);
+    transition:
+      opacity var(--directory-duration) var(--ease-out),
+      visibility 0s linear var(--directory-duration);
+  }
+
   .menuToggle[aria-expanded='false'] {
-    display: none;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .menuToggle[aria-expanded='true'] {
+    transition-delay: 0s;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .dock,
+  .dock[data-open] {
+    --directory-duration: 0ms;
+  }
+
   .mark,
   .toggle {
     transition: none;
@@ -235,6 +294,11 @@
   .menuIcon::after {
     transition: none;
   }
+}
+
+.dock[data-menu-instant] .menuIcon::before,
+.dock[data-menu-instant] .menuIcon::after {
+  transition: none;
 }
 
 .inner,
@@ -276,12 +340,6 @@
 
 .register:active {
   transform: scale(var(--press));
-}
-
-.concealed {
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
 }
 
 @media (max-width: 540px) {

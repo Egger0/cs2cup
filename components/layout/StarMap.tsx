@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import type { CSSProperties, Ref } from 'react'
+import type { Ref } from 'react'
 import { Icon } from '@/components/ui/Icon'
 import type { SiteNavLink } from './SiteHeaderFallback'
 import { ThemeToggle } from './ThemeToggle'
@@ -12,16 +12,16 @@ const DOCUMENT_LINKS = new Set(['/me', '/account', '/account/security', '/admin'
 export function StarMap({
   ref,
   open,
-  origin,
   links,
   active,
+  onDismiss,
   onNavigate,
 }: {
   ref: Ref<HTMLDivElement>
   open: boolean
-  origin: string
   links: SiteNavLink[]
   active: number
+  onDismiss: () => void
   onNavigate: () => void
 }) {
   const groups = new Map<string, (SiteNavLink & { index: number })[]>()
@@ -35,7 +35,7 @@ export function StarMap({
         className={styles.scrim}
         data-open={open || undefined}
         aria-hidden="true"
-        onClick={onNavigate}
+        onClick={onDismiss}
       />
       <div
         id="site-menu"
@@ -44,7 +44,6 @@ export function StarMap({
         data-open={open || undefined}
         aria-hidden={!open}
         inert={!open}
-        style={{ '--origin': origin } as CSSProperties}
       >
         <nav className={styles.index} aria-label="全部页面">
           {[...groups].map(([group, items]) => (

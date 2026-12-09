@@ -23,6 +23,16 @@
   -webkit-backdrop-filter: blur(26px) saturate(1.9);
   backdrop-filter: blur(26px) saturate(1.9);
   pointer-events: auto;
+  transition:
+    opacity var(--directory-duration) var(--ease-out),
+    visibility 0s;
+}
+
+.bar[data-menu-hidden] {
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition-delay: 0s, var(--directory-duration);
 }
 
 .tabs {
@@ -88,7 +98,7 @@
 }
 
 @media (max-width: 960px) {
-  .bar:not([hidden]) {
+  .bar {
     display: flex;
     animation: rise 560ms var(--spring) both;
   }
@@ -114,7 +124,7 @@
     transition: none;
   }
 
-  .bar:not([hidden]) {
+  .bar {
     animation: none;
   }
 }

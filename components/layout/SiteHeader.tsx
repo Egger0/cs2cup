@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -22,14 +22,13 @@ export interface SiteHeaderProps {
 
 export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
   const pathname = usePathname()
-  const [open, setOpen] = useState(false)
-  const [origin, setOrigin] = useState('100% 0')
+  const [{ open, instant }, setMenu] = useState({ open: false, instant: false })
   const [clientReady, setClientReady] = useState(false)
   const brandRef = useRef<HTMLAnchorElement>(null)
   const headerRef = useRef<HTMLElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
-  const toggleRef = useRef<HTMLButtonElement>(null)
-  const triggerRef = useRef<HTMLElement | null>(null)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const restoreFrame = useRef(0)
   const brandName = setting.clubName === '宁波理工电竞社' ? '宁理电竞社' : setting.clubName
   const usesDefaultMark = !setting.logoUrl || setting.logoUrl === '/brand/club-logo.jpg'
   const active = links.reduce((best, link, index) => {
@@ -73,30 +72,43 @@ export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
     }
   }, [])
 
+  const closeMenu = useCallback((instant: boolean) => {
+    setMenu({ open: false, instant })
+    window.cancelAnimationFrame(restoreFrame.current)
+    restoreFrame.current = window.requestAnimationFrame(() =>
+      triggerRef.current?.focus({ preventScroll: true }),
+    )
+  }, [])
+
   useEffect(() => {
-    const close = () => setOpen(false)
+    const close = () => setMenu({ open: false, instant: true })
     window.addEventListener('popstate', close)
-    return () => window.removeEventListener('popstate', close)
+    return () => {
+      window.removeEventListener('popstate', close)
+      window.cancelAnimationFrame(restoreFrame.current)
+    }
   }, [])
 
   useEffect(() => {
     if (!open) return
 
     const inertTargets = document.querySelectorAll<HTMLElement>('main, footer, .skip')
-    const previousOverflow = document.documentElement.style.overflow
+    const root = document.documentElement
+    const previousOverflow = root.style.overflow
     inertTargets.forEach(element => {
       element.inert = true
     })
-    document.documentElement.style.overflow = 'hidden'
+    root.style.overflow = 'hidden'
 
-    const focusTimer = window.setTimeout(
-      () => menuRef.current?.querySelectorAll<HTMLElement>('nav a')[Math.max(0, active)]?.focus(),
-      80,
-    )
+    const focusMenu = () =>
+      menuRef.current
+        ?.querySelectorAll<HTMLElement>('nav a')
+        [Math.max(0, active)]?.focus({ preventScroll: true })
+    const focusTimer = instant ? undefined : window.setTimeout(focusMenu, 80)
+    if (instant) focusMenu()
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setOpen(false)
-        requestAnimationFrame(() => triggerRef.current?.focus())
+        closeMenu(true)
         return
       }
       if (event.key !== 'Tab') return
@@ -120,21 +132,22 @@ export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
     return () => {
       window.clearTimeout(focusTimer)
       document.removeEventListener('keydown', handleKeyDown)
-      document.documentElement.style.overflow = previousOverflow
+      root.style.overflow = previousOverflow
       inertTargets.forEach(element => {
         element.inert = false
       })
     }
-  }, [open, active])
+  }, [open, active, instant, closeMenu])
 
-  const toggle = (trigger: HTMLElement | null = toggleRef.current) => {
-    triggerRef.current = trigger
-    const box = trigger?.getBoundingClientRect()
-    if (box)
-      setOrigin(
-        `${Math.round(box.left + box.width / 2)}px ${Math.round(box.top + box.height / 2)}px`,
-      )
-    setOpen(value => !value)
+  const toggle = (event: MouseEvent<HTMLButtonElement>) => {
+    const instant = event.detail === 0
+    if (open) {
+      closeMenu(instant)
+      return
+    }
+    window.cancelAnimationFrame(restoreFrame.current)
+    triggerRef.current = event.currentTarget
+    setMenu({ open: true, instant })
   }
 
   return (
@@ -142,12 +155,18 @@ export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
       ref={headerRef}
       className={styles.dock}
       data-open={open || undefined}
+      data-menu-instant={instant || undefined}
       role={open ? 'dialog' : undefined}
       aria-modal={open ? 'true' : undefined}
       aria-label={open ? '全站目录' : undefined}
     >
       <div className={styles.inner} data-layout-container>
-        <Link ref={brandRef} href="/" className={styles.brand} onClick={() => setOpen(false)}>
+        <Link
+          ref={brandRef}
+          href="/"
+          className={styles.brand}
+          onClick={() => setMenu({ open: false, instant: true })}
+        >
           <span className={styles.mark}>
             <Image
               src={usesDefaultMark ? '/brand/club-mark.svg' : setting.logoUrl!}
@@ -161,32 +180,29 @@ export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
           <span className={styles.names}>{brandName}</span>
         </Link>
 
-        <PrimaryNav hidden={open} />
+        <div className={styles.navigation} inert={open}>
+          <PrimaryNav />
+        </div>
 
         <div className={styles.actions}>
-          <HeaderSearch hidden={open} />
-          <AccountPortal href={accountLink.href} label={accountLink.label} hidden={open} />
-          {accountLink.href === '/login' ? (
-            <Link
-              href="/register"
-              className={open ? `${styles.register} ${styles.concealed}` : styles.register}
-              aria-hidden={open || undefined}
-              tabIndex={open ? -1 : undefined}
-              data-glass-host=""
-            >
-              <GlassFill />
-              注册
-            </Link>
-          ) : null}
+          <div className={styles.utilities} inert={open}>
+            <HeaderSearch />
+            <AccountPortal href={accountLink.href} label={accountLink.label} />
+            {accountLink.href === '/login' ? (
+              <Link href="/register" className={styles.register} data-glass-host="">
+                <GlassFill />
+                注册
+              </Link>
+            ) : null}
+          </div>
           {clientReady ? (
             <button
-              ref={toggleRef}
               type="button"
               className={`${styles.toggle} ${styles.menuToggle}`}
               aria-controls="site-menu"
               aria-expanded={open}
               aria-label={open ? '关闭全站目录' : '打开全站目录'}
-              onClick={() => toggle()}
+              onClick={toggle}
             >
               <span className={styles.menuIcon} aria-hidden="true" />
             </button>
@@ -201,10 +217,10 @@ export function SiteHeader({ setting, links, accountLink }: SiteHeaderProps) {
       <StarMap
         ref={menuRef}
         open={open}
-        origin={origin}
         links={links}
         active={active}
-        onNavigate={() => setOpen(false)}
+        onDismiss={() => closeMenu(false)}
+        onNavigate={() => setMenu({ open: false, instant: true })}
       />
     </header>
   )
