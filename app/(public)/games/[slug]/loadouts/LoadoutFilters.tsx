@@ -71,7 +71,7 @@ export function LoadoutFilters({
       aria-current={active ? 'true' : undefined}
       aria-label={member ? undefined : `${label} · 仅社员筛选，前往账号`}
       prefetch={member ? undefined : false}
-      scroll={false}
+      scroll={member ? false : undefined}
     >
       {label}
       {count === undefined ? null : <small>{count}</small>}

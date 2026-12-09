@@ -100,7 +100,7 @@ export function SandDrawer({
         <div className={styles.body}>
           <p role="status">{failed ? '地图情报加载失败。' : '正在加载地图情报…'}</p>
           {failed ? (
-            <button type="button" onClick={onRetry}>
+            <button className={styles.retry} type="button" onClick={onRetry}>
               重试
             </button>
           ) : null}

@@ -208,6 +208,7 @@ export function SandTable({
     setMapId(id)
     setLevel(0)
     setTab('intel')
+    setRouting(false)
     edit([])
     reset()
   }
