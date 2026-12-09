@@ -6,10 +6,17 @@ import type { ProMatchScreenshotBrowser } from './qq-card-screenshot.ts'
 export const CLUB_KOOK_GUILD_ID = '3715592670073195'
 const API = 'https://www.kookapp.cn/api/v3/'
 const EMPTY = '当前没有人在语音频道。'
-type Room = { name: string; members: string[] }
+type Member = { name: string; avatar: string | null }
+type Room = { name: string; members: Member[] }
 type Snapshot = { rooms: Room[]; total: number; readAt: number }
 type KookChannel = { id: string; name: string; type: number; is_category: boolean }
-type KookUser = { id: string; nickname?: string; username?: string; bot?: boolean }
+type KookUser = {
+  id: string
+  nickname?: string
+  username?: string
+  avatar?: string
+  bot?: boolean
+}
 export type KookVoiceBatchBinding = { rosters(ids: string[]): Promise<KookUser[][]> }
 export const KOOK_VOICE_BATCH_SIZE = 32
 
@@ -17,6 +24,21 @@ let cached: { until: number; snapshot: Snapshot } | undefined
 
 function label(value: string) {
   return value.replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g, '').trim()
+}
+
+function avatarOf(value: unknown) {
+  if (typeof value !== 'string' || value.length > 2048) return null
+  const url = URL.parse(value)
+  if (
+    !url ||
+    url.protocol !== 'https:' ||
+    !/(^|\.)(kookapp|kaiheila)\.cn$/.test(url.hostname) ||
+    url.username ||
+    url.password ||
+    url.port
+  )
+    return null
+  return url.href
 }
 
 async function query<T>(
@@ -93,7 +115,10 @@ async function snapshotOf(token: string, now: number, batch?: KookVoiceBatchBind
         if (!user || typeof user.id !== 'string') throw new Error('Invalid KOOK voice member')
         if (user.bot || people.has(user.id)) continue
         people.add(user.id)
-        members.push(label(user.nickname || user.username || '') || '未命名成员')
+        members.push({
+          name: label(user.nickname || user.username || '') || '未命名成员',
+          avatar: avatarOf(user.avatar),
+        })
       }
       if (members.length) rooms.push({ name, members })
     }
@@ -106,11 +131,23 @@ async function snapshotOf(token: string, now: number, batch?: KookVoiceBatchBind
 const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
 const escape = (value: string) => value.replace(/[&<>"]/g, char => entities[char]!)
 
+function hue(value: string) {
+  let hash = 0
+  for (const char of value) hash = (hash * 31 + char.codePointAt(0)!) % 360
+  return hash
+}
+
+function memberMarkup({ name, avatar }: Member) {
+  const initial = escape(Array.from(name)[0] ?? '?')
+  const photo = avatar ? `<img src="${escape(avatar)}" alt="" onerror="this.remove()">` : ''
+  return `<li><span class="avatar" style="--hue:${hue(name)}">${initial}${photo}</span><span class="name">${escape(name)}</span></li>`
+}
+
 function voiceCard({ rooms, total, readAt }: Snapshot) {
   const groups = rooms.map(
     room =>
       `<section><h2><span>${escape(room.name)}</span><small>${room.members.length} 人</small></h2>
-    <ul>${room.members.map(name => `<li>${escape(name)}</li>`).join('')}</ul></section>`,
+    <ul>${room.members.map(memberMarkup).join('')}</ul></section>`,
   )
   return `<!doctype html>
 <html lang="zh-CN">
@@ -119,21 +156,25 @@ function voiceCard({ rooms, total, readAt }: Snapshot) {
 <title>KOOK 语音频道</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;background:#15171e;color:#f6f6fa}
-body{font:16px/1.4 "Noto Sans CJK SC","Microsoft YaHei","WenQuanYi Zen Hei",system-ui,sans-serif;padding:15px}
-main{background:#21242e;border:1px solid #373a46;border-radius:18px;overflow:hidden}
-header{border-top:4px solid #8d80ff;padding:17px 20px 13px}
-h1{font-size:23px;margin:0 0 6px}
-p{margin:0;color:#c0c5d3}
-header b{color:#bdb4ff}
-section,.empty{margin:0 14px 10px;padding:10px 12px;border-radius:11px;background:#292d39}
-h2{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;font-size:17px;margin:0}
-h2 span,li{overflow-wrap:anywhere}
-h2 small{flex:none;color:#decfff;font-size:13px;padding-top:2px}
-ul{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}
-li{color:#eef0f7;font-size:15px}
-li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#87d8bc;margin:0 7px 2px 0}
-footer{padding:3px 20px 14px;color:#aeb6cb;font-size:12px}
+html,body{margin:0;background:#111318;color:#f4f5f8}
+body{font:15px/1.4 "Noto Sans CJK SC","Microsoft YaHei","WenQuanYi Zen Hei",system-ui,sans-serif;padding:14px}
+main{background:#1c1f27;border:1px solid #2e323d;border-radius:20px;overflow:hidden;padding-bottom:4px}
+header{padding:18px 20px 16px;background:linear-gradient(135deg,#2a2650,#1c1f27 70%)}
+h1{font-size:22px;line-height:1.2;margin:0 0 4px;letter-spacing:.01em}
+header p{margin:0;color:#a9aec0;font-size:13px}
+header b{color:#c7bfff}
+section,.empty{margin:0 12px 10px;padding:12px;border-radius:14px;background:#252935;border:1px solid #2f3442}
+section:first-of-type,.empty{margin-top:12px}
+h2{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:16px;margin:0 2px 10px}
+h2 span{overflow-wrap:anywhere}
+h2 small{flex:none;color:#c7bfff;background:#353157;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600}
+ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+li{display:flex;align-items:center;gap:9px;min-width:0;padding:6px 8px;border-radius:10px;background:#1e212b}
+.avatar{flex:none;position:relative;width:30px;height:30px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:hsl(var(--hue) 45% 42%);box-shadow:0 0 0 2px #1e212b,0 0 0 3.5px #5fd3a8}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e9ebf2;font-size:14px}
+.empty{color:#a9aec0;text-align:center;padding:20px 12px}
+footer{padding:2px 20px 12px;color:#8c92a6;font-size:12px}
 </style>
 <main>
 <header><h1>KOOK 语音频道</h1><p><b>${total} 人在线</b> · ${rooms.length} 个活跃频道</p></header>
@@ -183,7 +224,7 @@ export async function sendKookVoice(
         `KOOK 语音频道 · ${snapshot.total} 人在线 · ${snapshot.rooms.length} 个活跃频道`,
         ...snapshot.rooms.map(
           room =>
-            `${plain(room.name)}（${room.members.length} 人） ${room.members.map(plain).join('、')}`,
+            `${plain(room.name)}（${room.members.length} 人） ${room.members.map(member => plain(member.name)).join('、')}`,
         ),
       ].join('\n')
     : EMPTY

@@ -49,8 +49,8 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
         code: 0,
         data: present
           ? [
-              { id: '1', nickname: '小明 & 队友' },
-              { id: '2', username: '小王' },
+              { id: '1', nickname: '小明 & 队友', avatar: 'https://img.kookapp.cn/avatars/a.png' },
+              { id: '2', username: '小王', avatar: 'https://example.com/b.png' },
             ]
           : [],
       })
@@ -265,6 +265,8 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
           assert.match(html, /2 人在线.*1 个活跃频道/)
           assert.match(html, /训练 &lt;A&gt;/)
           assert.match(html, /小明 &amp; 队友/)
+          assert.match(html, /<img src="https:\/\/img\.kookapp\.cn\/avatars\/a\.png"/)
+          assert.doesNotMatch(html, /example\.com/)
         } else {
           assert.match(html, /当前没有人在语音频道/)
         }
