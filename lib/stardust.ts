@@ -19,7 +19,6 @@ export const LUCKY_CHECK_IN_TIERS = [
 ] as const
 export const LUCKY_CHECK_IN_MAX = LUCKY_CHECK_IN_TIERS.at(-1)!.max
 
-/** Maps a roll in [0, 1000) to a lucky check-in reward; each tier is uniform inside. */
 export function luckyCheckInReward(roll: number) {
   if (!Number.isInteger(roll) || roll < 0)
     throw new RangeError(`Lucky check-in roll out of range: ${roll}`)
