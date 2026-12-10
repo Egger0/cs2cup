@@ -53,6 +53,7 @@ export async function POST(request: Request) {
       const reply = await qqClubReply(db, command, group, member)
       if (
         command.kind === 'check_in' ||
+        command.kind === 'lucky_check_in' ||
         command.kind === 'bind' ||
         command.kind === 'pro_stardust_pick'
       )

@@ -22,14 +22,76 @@ registerHooks({
   },
 })
 
-const { checkedInToday, dailyCheckIn, stardustBalance, stardustWallet } =
-  await import('../lib/stardust.ts')
+const {
+  checkedInToday,
+  dailyCheckIn,
+  LUCKY_CHECK_IN_TIERS,
+  luckyCheckInReward,
+  stardustBalance,
+  stardustWallet,
+} = await import('../lib/stardust.ts')
 const { matchPredictionBoard, placeMatchPrediction } = await import('../lib/match-prediction.ts')
 const { accountIds, createIdentityKernelFixture, credentialIds, passwordCredentialIds } =
   await import('./identity-kernel-test-fixture.mjs')
 const { approveMembership } = await import('./membership-approval-fixture.mjs')
 
 await assertStardustRegistrationReward()
+
+{
+  const counts = new Map()
+  for (let roll = 0; roll < 1000; roll++) {
+    const reward = luckyCheckInReward(roll)
+    counts.set(reward, (counts.get(reward) ?? 0) + 1)
+  }
+  assert.deepEqual(
+    [...counts.keys()].sort((a, b) => a - b),
+    Array.from({ length: 20 }, (_, i) => i + 1),
+  )
+  for (const tier of LUCKY_CHECK_IN_TIERS) {
+    const size = tier.max - tier.min + 1
+    for (let reward = tier.min; reward <= tier.max; reward++)
+      assert.equal(
+        counts.get(reward),
+        tier.permille / size,
+        `reward ${reward} is uniform in its tier`,
+      )
+  }
+  const mean = [...counts].reduce((sum, [reward, count]) => sum + reward * count, 0) / 1000
+  assert.ok(mean > 8.5 && mean < 9.5, `lucky check-in averages about 9, got ${mean}`)
+  assert.throws(() => luckyCheckInReward(1000), RangeError)
+  assert.throws(() => luckyCheckInReward(-1), RangeError)
+}
+
+{
+  const { database, db, now, session } = await createIdentityKernelFixture()
+  try {
+    const member = await session(accountIds.owner, {
+      method: 'passkey',
+      authenticatorCredentialId: credentialIds.owner,
+    })
+    const reviewer = await session(accountIds.reviewer, {
+      method: 'password',
+      passwordCredentialId: passwordCredentialIds.reviewer,
+    })
+    await approveMembership(db, member.context, reviewer.context, now + 1)
+    const lucky = await dailyCheckIn(db, accountIds.owner, now + 10, 'lucky')
+    assert.ok(Number.isInteger(lucky.reward) && lucky.reward >= 1 && lucky.reward <= 20)
+    assert.equal(
+      database
+        .prepare("SELECT amount FROM stardust_grant WHERE account_id = ? AND kind = 'check_in'")
+        .get(accountIds.owner).amount,
+      lucky.reward,
+      'a lucky check-in records the drawn amount',
+    )
+    assert.equal(
+      (await dailyCheckIn(db, accountIds.owner, now + 11)).reward,
+      0,
+      'a steady check-in after a lucky one on the same day grants nothing',
+    )
+  } finally {
+    database.close()
+  }
+}
 
 const fixture = await createIdentityKernelFixture()
 const { database, db, now } = fixture
@@ -71,7 +133,7 @@ try {
     signedAt: now + 20,
     reward: 10,
   })
-  assert.deepEqual(await dailyCheckIn(db, accountIds.owner, now + 21), {
+  assert.deepEqual(await dailyCheckIn(db, accountIds.owner, now + 21, 'lucky'), {
     fresh: false,
     streak: 1,
     signedAt: now + 20,

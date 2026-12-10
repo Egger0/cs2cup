@@ -224,7 +224,7 @@ try {
   assert.equal(panelDetail.panel.remark, 'nbt-qq-group-commands')
   const names = panelDetail.panel.items.map(item => item.name)
   assert.ok(names.length <= 20)
-  for (const name of ['/签到', '/今日赛事', '/kook', '/星尘竞猜', '/绑定 用户名', '/改枪码 武器']) {
+  for (const name of ['/签到', '/随机签到', '/今日赛事', '/kook', '/星尘竞猜', '/改枪码 武器']) {
     assert.ok(names.includes(name))
   }
   for (const name of [

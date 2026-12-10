@@ -5,7 +5,8 @@ const COMMAND_PANEL_REMARK = 'nbt-qq-group-commands'
 
 const COMMAND_PANEL = {
   items: [
-    { type: 'command', name: '/签到', desc: '完成今天的社团打卡' },
+    { type: 'command', name: '/签到', desc: '每日签到，稳定 10 星尘' },
+    { type: 'command', name: '/随机签到', desc: '每日签到，随机 1–20 星尘' },
     { type: 'command', name: '/签到排行', desc: '查看连续签到排名' },
     { type: 'command', name: '/最近赛事', desc: '查看当前赛事安排' },
     { type: 'command', name: '/今日赛事', desc: '查看今日职业赛程图' },

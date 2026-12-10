@@ -85,6 +85,7 @@ async function processQqGroupMessage(
   const content = await qqClubReply(database, command, message.groupOpenId, message.memberOpenId)
   if (
     command.kind === 'check_in' ||
+    command.kind === 'lucky_check_in' ||
     command.kind === 'bind' ||
     command.kind === 'pro_stardust_pick'
   )
