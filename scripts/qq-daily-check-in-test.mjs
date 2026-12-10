@@ -16,6 +16,7 @@ registerHooks({
 const { checkInFromQq, qqCheckInLeaderboard, qqLinkedAccountId, unlinkQqAccount } =
   await import('../lib/qq-daily-check-in.ts')
 const { checkedInToday, dailyCheckIn } = await import('../lib/stardust.ts')
+const { qqCommand } = await import('../lib/qq-bot.ts')
 const { accountIds, createIdentityKernelFixture } =
   await import('./identity-kernel-test-fixture.mjs')
 
@@ -61,9 +62,16 @@ try {
     await checkInFromQq(fixture.db, { groupOpenId, memberOpenId: ownerOpenId }, at(4, 23, 59) + 1),
     { kind: 'already_checked_in', streak: 1 },
   )
+  assert.deepEqual(qqCommand(' <@!robot> /随机签到 '), { kind: 'lucky_check_in' })
   assert.deepEqual(
-    await checkInFromQq(fixture.db, { groupOpenId, memberOpenId: ownerOpenId }, at(5, 0, 0)),
+    await checkInFromQq(
+      fixture.db,
+      { groupOpenId, memberOpenId: ownerOpenId },
+      at(5, 0, 0),
+      'lucky',
+    ),
     { kind: 'checked_in', streak: 2, rank: 1, reward: 0 },
+    'a lucky check-in keeps the streak',
   )
   assert.deepEqual(
     await checkInFromQq(fixture.db, { groupOpenId, memberOpenId: managerOpenId }, at(5, 8, 4)),

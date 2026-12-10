@@ -8,6 +8,39 @@ export const STARDUST_STAKE_LIMIT = 1000
 export const MEMBERSHIP_REWARD_HINT = '成员资格审核通过后，签到才会发放星尘。'
 
 export type StardustGrantKind = keyof typeof STARDUST_REWARDS
+export type CheckInMode = 'steady' | 'lucky'
+
+export const LUCKY_CHECK_IN_TIERS = [
+  { min: 1, max: 4, permille: 200 },
+  { min: 5, max: 9, permille: 400 },
+  { min: 10, max: 14, permille: 250 },
+  { min: 15, max: 19, permille: 110 },
+  { min: 20, max: 20, permille: 40 },
+] as const
+export const LUCKY_CHECK_IN_MAX = LUCKY_CHECK_IN_TIERS.at(-1)!.max
+
+/** Maps a roll in [0, 1000) to a lucky check-in reward; each tier is uniform inside. */
+export function luckyCheckInReward(roll: number) {
+  if (!Number.isInteger(roll) || roll < 0)
+    throw new RangeError(`Lucky check-in roll out of range: ${roll}`)
+  let rest = roll
+  for (const tier of LUCKY_CHECK_IN_TIERS) {
+    if (rest < tier.permille)
+      return tier.min + Math.floor((rest * (tier.max - tier.min + 1)) / tier.permille)
+    rest -= tier.permille
+  }
+  throw new RangeError(`Lucky check-in roll out of range: ${roll}`)
+}
+
+function permilleRoll() {
+  const limit = 2 ** 32 - (2 ** 32 % 1000)
+  const value = new Uint32Array(1)
+  for (;;) {
+    const [roll] = crypto.getRandomValues(value) as Uint32Array & [number]
+    if (roll < limit) return roll % 1000
+  }
+}
+
 export type PredictionStatus = 'open' | 'won' | 'lost' | 'void'
 
 export interface StardustPrediction {
@@ -42,6 +75,7 @@ export function stardustGrantStatement(
   accountId: string,
   kind: StardustGrantKind,
   now: number,
+  amount: number = STARDUST_REWARDS[kind],
 ) {
   return database
     .prepare(
@@ -49,7 +83,7 @@ export function stardustGrantStatement(
        SELECT ?, ?, ?, ?, ? WHERE ${APPROVED_MEMBER}
          ${kind === 'matchday' ? `AND ${RUNNING_TOURNAMENT}` : ''}`,
     )
-    .bind(accountId, kind, shanghaiDate(now), STARDUST_REWARDS[kind], now, accountId)
+    .bind(accountId, kind, shanghaiDate(now), amount, now, accountId)
 }
 
 export async function stardustGrantedAt(
@@ -95,6 +129,7 @@ export async function dailyCheckIn(
   database: IdentityDatabase,
   accountId: string,
   now: number,
+  mode: CheckInMode = 'steady',
 ): Promise<DailyCheckIn> {
   const today = shanghaiDate(now)
   await database.batch([
@@ -138,9 +173,15 @@ export async function dailyCheckIn(
         accountId,
         today,
       ),
-    stardustGrantStatement(database, accountId, 'check_in', now),
+    stardustGrantStatement(
+      database,
+      accountId,
+      'check_in',
+      now,
+      mode === 'lucky' ? luckyCheckInReward(permilleRoll()) : STARDUST_REWARDS.check_in,
+    ),
   ])
-  const [streak, grantedAt] = await Promise.all([
+  const [streak, grant] = await Promise.all([
     database
       .prepare(
         `SELECT current_streak AS streak, last_signed_at AS signedAt
@@ -148,14 +189,20 @@ export async function dailyCheckIn(
       )
       .bind(accountId)
       .first<{ streak: number; signedAt: number }>(),
-    stardustGrantedAt(database, accountId, 'check_in', now),
+    database
+      .prepare(
+        `SELECT granted_at AS grantedAt, amount FROM stardust_grant
+         WHERE account_id = ? AND kind = 'check_in' AND grant_date = ?`,
+      )
+      .bind(accountId, today)
+      .first<{ grantedAt: number; amount: number }>(),
   ])
   if (!streak) throw new Error('Daily check-in streak was not recorded')
   return {
     fresh: streak.signedAt === now,
     streak: streak.streak,
     signedAt: streak.signedAt,
-    reward: grantedAt === now ? STARDUST_REWARDS.check_in : 0,
+    reward: grant?.grantedAt === now ? grant.amount : 0,
   }
 }
 

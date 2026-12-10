@@ -2,7 +2,7 @@ import 'server-only'
 
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import { evaluateUsernamePolicy } from './identity/internal/username-policy.ts'
-import { dailyCheckIn } from './stardust.ts'
+import { dailyCheckIn, type CheckInMode } from './stardust.ts'
 import { previousDate, shanghaiDate } from './qq-automation.ts'
 
 export type QqUnlinkResult = { ok: true } | { ok: false; reason: 'not_bound' }
@@ -125,10 +125,11 @@ export async function checkInFromQq(
   database: IdentityDatabase,
   input: { groupOpenId: string; memberOpenId: string },
   now = Date.now(),
+  mode: CheckInMode = 'steady',
 ): Promise<QqCheckInResult> {
   const link = await activeLink(database, input.groupOpenId, input.memberOpenId)
   if (!link) return { kind: 'unbound' }
-  const checkIn = await dailyCheckIn(database, link.account_id, now)
+  const checkIn = await dailyCheckIn(database, link.account_id, now, mode)
   if (!checkIn.fresh) return { kind: 'already_checked_in', streak: checkIn.streak }
   const today = shanghaiDate(now)
   const yesterday = previousDate(today)

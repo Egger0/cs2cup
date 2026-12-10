@@ -57,6 +57,12 @@
   gap: 6px;
 }
 
+.checkInChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .hint,
 .matchday,
 .error {

@@ -29,6 +29,7 @@ export interface QqWebhookExecutionContext {
 
 export type QqCommand =
   | { kind: 'check_in' }
+  | { kind: 'lucky_check_in' }
   | { kind: 'leaderboard' }
   | { kind: 'current_tournament' }
   | { kind: 'today_pro_matches' }
@@ -210,6 +211,7 @@ export function qqCommand(content: string): QqCommand | null {
     .replace(/\s+/g, ' ')
   const command = normalized.startsWith('/') ? normalized.slice(1) : normalized
   if (command === '签到') return { kind: 'check_in' }
+  if (command === '随机签到') return { kind: 'lucky_check_in' }
   if (command === '签到排行') return { kind: 'leaderboard' }
   if (command === '最近赛事') return { kind: 'current_tournament' }
   if (command === '今日赛事') return { kind: 'today_pro_matches' }

@@ -14,6 +14,7 @@ import { resolveSiteOrigin } from './site-config.ts'
 import {
   approvedMember,
   checkedInToday,
+  LUCKY_CHECK_IN_MAX,
   MEMBERSHIP_REWARD_HINT,
   stardustBalance,
 } from './stardust.ts'
@@ -72,14 +73,22 @@ export async function qqClubReply(
     const unlinked = await unlinkQqAccount(database, { groupOpenId, memberOpenId })
     return unlinked.ok ? '已解除当前 QQ 的网站账号绑定。' : QQ_BINDING_HINT
   }
-  if (command.kind === 'check_in') {
-    const result = await checkInFromQq(database, { groupOpenId, memberOpenId })
+  if (command.kind === 'check_in' || command.kind === 'lucky_check_in') {
+    const lucky = command.kind === 'lucky_check_in'
+    const result = await checkInFromQq(
+      database,
+      { groupOpenId, memberOpenId },
+      Date.now(),
+      lucky ? 'lucky' : 'steady',
+    )
     if (result.kind === 'unbound') return QQ_BINDING_HINT
     if (result.kind === 'already_checked_in') return `今天已经签到，当前连续 ${result.streak} 天。`
-    const reward = result.reward
-      ? `，获得 ${result.reward} 星尘。`
-      : `。\n${MEMBERSHIP_REWARD_HINT}`
-    return `签到成功：连续 ${result.streak} 天，当前第 ${result.rank} 名${reward}`
+    const reward = !result.reward
+      ? `。\n${MEMBERSHIP_REWARD_HINT}`
+      : lucky
+        ? `，抽到 ${result.reward} 星尘${result.reward === LUCKY_CHECK_IN_MAX ? '，满额大奖！' : '。'}`
+        : `，获得 ${result.reward} 星尘。`
+    return `${lucky ? '随机签到' : '签到'}成功：连续 ${result.streak} 天，当前第 ${result.rank} 名${reward}`
   }
   if (command.kind === 'stardust') {
     const accountId = await qqLinkedAccountId(database, groupOpenId, memberOpenId)
