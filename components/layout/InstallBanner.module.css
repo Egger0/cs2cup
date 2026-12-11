@@ -1,0 +1,67 @@
+.banner {
+  position: fixed;
+  z-index: 40;
+  inset-inline-end: var(--pad);
+  bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + 12px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(22rem, calc(100% - 2 * var(--pad)));
+  padding: 8px;
+  padding-inline-start: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--glass-shadow);
+}
+
+.copy {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  font-size: var(--text-subhead);
+}
+
+.copy span {
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+
+.install,
+.close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  cursor: pointer;
+}
+
+.install {
+  padding-inline: 12px;
+  color: var(--button-ink);
+  background: var(--accent);
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-bold);
+}
+
+.close {
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+}
+
+.install:hover {
+  opacity: 0.9;
+}
+
+.close:hover {
+  color: var(--ink);
+  background: var(--accent-dim);
+}

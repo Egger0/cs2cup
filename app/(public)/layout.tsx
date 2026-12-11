@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { InstallBanner } from '@/components/layout/InstallBanner'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SiteHeaderEntry } from '@/components/layout/SiteHeaderEntry'
 import { SiteIdentity } from '@/components/layout/SiteIdentity'
@@ -31,6 +32,7 @@ export default async function PublicLayout({ children }: { children: React.React
         accountLink={accountLink}
       />
       <main id="main">{children}</main>
+      <InstallBanner />
       <SiteFooter setting={setting} />
     </div>
   )
