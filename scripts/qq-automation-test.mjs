@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 
 const {
   QQ_STARDUST_REGISTRATION_NOTICE,
-  qqWelcomeMessage,
+  claimQqWelcome,
+  releaseQqWelcome,
   QQ_MORNING_MESSAGE,
   sendQqMorning,
   sendQqStardustRegistrationNotice,
-  sendQqWelcome,
   shanghaiDate,
 } = await import('../lib/qq-automation.ts')
 const { createMigratedDatabase } = await import('./sqlite-fixture.mjs')
@@ -29,25 +29,18 @@ const database = {
     }
   },
 }
-const requests = []
-const originalFetch = globalThis.fetch
-let messageNumber = 0
-globalThis.fetch = async (url, init = {}) => {
-  requests.push({ url: String(url), init })
-  if (String(url).endsWith('/getAppAccessToken')) {
-    return new Response(JSON.stringify({ access_token: 'token', expires_in: 300 }))
-  }
-  messageNumber += 1
-  return new Response(
-    JSON.stringify({
-      id: `message-${messageNumber}`,
-      timestamp: `2026-09-0${messageNumber}T08:00:00+08:00`,
-    }),
-  )
-}
-
-const config = { appId: 'app', appSecret: 'secret' }
 const groupOpenId = 'official-group-openid'
+const messages = []
+const config = {
+  async sendGroupMessage(group, content) {
+    assert.equal(group, groupOpenId)
+    messages.push(content)
+    return {
+      messageId: `message-${messages.length}`,
+      timestamp: `2026-09-0${messages.length}T08:00:00+08:00`,
+    }
+  },
+}
 const at = (day, hour) => Date.UTC(2026, 8, day, hour - 8)
 
 try {
@@ -56,14 +49,10 @@ try {
   assert.equal(shanghaiDate(at(6, 0) - 1), '2026-09-05')
   assert.equal(shanghaiDate(at(6, 0)), '2026-09-06')
 
-  assert.equal(
-    await sendQqWelcome(config, database, groupOpenId, 'member-event-1', 'member-1'),
-    true,
-  )
-  assert.equal(
-    await sendQqWelcome(config, database, groupOpenId, 'member-event-1', 'member-1'),
-    false,
-  )
+  assert.equal(await claimQqWelcome(database, groupOpenId, 'member-event-1'), true)
+  assert.equal(await claimQqWelcome(database, groupOpenId, 'member-event-1'), false)
+  await releaseQqWelcome(database, groupOpenId, 'member-event-1')
+  assert.equal(await claimQqWelcome(database, groupOpenId, 'member-event-1'), true)
   assert.equal(await sendQqMorning(config, database, groupOpenId, at(5, 9)), true)
   assert.equal(await sendQqMorning(config, database, groupOpenId, at(5, 23)), false)
   assert.equal(
@@ -85,6 +74,7 @@ try {
       {
         async sendGroupMessage(_group, content) {
           morningContent = content
+          return { messageId: null, timestamp: null }
         },
       },
       database,
@@ -105,8 +95,8 @@ try {
   assert.deepEqual(deliveryLogs, [
     {
       delivery_key: `morning:${groupOpenId}:2026-09-05`,
-      qq_message_id: 'message-2',
-      qq_accepted_at: '2026-09-02T08:00:00+08:00',
+      qq_message_id: 'message-1',
+      qq_accepted_at: '2026-09-01T08:00:00+08:00',
     },
     {
       delivery_key: `morning:${groupOpenId}:2026-09-06`,
@@ -120,8 +110,8 @@ try {
     },
     {
       delivery_key: `welcome:${groupOpenId}:member-event-1`,
-      qq_message_id: 'message-1',
-      qq_accepted_at: '2026-09-01T08:00:00+08:00',
+      qq_message_id: null,
+      qq_accepted_at: null,
     },
   ])
 
@@ -146,23 +136,11 @@ try {
     )
     .get()
   assert.ok(noticeRow.sent_at)
-  assert.equal(noticeRow.qq_message_id, 'message-3')
-  assert.equal(noticeRow.qq_accepted_at, '2026-09-03T08:00:00+08:00')
+  assert.equal(noticeRow.qq_message_id, 'message-2')
+  assert.equal(noticeRow.qq_accepted_at, '2026-09-02T08:00:00+08:00')
 
-  const sentBodies = requests
-    .filter(request => String(request.url).includes('/groups/'))
-    .map(request => JSON.parse(request.init.body))
-  assert.deepEqual(sentBodies, [
-    {
-      msg_type: 2,
-      markdown: { content: qqWelcomeMessage('member-1') },
-      event_id: 'member-event-1',
-    },
-    { content: '早安，宁理电竞社！今天记得签到哦', msg_type: 0 },
-    { content: QQ_STARDUST_REGISTRATION_NOTICE, msg_type: 0 },
-  ])
+  assert.deepEqual(messages, [QQ_MORNING_MESSAGE, QQ_STARDUST_REGISTRATION_NOTICE])
 } finally {
-  globalThis.fetch = originalFetch
   sqliteDatabase.close()
 }
 

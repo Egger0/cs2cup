@@ -102,8 +102,6 @@ run remote migrations or deploy from local machines.
 | `IDENTITY_PASSWORD_ACTIVE_PEPPER_VERSION`  | Optional   | Active password pepper version                    |
 | `IDENTITY_AUTH_FINGERPRINT_KEYS`           | Optional   | Versioned dedicated auth fingerprint key JSON     |
 | `IDENTITY_AUTH_FINGERPRINT_ACTIVE_VERSION` | Optional   | Active auth fingerprint key version               |
-| `QQ_BOT_APP_ID`                            | Optional   | QQ official bot App ID                            |
-| `QQ_BOT_APP_SECRET`                        | Optional   | QQ official bot App Secret                        |
 | `QQ_BOT_ALLOWED_GROUP_OPEN_ID`             | Optional   | The single allowed QQ group OpenID                |
 
 Never commit credentials or production secrets. If the dedicated identity key pairs are omitted,
@@ -162,24 +160,15 @@ account's verified email and a verified address from the provider.
 
 ## QQ group bot
 
-The optional QQ official bot webhook is `POST /api/qq/webhook`. Set all three `QQ_BOT_*` values as
-Worker Secrets, configure that URL in QQ Open Platform, and subscribe to the group @-message and
-`GROUP_MEMBER_ADD` events. The application validates QQ's signed callback, accepts only the
-configured group OpenID, welcomes new members, and binds a QQ member to a site username through the
-bind command. The unbind command removes the sender's own binding. Platform owners can use
-**Sync QQ Command Panel** in Admin Settings to publish the group command panel. A Cloudflare Cron
-trigger sends the configured morning greeting daily at 09:00 Asia/Shanghai. Do not put QQ secrets or
-group OpenIDs in `wrangler.jsonc`.
+QQ Open Platform continues to use `POST /api/qq/webhook`. The site forwards callbacks through
+`QQ_DELIVERY` to `nbt-qq-bot`, which owns signature validation, command parsing, menus, and QQ API
+requests. Configure the bot credentials on that Worker and set the same `QQ_BOT_ALLOWED_GROUP_OPEN_ID`
+on both Workers. The bot uses the site's private `QqClub` entry point for account binding, check-in,
+Stardust, and schedule data.
 
-For club matches, the group can list upcoming picks, submit a score by match number, and look up
-the leaderboard after @-mentioning the bot. See `lib/qq-bot.ts` for the command names.
-Eligible matches close at their scheduled start. Final results entered in CS2Cup enqueue a group
-leaderboard for a five-minute Cron Trigger. The group must allow active messages. The lookup
-command is available if the active message is not delivered.
-
-The command panel includes daily check-in, ranking, current tournament, personal next match,
-personal registrations, stardust balance, and current schedule commands. Personal commands expose
-only the bound account's summary and never team contact details.
+The site's scheduled jobs settle predictions and queue announcements. The `QQ_DELIVERY` binding
+also handles result boards, the 09:00 Asia/Shanghai greeting, and **Sync QQ Command Panel** in
+Admin Settings. The group must allow active messages for scheduled announcements.
 
 ## Professional CS2 schedule
 

@@ -1,11 +1,4 @@
-import {
-  deliverQqGroupMessage,
-  readQqMessageReceipt,
-  sendQqGroupMarkdown,
-  type QqBotApiConfig,
-  type QqGroupDelivery,
-  type QqGroupMessageReceipt,
-} from './qq-bot-api.ts'
+import type { QqGroupDelivery, QqGroupMessageReceipt } from './qq-delivery.ts'
 
 export interface QqAutomationStatement {
   first<T>(): Promise<T | null>
@@ -16,14 +9,9 @@ export interface QqAutomationDatabase {
   prepare(query: string): { bind(...values: unknown[]): QqAutomationStatement }
 }
 
-export const QQ_WELCOME_MESSAGE = '欢迎加入宁理电竞社！请前往群公告或机器人菜单打开官网注册成员。'
 export const QQ_MORNING_MESSAGE = '早安，宁理电竞社！今天记得签到哦'
 export const QQ_STARDUST_REGISTRATION_NOTICE =
   '【星尘注册福利】注册宁理电竞社官网账号即赠 288 星尘，已有账号也已补发 288 星尘。每个账号领取一次，可在官网「我的星尘」查看余额。'
-
-export function qqWelcomeMessage(memberOpenId: string) {
-  return `<qqbot-at-user id="${memberOpenId}" /> ${QQ_WELCOME_MESSAGE}`
-}
 
 function deliveryKey(kind: 'welcome' | 'morning', groupOpenId: string, value: string) {
   return `${kind}:${groupOpenId}:${value}`
@@ -103,32 +91,6 @@ export function releaseQqWelcome(
   return releaseDelivery(database, deliveryKey('welcome', groupOpenId, eventId))
 }
 
-export async function sendQqWelcome(
-  config: QqBotApiConfig,
-  database: QqAutomationDatabase,
-  groupOpenId: string,
-  eventId: string,
-  memberOpenId: string,
-) {
-  const key = deliveryKey('welcome', groupOpenId, eventId)
-  if (!(await claimQqWelcome(database, groupOpenId, eventId))) return false
-  let receipt: QqGroupMessageReceipt
-  try {
-    const response = await sendQqGroupMarkdown(
-      config,
-      groupOpenId,
-      qqWelcomeMessage(memberOpenId),
-      eventId,
-    )
-    receipt = await readQqMessageReceipt(response)
-  } catch (error) {
-    await releaseQqWelcome(database, groupOpenId, eventId)
-    throw error
-  }
-  await recordDeliveryReceipt(database, key, receipt)
-  return true
-}
-
 export async function sendQqMorning(
   config: QqGroupDelivery,
   database: QqAutomationDatabase,
@@ -141,8 +103,7 @@ export async function sendQqMorning(
   if (!(await claimDelivery(database, key, 'morning', groupOpenId))) return false
   let receipt: QqGroupMessageReceipt
   try {
-    receipt = await deliverQqGroupMessage(
-      config,
+    receipt = await config.sendGroupMessage(
       groupOpenId,
       brief ? `${QQ_MORNING_MESSAGE}\n\n${brief}` : QQ_MORNING_MESSAGE,
     )
@@ -169,7 +130,7 @@ export async function sendQqStardustRegistrationNotice(
     .first()
   if (!claimed) return false
 
-  const receipt = await deliverQqGroupMessage(config, groupOpenId, QQ_STARDUST_REGISTRATION_NOTICE)
+  const receipt = await config.sendGroupMessage(groupOpenId, QQ_STARDUST_REGISTRATION_NOTICE)
   await database
     .prepare(
       `UPDATE qq_stardust_registration_notice

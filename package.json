@@ -70,7 +70,6 @@
     "test:site-config": "node --experimental-strip-types scripts/site-config-test.mjs",
     "test:qq-daily-check-in": "node --conditions=react-server --experimental-strip-types scripts/qq-daily-check-in-test.mjs",
     "test:stardust-prediction": "node --conditions=react-server --experimental-strip-types scripts/stardust-prediction-test.mjs",
-    "test:qq-bot": "node --conditions=react-server --experimental-strip-types scripts/qq-bot-test.mjs",
     "test:qq-automation": "node --experimental-strip-types scripts/qq-automation-test.mjs",
     "test:qq-score-picks": "node --conditions=react-server --experimental-strip-types scripts/qq-score-picks-test.mjs",
     "test:cs2-news": "node --experimental-strip-types scripts/cs2-news-test.mjs",

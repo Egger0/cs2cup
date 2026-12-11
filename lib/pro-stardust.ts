@@ -1,7 +1,7 @@
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import type { ProFixture } from './pro-fixtures.ts'
 import { PANDA_STARDUST_START } from './pro-stardust-pandascore.ts'
-import { deliverQqGroupMessage, type QqGroupDelivery } from './qq-bot-api.ts'
+import type { QqGroupDelivery } from './qq-delivery.ts'
 
 export const PRO_STARDUST_MIN = 10
 const MATCH_COLUMNS = `m.id, event, team_a AS teamA, team_b AS teamB, best_of AS bestOf,
@@ -285,11 +285,7 @@ export async function sendProStardustResults(
       .first()
     if (!claimed) continue
     try {
-      const receipt = await deliverQqGroupMessage(
-        config,
-        group,
-        await qqProStardustBoard(database, id),
-      )
+      const receipt = await config.sendGroupMessage(group, await qqProStardustBoard(database, id))
       console.info('[pro-stardust] QQ result api accepted', { id, ...receipt })
       await database.prepare('DELETE FROM pro_stardust_delivery WHERE match_id = ?').bind(id).run()
     } catch (error) {

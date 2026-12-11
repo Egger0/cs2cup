@@ -46,14 +46,38 @@ export async function assertQqClubService({ clubPost, env, group, member }) {
   assert.equal((await club({ ...receipt, group: 'other' })).status, 403)
   assert.equal((await club(receipt)).status, 204)
   assert.equal((await club(receipt)).status, 409)
-  assert.equal((await club({ action: 'command', member, content: '/签到' })).status, 200)
+  assert.equal(
+    (await club({ action: 'command', member, command: { kind: 'check_in' } })).status,
+    200,
+  )
   assert.match(
-    await (await club({ action: 'command', member, content: '/星尘' })).text(),
+    await (await club({ action: 'command', member, command: { kind: 'stardust' } })).text(),
     /请先发送/,
   )
-  assert.equal((await club({ action: 'command', member, content: '/帮助' })).status, 400)
+  assert.equal((await club({ action: 'command', member, content: '/签到' })).status, 400)
+  assert.equal((await club({ action: 'command', member, command: { kind: 'help' } })).status, 400)
+  assert.equal(
+    (
+      await club({
+        action: 'command',
+        member,
+        command: { kind: 'pro_stardust_pick', matchId: 240, winnerSide: 'C', stake: 50 },
+      })
+    ).status,
+    400,
+  )
   assert.equal((await club({ action: 'today' })).status, 200)
   delete env.QQ_CLUB_SERVICE_CALL
+}
+
+export function requestQqClub(clubPost, payload, accept) {
+  return clubPost(
+    new Request('https://local.test/api/qq/club-service', {
+      method: 'POST',
+      headers: accept ? { accept } : {},
+      body: JSON.stringify(payload),
+    }),
+  )
 }
 
 export async function assertQqChatActivity({ clubPost, env, group, member }) {
@@ -64,7 +88,8 @@ export async function assertQqChatActivity({ clubPost, env, group, member }) {
         body: JSON.stringify({ group, member, ...data }),
       }),
     )
-  const query = async () => (await club({ action: 'command', content: '/星尘' })).text()
+  const query = async () =>
+    (await club({ action: 'command', command: { kind: 'stardust' } })).text()
   const midnight = Date.parse('2026-12-10T00:00:00+08:00')
   const reward = (i, options) =>
     club({
