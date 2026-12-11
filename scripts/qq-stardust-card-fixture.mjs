@@ -2,23 +2,26 @@ import assert from 'node:assert/strict'
 import { saveProFixtureSnapshot } from '../lib/pro-fixtures.ts'
 import { closedProOdds, proStardustBoard } from '../lib/pro-stardust.ts'
 import { syncPinnacleStardust } from '../lib/pro-stardust-pinnacle.ts'
+import { requestQqClub } from './qq-club-service-fixture.mjs'
 
 export async function assertStardustPickCard({
-  send,
   env,
   db,
   database,
   fixture,
   now,
-  directImage,
+  png,
   clubPost,
   group,
   member,
 }) {
   database.exec('SAVEPOINT qq_stardust_card')
   try {
+    env.QQ_CLUB_SERVICE_CALL = true
+    const club = (accept, kind = 'pro_stardust_list') =>
+      requestQqClub(clubPost, { action: 'command', group, member, command: { kind } }, accept)
     database.prepare('UPDATE pro_stardust_match SET closes_at = ?').run(now - 10_000)
-    assert.equal((await send('/星尘竞猜')).content, '暂时没有开放星尘竞猜的职业赛。')
+    assert.equal(await (await club('image/png')).text(), '暂时没有开放星尘竞猜的职业赛。')
 
     const insert = database.prepare(`
       INSERT INTO pro_stardust_match (
@@ -57,12 +60,12 @@ export async function assertStardustPickCard({
     })
 
     env.BROWSER = { quickAction: () => new Response(null, { status: 503 }) }
-    const fallback = await send('/星尘竞猜')
-    assert.match(fallback.content, /#9801 A Bravo 1\.685 倍 vs B A & B 2\.25 倍/)
-    assert.match(fallback.content, /\/星尘竞猜 9801 A 50/)
-    assert.match(fallback.content, /更多场次 https?:\/\/.*\/pro-matches\/picks/)
-    assert.match(fallback.content, /#9808/)
-    assert.doesNotMatch(fallback.content, /#9809/)
+    const fallback = await (await club('image/png')).text()
+    assert.match(fallback, /#9801 A Bravo 1\.685 倍 vs B A & B 2\.25 倍/)
+    assert.match(fallback, /\/星尘竞猜 9801 A 50/)
+    assert.match(fallback, /更多场次 https?:\/\/.*\/pro-matches\/picks/)
+    assert.match(fallback, /#9808/)
+    assert.doesNotMatch(fallback, /#9809/)
 
     let renders = 0
     env.BROWSER = {
@@ -92,41 +95,29 @@ export async function assertStardustPickCard({
         assert.equal(html.match(/class="match pick"/g)?.length, 8)
         assert.match(html, /#9808/)
         assert.doesNotMatch(html, /#9809/)
-        return new Response(Buffer.from(directImage.file_data, 'base64'), {
+        return new Response(Buffer.from(png, 'base64'), {
           headers: { 'content-type': 'image/png' },
         })
       },
     }
-    const image = { ...directImage, file_name: 'cs2-stardust-picks.png' }
-    assert.deepEqual(await send('/星尘竞猜'), image)
-    assert.deepEqual(await send('<@bot> /星尘竞猜'), image)
-    const club = (accept, content = '/星尘竞猜') =>
-      clubPost(
-        new Request('https://local.test/api/qq/club-service', {
-          method: 'POST',
-          headers: { accept },
-          body: JSON.stringify({ action: 'command', group, member, content }),
-        }),
-      )
-    env.QQ_CLUB_SERVICE_CALL = true
     const bridgeText = await club('*/*')
-    assert.equal(await bridgeText.text(), fallback.content)
+    assert.equal(await bridgeText.text(), fallback)
     const bridgeImage = await club('image/png')
     assert.equal(bridgeImage.headers.get('content-type'), 'image/png')
-    assert.equal(Buffer.from(await bridgeImage.arrayBuffer()).toString('base64'), image.file_data)
+    assert.equal(Buffer.from(await bridgeImage.arrayBuffer()).toString('base64'), png)
     assert.equal(renders, 1)
     env.BROWSER = {
       quickAction(_, { html }) {
         assert.match(html, /<h1>赛事竞猜榜<\/h1>/)
         assert.match(html, /暂无已结算的职业赛胜负竞猜/)
-        return new Response(Buffer.from(directImage.file_data, 'base64'), {
+        return new Response(Buffer.from(png, 'base64'), {
           headers: { 'content-type': 'image/png' },
         })
       },
     }
-    const accuracy = await club('image/png', '/赛事竞猜榜')
+    const accuracy = await club('image/png', 'pro_stardust_accuracy')
     assert.equal(accuracy.headers.get('content-type'), 'image/png')
-    assert.equal(Buffer.from(await accuracy.arrayBuffer()).toString('base64'), image.file_data)
+    assert.equal(Buffer.from(await accuracy.arrayBuffer()).toString('base64'), png)
     const inSavepoint = {
       ...db,
       batch: statements => Promise.all(statements.map(statement => statement.run())),

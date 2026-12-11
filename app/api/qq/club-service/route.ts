@@ -1,9 +1,8 @@
 import { cloudflareBindings, cloudflareEnvironment } from '@/lib/cloudflare-bindings'
-import { claimQqWelcome, qqWelcomeMessage, releaseQqWelcome } from '@/lib/qq-automation'
+import { claimQqWelcome, releaseQqWelcome } from '@/lib/qq-automation'
 import { rememberQqAvatar } from '@/lib/qq-avatar'
-import { qqCommand } from '@/lib/qq-bot'
 import { recordQqChatReward } from '@/lib/qq-chat-stardust'
-import { claimQqGroupCommand, qqClubReply } from '@/lib/qq-club-commands'
+import { claimQqGroupCommand, qqClubReply, readQqClubCommand } from '@/lib/qq-club-commands'
 import { qqStardustAccuracyCard } from '@/lib/qq-stardust-accuracy'
 import { proStardustMatchCard, todayProMatchCard } from '@/lib/qq-today-fixtures'
 
@@ -21,10 +20,16 @@ export async function POST(request: Request) {
 
   const data: unknown = await request.json().catch(() => null)
   if (!data || typeof data !== 'object') return new Response(null, { status: 400 })
-  const { action, group, id, member, content, avatar, contentHash, sentAt } = data as Record<
-    string,
-    unknown
-  >
+  const {
+    action,
+    group,
+    id,
+    member,
+    command: inputCommand,
+    avatar,
+    contentHash,
+    sentAt,
+  } = data as Record<string, unknown>
   if (typeof group !== 'string' || !group || group !== env.QQ_BOT_ALLOWED_GROUP_OPEN_ID?.trim()) {
     return new Response(null, { status: 403 })
   }
@@ -63,9 +68,10 @@ export async function POST(request: Request) {
   if (action === 'claim' && typeof id === 'string' && id) {
     return new Response(null, { status: (await claimQqGroupCommand(db, group, id)) ? 204 : 409 })
   }
-  if (action === 'command' && typeof member === 'string' && member && typeof content === 'string') {
-    const command = qqCommand(content)
-    if (command?.kind === 'pro_stardust_list' || command?.kind === 'pro_stardust_accuracy') {
+  if (action === 'command' && typeof member === 'string' && member) {
+    const command = readQqClubCommand(inputCommand)
+    if (!command) return new Response(null, { status: 400 })
+    if (command.kind === 'pro_stardust_list' || command.kind === 'pro_stardust_accuracy') {
       await rememberQqAvatar(db, group, member, avatar)
       const browser = request.headers.get('accept') === 'image/png' ? env.BROWSER : undefined
       const card =
@@ -74,31 +80,22 @@ export async function POST(request: Request) {
           : await qqStardustAccuracyCard(db, group, browser, env.ASSETS)
       return cardResponse(card)
     }
+    const reply = await qqClubReply(db, command, group, member)
     if (
-      command &&
-      command.kind !== 'help' &&
-      command.kind !== 'kook_voice' &&
-      command.kind !== 'today_pro_matches'
-    ) {
-      const reply = await qqClubReply(db, command, group, member)
-      if (
-        command.kind === 'check_in' ||
-        command.kind === 'lucky_check_in' ||
-        command.kind === 'bind' ||
-        command.kind === 'pro_stardust_pick'
-      )
-        await rememberQqAvatar(db, group, member, avatar)
-      return new Response(reply)
-    }
+      command.kind === 'check_in' ||
+      command.kind === 'lucky_check_in' ||
+      command.kind === 'bind' ||
+      command.kind === 'pro_stardust_pick'
+    )
+      await rememberQqAvatar(db, group, member, avatar)
+    return new Response(reply)
   }
   if (action === 'today') {
     return cardResponse(await todayProMatchCard(db, group, env.BROWSER, env.ASSETS))
   }
   if (typeof id === 'string' && id) {
     if (action === 'welcome' && typeof member === 'string' && /^[a-zA-Z0-9_-]+$/.test(member)) {
-      return (await claimQqWelcome(db, group, id))
-        ? new Response(qqWelcomeMessage(member))
-        : new Response(null, { status: 409 })
+      return new Response(null, { status: (await claimQqWelcome(db, group, id)) ? 204 : 409 })
     }
     if (action === 'release-welcome') {
       await releaseQqWelcome(db, group, id)

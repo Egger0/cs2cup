@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-export async function assertTodaySupporters({ database, env, group, now, png, send, clubPost }) {
+export async function assertTodaySupporters({ database, env, group, now, png, clubPost }) {
   const { accountIds } = await import('./identity-kernel-test-fixture.mjs')
   const restoreBrowser = env.BROWSER
   const restoreFetch = globalThis.fetch
@@ -97,13 +97,6 @@ export async function assertTodaySupporters({ database, env, group, now, png, se
         return pngResponse()
       },
     }
-    const live = await send('/今日赛事', 'today-with-supporters', {
-      eventType: 'GROUP_MESSAGE_CREATE',
-    })
-    assert.equal(live.file_name, 'cs2-today.png')
-    assert.equal(live.srv_send_msg, true)
-    assert.equal(rendered, 1)
-    pick.run(9701, accountIds.owner, now - 1000, 'B')
     env.QQ_CLUB_SERVICE_CALL = true
     const requestCard = () =>
       clubPost(
@@ -112,6 +105,11 @@ export async function assertTodaySupporters({ database, env, group, now, png, se
           body: JSON.stringify({ action: 'today', group }),
         }),
       )
+    const live = await requestCard()
+    assert.equal(live.headers.get('content-type'), 'image/png')
+    assert.equal(Buffer.from(await live.arrayBuffer()).toString('base64'), png)
+    assert.equal(rendered, 1)
+    pick.run(9701, accountIds.owner, now - 1000, 'B')
     const bridge = await requestCard()
     assert.equal(bridge.headers.get('content-type'), 'image/png')
     assert.equal(Buffer.from(await bridge.arrayBuffer()).toString('base64'), png)

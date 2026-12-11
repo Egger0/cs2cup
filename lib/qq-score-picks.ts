@@ -1,5 +1,5 @@
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
-import { deliverQqGroupMessage, type QqGroupDelivery } from './qq-bot-api.ts'
+import type { QqGroupDelivery } from './qq-delivery.ts'
 
 const SERIES = `
   FROM match AS m
@@ -206,8 +206,7 @@ export async function sendQqScoreResults(
     const board = await qqScoreBoard(database, groupOpenId, row.matchId, row.revision)
     try {
       if (board) {
-        const receipt = await deliverQqGroupMessage(
-          config,
+        const receipt = await config.sendGroupMessage(
           groupOpenId,
           row.sent ? `赛果更正\n${board}` : board,
         )

@@ -1,16 +1,11 @@
 import assert from 'node:assert/strict'
 import { createMigratedDatabase } from './sqlite-fixture.mjs'
-import { qqCommand } from '../lib/qq-bot.ts'
 import {
   qqScoreBoard,
   readScorePick,
   recordQqScorePick,
   sendQqScoreResults,
 } from '../lib/qq-score-picks.ts'
-
-for (const command of ['/竞猜', '<@bot> /猜比分 #10 2：1', '/猜比分 10 2-1', '/榜单']) {
-  assert.equal(qqCommand(command), null)
-}
 
 const sqlite = await createMigratedDatabase()
 const database = {
@@ -33,24 +28,19 @@ const database = {
     }
   },
 }
-const realFetch = globalThis.fetch
 const group = 'group1'
 const playerA = 'A'.repeat(43)
 const playerB = 'B'.repeat(43)
 const now = Date.parse('2026-12-01T10:00:00Z')
-const config = { appId: 'app', appSecret: 'secret' }
 const sent = []
 let failed = false
-globalThis.fetch = async (url, options) => {
-  if (String(url).endsWith('/getAppAccessToken')) {
-    return Response.json({ access_token: 'test-token', expires_in: 300 })
-  }
-  assert.match(String(url), /\/groups\/group1\/messages$/)
-  if (failed) return new Response(null, { status: 429 })
-  const body = JSON.parse(options.body)
-  assert.equal(body.msg_id, undefined)
-  sent.push(body.content)
-  return Response.json({ id: String(sent.length) })
+const config = {
+  async sendGroupMessage(target, content) {
+    assert.equal(target, group)
+    if (failed) throw new Error('Temporary QQ delivery failure')
+    sent.push(content)
+    return { messageId: String(sent.length), timestamp: null }
+  },
 }
 
 try {
@@ -123,7 +113,6 @@ try {
   assert.match(sent[1], /^赛果更正/)
   assert.match(sent[1], /Bravo fan · 3 分/)
 } finally {
-  globalThis.fetch = realFetch
   sqlite.close()
 }
 console.log('QQ score pick tests passed')

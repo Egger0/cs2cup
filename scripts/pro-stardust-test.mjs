@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 import { assertPandaStardustCutover } from './pro-stardust-pandascore-fixture.mjs'
 import { assertStardustStakesMigration } from './pro-stardust-stakes-migration-fixture.mjs'
-import { assertUnboundWebhookReplies } from './qq-webhook-test-fixture.mjs'
+import { assertQqClubIntegration } from './qq-club-integration-fixture.mjs'
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
@@ -28,26 +28,10 @@ const { syncLegacyProStardust, expireProStardustMatches } =
   await import('../lib/pro-stardust-sync.ts')
 const { placeProStardustPick, proStardustBoard, sendProStardustResults } =
   await import('../lib/pro-stardust.ts')
-const { qqCommand } = await import('../lib/qq-bot.ts')
 const { qqStardustAccuracyCard } = await import('../lib/qq-stardust-accuracy.ts')
 const { rememberQqAvatar } = await import('../lib/qq-avatar.ts')
 const { stardustBalance } = await import('../lib/stardust.ts')
 
-assert.deepEqual(qqCommand('<@bot> /星尘竞猜 #240 a 50'), {
-  kind: 'pro_stardust_pick',
-  matchId: 240,
-  winnerSide: 'A',
-  stake: 50,
-})
-assert.deepEqual(qqCommand('/星尘竞猜 240 B 1201'), {
-  kind: 'pro_stardust_pick',
-  matchId: 240,
-  winnerSide: 'B',
-  stake: 1201,
-})
-assert.deepEqual(qqCommand('/星尘竞猜 240 2:1 10'), { kind: 'pro_stardust_help' })
-assert.deepEqual(qqCommand('/竞猜榜'), { kind: 'pro_stardust_accuracy' })
-assert.deepEqual(qqCommand('/赛事竞猜榜'), { kind: 'pro_stardust_accuracy' })
 await assertStardustStakesMigration()
 
 const fixture = await createIdentityKernelFixture()
@@ -131,7 +115,7 @@ try {
   }
   assert.deepEqual(await sync(now), { seen: 0, updated: 0 })
   assert.equal(await proStardustBoard(db, 243, null), null)
-  await assertUnboundWebhookReplies({ db, database, group, member: qq.member })
+  await assertQqClubIntegration({ db, database, group, member: qq.member })
   assert.equal(await place(qq, 'A', 11), 'unbound')
   assert.equal(await place(qq, 'A', 1), 'unbound')
   database
@@ -228,14 +212,13 @@ try {
   assert.deepEqual(await sync(resultTime + 2 * 86400_000), { seen: 0, updated: 0 })
 
   const messages = []
-  globalThis.fetch = async (url, options) => {
-    if (url.includes('getAppAccessToken'))
-      return Response.json({ access_token: 'local-test-token' })
-    assert.match(url, /\/groups\/stardust-group\/messages$/)
-    messages.push(JSON.parse(options.body).content)
-    return Response.json({ id: 'local-test-message' })
+  const bot = {
+    async sendGroupMessage(target, content) {
+      assert.equal(target, group)
+      messages.push(content)
+      return { messageId: 'local-test-message', timestamp: null }
+    },
   }
-  const bot = { appId: 'test', appSecret: 'test' }
   await sendProStardustResults(db, bot, group, Date.parse(start) + 2 * 86400_000)
   await sendProStardustResults(db, bot, group, Date.parse(start) + 2 * 86400_000)
   assert.equal(messages.length, 5)

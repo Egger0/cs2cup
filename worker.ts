@@ -1,14 +1,13 @@
 import { WorkerEntrypoint } from 'cloudflare:workers'
 import nextWorker from './.open-next/worker.js'
 import type { IdentityDatabase } from './lib/identity/internal/contracts'
-import { KOOK_VOICE_BATCH_SIZE, readKookRosters } from './lib/kook-voice'
 import { syncOfficialLoadouts } from './lib/loadout-official-sync'
 import {
   sendQqMorning,
   sendQqStardustRegistrationNotice,
   type QqAutomationDatabase,
 } from './lib/qq-automation'
-import type { QqDeliveryBinding, QqGroupDelivery } from './lib/qq-bot-api'
+import type { QqDeliveryBinding } from './lib/qq-delivery'
 import { sendQqScoreResults } from './lib/qq-score-picks'
 import { sendProStardustResults } from './lib/pro-stardust'
 import { expireProStardustMatches, syncLegacyProStardust } from './lib/pro-stardust-sync'
@@ -36,8 +35,6 @@ interface WorkerEnvironment {
   CITO_API_KEY?: string
   DINO_API_KEY?: string
   PRO_FIXTURES_PUBLIC_KEY?: string
-  QQ_BOT_APP_ID?: string
-  QQ_BOT_APP_SECRET?: string
   QQ_BOT_ALLOWED_GROUP_OPEN_ID?: string
   CF_VERSION_METADATA?: { id: string }
   CRAWL_LIMIT?: { limit(options: { key: string }): Promise<{ success: boolean }> }
@@ -54,13 +51,6 @@ async function throttled(request: Request, environment: WorkerEnvironment) {
   return !(await environment.CRAWL_LIMIT.limit({ key })).success
 }
 
-function botConfig(environment: WorkerEnvironment): QqGroupDelivery | null {
-  if (environment.QQ_DELIVERY) return environment.QQ_DELIVERY
-  const appId = environment.QQ_BOT_APP_ID?.trim()
-  const appSecret = environment.QQ_BOT_APP_SECRET?.trim()
-  return appId && appSecret ? { appId, appSecret } : null
-}
-
 function settleSyncedFixtures(
   database: IdentityDatabase,
   environment: WorkerEnvironment,
@@ -70,9 +60,10 @@ function settleSyncedFixtures(
     const { settled, rescheduled } = await syncPandaStardust(database, updates, now)
     if (rescheduled) await refreshPinnacleOdds(database, environment.DINO_API_KEY?.trim())
     if (!settled.length) return
-    const config = botConfig(environment)
+    const delivery = environment.QQ_DELIVERY
     const group = environment.QQ_BOT_ALLOWED_GROUP_OPEN_ID?.trim()
-    if (config && group) await sendProStardustResults(database, config, group, Date.now(), settled)
+    if (delivery && group)
+      await sendProStardustResults(database, delivery, group, Date.now(), settled)
   }
 }
 
@@ -156,12 +147,10 @@ const worker = {
   async fetch(request: Request, environment: WorkerEnvironment, context: WorkerExecutionContext) {
     const redirect = httpsRedirect(request, environment.NEXT_PUBLIC_SITE_URL)
     if (redirect) return redirect
-    if (
-      environment.QQ_DELIVERY &&
-      request.method === 'POST' &&
-      new URL(request.url).pathname === '/api/qq/webhook'
-    ) {
-      return environment.QQ_DELIVERY.fetch(request)
+    if (new URL(request.url).pathname === '/api/qq/webhook') {
+      if (request.method !== 'POST')
+        return new Response(null, { status: 405, headers: { Allow: 'POST' } })
+      return environment.QQ_DELIVERY?.fetch(request) ?? new Response(null, { status: 503 })
     }
     const refreshTime = request.headers.get('x-fixture-refresh-time')
     if (
@@ -213,12 +202,12 @@ const worker = {
       console.log('[loadouts] official sync', result)
       return
     }
-    const config = botConfig(environment)
+    const delivery = environment.QQ_DELIVERY
     const groupOpenId = environment.QQ_BOT_ALLOWED_GROUP_OPEN_ID?.trim()
     if (controller.cron === QQ_SCORE_RESULTS_CRON) {
-      if (config && groupOpenId && environment.CS2CUP_DB) {
+      if (delivery && groupOpenId && environment.CS2CUP_DB) {
         try {
-          if (await sendQqStardustRegistrationNotice(config, environment.CS2CUP_DB, groupOpenId))
+          if (await sendQqStardustRegistrationNotice(delivery, environment.CS2CUP_DB, groupOpenId))
             console.log('[qq-bot] stardust registration notice recorded')
         } catch (error) {
           console.error('[qq-bot] stardust registration notice failed', error)
@@ -248,10 +237,15 @@ const worker = {
         }
       }
       if (environment.CS2CUP_DB) await expireProStardustMatches(environment.CS2CUP_DB)
-      if (config && groupOpenId && environment.CS2CUP_DB) {
+      if (delivery && groupOpenId && environment.CS2CUP_DB) {
         await Promise.all([
-          sendQqScoreResults(config, environment.CS2CUP_DB, groupOpenId, controller.scheduledTime),
-          sendProStardustResults(environment.CS2CUP_DB, config, groupOpenId),
+          sendQqScoreResults(
+            delivery,
+            environment.CS2CUP_DB,
+            groupOpenId,
+            controller.scheduledTime,
+          ),
+          sendProStardustResults(environment.CS2CUP_DB, delivery, groupOpenId),
         ])
       }
       if (environment.CS2CUP_DB && date.getUTCMinutes() === 30)
@@ -261,7 +255,7 @@ const worker = {
       return
     }
     if (controller.cron !== '0 1 * * *') return
-    if (!config || !groupOpenId || !environment.CS2CUP_DB) {
+    if (!delivery || !groupOpenId || !environment.CS2CUP_DB) {
       console.error('[qq-bot] morning message skipped: bot is not configured')
       return
     }
@@ -270,7 +264,13 @@ const worker = {
       environment.NEXT_PUBLIC_SITE_URL,
       controller.scheduledTime,
     )
-    await sendQqMorning(config, environment.CS2CUP_DB, groupOpenId, controller.scheduledTime, brief)
+    await sendQqMorning(
+      delivery,
+      environment.CS2CUP_DB,
+      groupOpenId,
+      controller.scheduledTime,
+      brief,
+    )
   },
 }
 
@@ -280,13 +280,5 @@ export class QqClub extends WorkerEntrypoint<WorkerEnvironment> {
   fetch(request: Request) {
     const internal = new Request('https://nbt.internal/api/qq/club-service', request)
     return nextWorker.fetch(internal, { ...this.env, QQ_CLUB_SERVICE_CALL: true }, this.ctx)
-  }
-}
-
-export class KookVoiceBatch extends WorkerEntrypoint<{ KOOK_BOT_TOKEN?: string }> {
-  async rosters(ids: string[]) {
-    const token = this.env.KOOK_BOT_TOKEN?.trim()
-    if (!token || ids.length > KOOK_VOICE_BATCH_SIZE) throw new Error('Invalid KOOK voice batch')
-    return readKookRosters(token, ids)
   }
 }

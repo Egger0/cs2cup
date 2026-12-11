@@ -1,6 +1,5 @@
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import { loadoutDigest } from './loadout-reach.ts'
-import type { QqCommand } from './qq-bot.ts'
 import { qqChatRewardCount, QQ_CHAT_DAILY_LIMIT, QQ_CHAT_REWARD } from './qq-chat-stardust.ts'
 import {
   checkInFromQq,
@@ -20,17 +19,57 @@ import {
   stardustBalance,
 } from './stardust.ts'
 
-export type QqClubCommand = Exclude<
-  QqCommand,
-  {
-    kind:
-      | 'help'
-      | 'kook_voice'
-      | 'today_pro_matches'
-      | 'pro_stardust_list'
-      | 'pro_stardust_accuracy'
+export type QqClubCommand =
+  | {
+      kind:
+        | 'check_in'
+        | 'lucky_check_in'
+        | 'leaderboard'
+        | 'current_tournament'
+        | 'stardust'
+        | 'unbind'
+        | 'pro_stardust_help'
+    }
+  | { kind: 'loadouts'; query: string }
+  | { kind: 'bind'; username: string }
+  | { kind: 'pro_stardust_pick'; matchId: number; winnerSide: 'A' | 'B'; stake: number }
+
+export function readQqClubCommand(
+  value: unknown,
+): QqClubCommand | { kind: 'pro_stardust_list' } | { kind: 'pro_stardust_accuracy' } | null {
+  if (!value || typeof value !== 'object') return null
+  const { kind, matchId, winnerSide, stake, username, query } = value as Record<string, unknown>
+  switch (kind) {
+    case 'check_in':
+    case 'lucky_check_in':
+    case 'leaderboard':
+    case 'current_tournament':
+    case 'stardust':
+    case 'unbind':
+    case 'pro_stardust_help':
+      return { kind }
+    case 'pro_stardust_list':
+      return { kind }
+    case 'pro_stardust_accuracy':
+      return { kind }
+    case 'bind':
+      return typeof username === 'string' ? { kind, username } : null
+    case 'loadouts':
+      return typeof query === 'string' && query.length <= 20 ? { kind, query } : null
+    case 'pro_stardust_pick':
+      return typeof matchId === 'number' &&
+        Number.isSafeInteger(matchId) &&
+        matchId > 0 &&
+        (winnerSide === 'A' || winnerSide === 'B') &&
+        typeof stake === 'number' &&
+        Number.isSafeInteger(stake) &&
+        stake > 0
+        ? { kind, matchId, winnerSide, stake }
+        : null
+    default:
+      return null
   }
->
+}
 
 function tournamentTime(value: string | null) {
   if (!value) return null

@@ -10,8 +10,6 @@ import { listProFixtures, proFixtureTeamLogos, proTeamLogoHref } from './pro-fix
 import type { ProFixture, ProTeam } from './pro-fixtures.ts'
 import { closedProOdds, formatProOdds, openQqProStardustMatches } from './pro-stardust.ts'
 
-import type { QqGroupMessage } from './qq-bot.ts'
-import { sendQqGroupPng, sendQqGroupQuery, type QqBotApiConfig } from './qq-bot-api.ts'
 import {
   listTodaySupporters,
   todaySupporterMarkup,
@@ -284,25 +282,4 @@ export async function proStardustMatchCard(
     `${example}。${payout}。`,
     ...(hasMore ? [`更多场次 ${base}/pro-matches/picks`] : []),
   ].join('\n')
-}
-
-export async function sendQqProMatchCard(
-  config: QqBotApiConfig,
-  message: QqGroupMessage,
-  database: IdentityDatabase,
-  browser: ProMatchScreenshotBrowser | undefined,
-  assets: CardAssets | undefined,
-  kind: 'today' | 'stardust',
-) {
-  const card =
-    kind === 'today'
-      ? await todayProMatchCard(database, message.groupOpenId, browser, assets)
-      : await proStardustMatchCard(database, browser, assets)
-  if (typeof card === 'string') return sendQqGroupQuery(config, message, card)
-  return sendQqGroupPng(
-    config,
-    message,
-    card,
-    kind === 'stardust' ? 'cs2-stardust-picks.png' : undefined,
-  )
 }
