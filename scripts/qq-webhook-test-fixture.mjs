@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { assertQqClubService } from './qq-club-service-fixture.mjs'
+import { assertQqChatActivity, assertQqClubService } from './qq-club-service-fixture.mjs'
 import { siteDayKey } from '../lib/datetime.ts'
 import { saveProFixtureSnapshot } from '../lib/pro-fixtures.ts'
 import { assertQqHelpMenu, signedWebhookDispatch } from './qq-help-menu-fixture.mjs'
@@ -129,6 +129,7 @@ export async function assertUnboundWebhookReplies({ db, database, group, member 
     assert.match((await send('/绑定 no-such-username')).content, /该用户名未注册/)
     assert.match((await send('/绑定 Reviewer.User', undefined, fullMode)).content, /绑定成功/)
     assert.match((await send('/绑定 Reviewer.User')).content, /这个 QQ 已绑定/)
+    await assertQqChatActivity({ clubPost, env, group, member })
     assert.match((await send('/签到')).content, /签到成功/)
     assert.match((await send('/星尘')).content, /我的星尘/)
     assert.notEqual((await send('/星尘竞猜 240 A 11')).content, '请先发送“/绑定 你的用户名”。')

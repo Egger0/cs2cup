@@ -2,6 +2,7 @@ import { cloudflareBindings, cloudflareEnvironment } from '@/lib/cloudflare-bind
 import { claimQqWelcome, qqWelcomeMessage, releaseQqWelcome } from '@/lib/qq-automation'
 import { rememberQqAvatar } from '@/lib/qq-avatar'
 import { qqCommand } from '@/lib/qq-bot'
+import { recordQqChatReward } from '@/lib/qq-chat-stardust'
 import { claimQqGroupCommand, qqClubReply } from '@/lib/qq-club-commands'
 import { qqStardustAccuracyCard } from '@/lib/qq-stardust-accuracy'
 import { proStardustMatchCard, todayProMatchCard } from '@/lib/qq-today-fixtures'
@@ -20,12 +21,41 @@ export async function POST(request: Request) {
 
   const data: unknown = await request.json().catch(() => null)
   if (!data || typeof data !== 'object') return new Response(null, { status: 400 })
-  const { action, group, id, member, content, avatar } = data as Record<string, unknown>
+  const { action, group, id, member, content, avatar, contentHash, sentAt } = data as Record<
+    string,
+    unknown
+  >
   if (typeof group !== 'string' || !group || group !== env.QQ_BOT_ALLOWED_GROUP_OPEN_ID?.trim()) {
     return new Response(null, { status: 403 })
   }
 
   const { db } = cloudflareBindings()
+  if (action === 'chat-reward') {
+    if (
+      typeof member !== 'string' ||
+      !member ||
+      member.length > 256 ||
+      typeof id !== 'string' ||
+      !id ||
+      id.length > 256 ||
+      typeof contentHash !== 'string' ||
+      !/^[a-f0-9]{64}$/.test(contentHash)
+    )
+      return new Response(null, { status: 400 })
+    const now = Date.now()
+    const timestamp =
+      typeof sentAt === 'number' &&
+      Number.isSafeInteger(sentAt) &&
+      sentAt > 0 &&
+      sentAt <= now + 60_000
+        ? sentAt
+        : now
+    await Promise.all([
+      recordQqChatReward(db, group, member, id, contentHash, timestamp),
+      rememberQqAvatar(db, group, member, avatar, true),
+    ])
+    return new Response(null, { status: 204 })
+  }
   if (action === 'fill-avatar' && typeof member === 'string' && member) {
     await rememberQqAvatar(db, group, member, avatar, true)
     return new Response(null, { status: 204 })

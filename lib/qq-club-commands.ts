@@ -1,6 +1,7 @@
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import { loadoutDigest } from './loadout-reach.ts'
 import type { QqCommand } from './qq-bot.ts'
+import { qqChatRewardCount, QQ_CHAT_DAILY_LIMIT, QQ_CHAT_REWARD } from './qq-chat-stardust.ts'
 import {
   checkInFromQq,
   linkQqAccountByUsername,
@@ -94,14 +95,16 @@ export async function qqClubReply(
     const accountId = await qqLinkedAccountId(database, groupOpenId, memberOpenId)
     if (!accountId) return QQ_BINDING_HINT
     const now = Date.now()
-    const [balance, checkedIn, member] = await Promise.all([
+    const [balance, checkedIn, member, chatCount] = await Promise.all([
       stardustBalance(database, accountId),
       checkedInToday(database, accountId, now),
       approvedMember(database, accountId),
+      qqChatRewardCount(database, accountId, now),
     ])
     return [
       `我的星尘：${balance}`,
       `今日签到：${checkedIn ? '已完成' : '未完成'}`,
+      `今日发言奖励：${chatCount * QQ_CHAT_REWARD} / ${QQ_CHAT_DAILY_LIMIT * QQ_CHAT_REWARD} 星尘（${chatCount} / ${QQ_CHAT_DAILY_LIMIT} 条）`,
       ...(member ? [] : [MEMBERSHIP_REWARD_HINT]),
       `${base}/me#stardust-wallet`,
     ].join('\n')

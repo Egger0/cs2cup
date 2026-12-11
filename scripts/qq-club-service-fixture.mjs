@@ -55,3 +55,48 @@ export async function assertQqClubService({ clubPost, env, group, member }) {
   assert.equal((await club({ action: 'today' })).status, 200)
   delete env.QQ_CLUB_SERVICE_CALL
 }
+
+export async function assertQqChatActivity({ clubPost, env, group, member }) {
+  const club = data =>
+    clubPost(
+      new Request('https://local.test/api/qq/club-service', {
+        method: 'POST',
+        body: JSON.stringify({ group, member, ...data }),
+      }),
+    )
+  const query = async () => (await club({ action: 'command', content: '/星尘' })).text()
+  const midnight = Date.parse('2026-12-10T00:00:00+08:00')
+  const reward = (i, options) =>
+    club({
+      action: 'chat-reward',
+      id: `chat-${i}`,
+      contentHash: i.toString(16).padStart(64, '0'),
+      sentAt: midnight - 1,
+      ...options,
+    })
+  const originalNow = Date.now
+  env.QQ_CLUB_SERVICE_CALL = true
+  Date.now = () => midnight - 1
+  try {
+    const before = Number((await query()).match(/我的星尘：(\d+)/)?.[1])
+    assert.equal((await reward(0, { contentHash: 'not-a-hash' })).status, 400)
+    assert.equal((await reward(0, { member: 'unbound' })).status, 204)
+    assert.equal((await reward(1)).status, 204)
+    assert.equal((await reward(1)).status, 204)
+    assert.equal((await reward(1, { id: 'copied-content' })).status, 204)
+    assert.match(await query(), /今日发言奖励：5 \/ 100 星尘（1 \/ 20 条）/)
+    const batch = await Promise.all(Array.from({ length: 22 }, (_, index) => reward(index + 2)))
+    assert.ok(batch.every(response => response.status === 204))
+    const capped = await query()
+    assert.match(capped, /今日发言奖励：100 \/ 100 星尘（20 \/ 20 条）/)
+    assert.ok(capped.startsWith(`我的星尘：${before + 100}\n`))
+
+    Date.now = () => midnight
+    assert.match(await query(), /今日发言奖励：0 \/ 100 星尘（0 \/ 20 条）/)
+    await reward(1, { id: 'next-day-same-content', sentAt: midnight })
+    assert.match(await query(), /今日发言奖励：5 \/ 100 星尘（1 \/ 20 条）/)
+  } finally {
+    Date.now = originalNow
+    delete env.QQ_CLUB_SERVICE_CALL
+  }
+}
