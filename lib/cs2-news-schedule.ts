@@ -1,20 +1,9 @@
-import { cs2BulletinHighlights, listCs2News, syncCs2News, type Cs2News } from './cs2-news.ts'
+import { syncCs2News, type Cs2News } from './cs2-news.ts'
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import { listProFixtures } from './pro-fixtures.ts'
-import { resolveSiteOrigin } from './site-config.ts'
+import { type Story, normalized } from './cs2-bulletin.ts'
 
 const reason = (error: unknown) => (error instanceof Error ? error.message : 'unknown')
-
-export async function refreshCs2News(database: IdentityDatabase, now: number) {
-  try {
-    console.log(
-      '[cs2-news] sync',
-      await syncCs2News(database, (input, init) => fetch(input, init), now),
-    )
-  } catch (error) {
-    console.error('[cs2-news] sync failed', reason(error))
-  }
-}
 
 interface Transfer {
   transferKey: string
@@ -27,12 +16,7 @@ interface Transfer {
   toTeamIsNoTeam: boolean
 }
 
-async function recentTransfers(
-  key: string | undefined,
-  now: number,
-  since: number,
-): Promise<Transfer[]> {
-  if (!key) return []
+async function recentTransfers(key: string, now: number, since: number): Promise<Transfer[]> {
   const url = new URL('https://api.citoapi.com/api/v1/cs2/transfers/recent')
   url.searchParams.set('after', new Date(since).toISOString())
   url.searchParams.set('limit', '10')
@@ -41,28 +25,25 @@ async function recentTransfers(
     redirect: 'manual',
     signal: AbortSignal.timeout(5000),
   })
-  if (!response.ok) return []
+  if (!response.ok) throw new Error('HTTP ' + response.status)
   const body = (await response.json()) as { success: boolean; data?: { transfers: Transfer[] } }
-  if (!body.success || !Array.isArray(body.data?.transfers)) return []
+  if (!body.success || !Array.isArray(body.data?.transfers)) throw new Error('invalid transfers')
   return body.data.transfers.filter(row => {
     const time = Date.parse(row.transferDate)
     return time > since && time <= now
   })
 }
 
-function transferHeadline(transfers: Transfer[], teams: Set<string>) {
-  for (const row of transfers) {
-    const player = typeof row.playerName === 'string' ? row.playerName.trim() : ''
-    const from =
-      !row.fromTeamIsNoTeam && typeof row.fromTeamName === 'string' ? row.fromTeamName.trim() : ''
-    const to =
-      !row.toTeamIsNoTeam && typeof row.toTeamName === 'string' ? row.toTeamName.trim() : ''
-    if (!player || !row.transferKey || from === to) continue
-    if (!teams.has(from.toLowerCase()) && !teams.has(to.toLowerCase())) continue
-    if (row.status === 'left' && from && row.toTeamIsNoTeam) return `Cito｜${player} 离开 ${from}`
-    if (row.status === 'joined' && to) return `Cito｜${player} 加入 ${to}`
-    if (row.status === 'transferred' && from && to) return `Cito｜${player} 从 ${from} 转会至 ${to}`
-  }
+function transferHeadline(row: Transfer, teams: Set<string>) {
+  const player = typeof row.playerName === 'string' ? row.playerName.trim() : ''
+  const from =
+    !row.fromTeamIsNoTeam && typeof row.fromTeamName === 'string' ? row.fromTeamName.trim() : ''
+  const to = !row.toTeamIsNoTeam && typeof row.toTeamName === 'string' ? row.toTeamName.trim() : ''
+  if (!player || !row.transferKey || from === to) return null
+  if (!teams.has(normalized(from)) && !teams.has(normalized(to))) return null
+  if (row.status === 'left' && from && row.toTeamIsNoTeam) return `${player} 离开 ${from}`
+  if (row.status === 'joined' && to) return `${player} 加入 ${to}`
+  if (row.status === 'transferred' && from && to) return `${player} 从 ${from} 转会至 ${to}`
   return null
 }
 
@@ -75,12 +56,12 @@ export async function recentPerfectWorldNews(now: number, since: number): Promis
       signal: AbortSignal.timeout(5000),
     },
   )
-  if (!response.ok) return []
+  if (!response.ok) throw new Error('HTTP ' + response.status)
   const payload = (await response.json()) as {
     code: number
     result?: { news?: { newsId: number; title: string; publishTime: number } }[]
   }
-  if (payload.code !== 1 || !Array.isArray(payload.result)) return []
+  if (payload.code !== 1 || !Array.isArray(payload.result)) throw new Error('invalid news')
 
   return payload.result
     .flatMap(row => {
@@ -109,50 +90,85 @@ export async function recentPerfectWorldNews(now: number, since: number): Promis
     .sort((a, b) => b.publishedAt - a.publishedAt)
 }
 
-export async function cs2Bulletin(
-  database: IdentityDatabase,
-  {
-    siteUrl,
-    now,
-    since,
-    citoKey,
-    includePerfectLinks,
-  }: {
-    siteUrl: string | undefined
-    now: number
-    since: number
-    citoKey: string | undefined
-    includePerfectLinks: boolean
-  },
-) {
-  const [, transfers, perfectNews] = await Promise.all([
-    refreshCs2News(database, now),
-    recentTransfers(citoKey, now, since).catch(() => []),
-    recentPerfectWorldNews(now, since).catch(() => []),
-  ])
+async function collect(database: IdentityDatabase, source: string, load: () => Promise<Story[]>) {
   try {
-    const [{ fixtures }, news] = await Promise.all([
-      listProFixtures(database, now),
-      listCs2News(database, { now, days: (now - since) / 86_400_000 }),
-    ])
-    const results = fixtures.filter(match => {
-      const startsAt = Date.parse(match.scheduled_at)
-      return match.status === 'finished' && startsAt > since && startsAt <= now
-    })
-    const teams = new Set(
-      fixtures.flatMap(match => match.teams.map(team => team.name.toLowerCase())),
-    )
-    const transfer = transferHeadline(transfers, teams)
-    const headlines = cs2BulletinHighlights(
-      { results, news: news.filter(item => item.publishedAt <= now) },
-      transfer,
-      perfectNews,
-      includePerfectLinks,
-    )
-    if (!headlines.length) return null
-    return [...headlines, `完整赛程和更新：${resolveSiteOrigin(siteUrl)}/pro-matches`].join('\n')
+    const items = await load()
+    if (items.length)
+      await database.batch(
+        items.map(item =>
+          database
+            .prepare(
+              'INSERT INTO cs2_bulletin_item(item_key,published_at,payload) VALUES(?,?,?) ON CONFLICT(item_key) DO UPDATE SET payload=excluded.payload,published_at=excluded.published_at',
+            )
+            .bind(item.key, item.time, JSON.stringify(item)),
+        ),
+      )
+    console.info('[cs2-news] collected', { source, count: items.length })
   } catch (error) {
-    console.error('[cs2-news] brief failed', reason(error))
-    return null
+    console.error('[cs2-news] collection failed', source, reason(error))
   }
+}
+
+export async function collectCs2News(
+  database: IdentityDatabase,
+  now: number,
+  key: string | undefined,
+) {
+  const since = now - 86400000
+  const date = new Date(now)
+  const jobs: Promise<unknown>[] = [
+    collect(database, 'perfect', async () =>
+      (await recentPerfectWorldNews(now, since)).map(item => ({
+        key: 'perfect:' + item.id,
+        title: item.title,
+        time: item.publishedAt,
+        url: item.url,
+        source: 'perfect',
+      })),
+    ),
+  ]
+  if (date.getUTCMinutes() === 55) {
+    jobs.push(
+      syncCs2News(database, (input, init) => fetch(input, init), now)
+        .then(result => console.info('[cs2-news] steam', result))
+        .catch(error => console.error('[cs2-news] steam failed', reason(error))),
+    )
+    jobs.push(
+      database.prepare('DELETE FROM cs2_bulletin_item WHERE published_at <= ?').bind(since).run(),
+      database
+        .prepare(
+          'UPDATE qq_bot_delivery_log SET bulletin_keys=NULL WHERE bulletin_at <= ? AND bulletin_keys IS NOT NULL',
+        )
+        .bind(now - 7 * 86400000)
+        .run(),
+    )
+    if (key && date.getUTCHours() % 2 === 0)
+      jobs.push(
+        collect(database, 'cito', async () => {
+          const { fixtures } = await listProFixtures(database, now)
+          const teams = new Set(
+            fixtures.flatMap(match => match.teams.map(team => normalized(team.name))),
+          )
+          return (await recentTransfers(key, now, since)).flatMap(row => {
+            const title = transferHeadline(row, teams)
+            return title
+              ? [
+                  {
+                    key: 'cito:' + row.transferKey,
+                    title,
+                    time: Date.parse(row.transferDate),
+                    source: 'cito' as const,
+                    event:
+                      'move:' +
+                      [row.playerName, row.fromTeamName, row.toTeamName]
+                        .map(value => normalized(value || ''))
+                        .join(':'),
+                  },
+                ]
+              : []
+          })
+        }),
+      )
+  }
+  await Promise.all(jobs)
 }

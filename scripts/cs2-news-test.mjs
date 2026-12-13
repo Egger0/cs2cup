@@ -1,13 +1,9 @@
+import { readBulletin, claimBulletin } from '../lib/qq-bulletin.ts'
+import { bulletinSlot } from '../lib/cs2-bulletin.ts'
+import { saveProFixtureSnapshot } from '../lib/pro-fixtures.ts'
 import assert from 'node:assert/strict'
-import { createMigratedDatabase } from './sqlite-fixture.mjs'
-import {
-  CS2_NEWS_FEED,
-  cs2BriefMessage,
-  cs2DailyBrief,
-  listCs2News,
-  parseCs2News,
-  syncCs2News,
-} from '../lib/cs2-news.ts'
+import { createMigratedDatabase, d1Adapter } from './sqlite-fixture.mjs'
+import { storeCs2News, listCs2News, parseCs2News } from '../lib/cs2-news.ts'
 
 const item = (id, title, description, date) => `<item>
   <title>${title}</title>
@@ -35,43 +31,10 @@ assert.equal([...parsed[1].summary].length, 120)
 assert.ok(parsed[1].summary.endsWith('…'))
 
 const sqlite = await createMigratedDatabase()
-const database = {
-  prepare(query) {
-    const statement = sqlite.prepare(query)
-    return {
-      bind(...values) {
-        return {
-          async first() {
-            return statement.get(...values) ?? null
-          },
-          async all() {
-            return { results: statement.all(...values).map(row => ({ ...row })) }
-          },
-          async run() {
-            return statement.run(...values)
-          },
-        }
-      },
-    }
-  },
-  async batch(statements) {
-    return Promise.all(statements.map(statement => statement.run()))
-  },
-}
-
+const database = d1Adapter(sqlite)
 const now = Date.parse('2026-12-06T01:00:00Z')
-let requested
-const result = await syncCs2News(
-  database,
-  async (url, init) => {
-    requested = { url, agent: init.headers['user-agent'] }
-    return new Response(xml)
-  },
-  now,
-)
-assert.deepEqual(result, { saved: 2 })
-assert.deepEqual(requested, { url: CS2_NEWS_FEED, agent: 'CS2Cup-News-Sync/1.0' })
-await syncCs2News(database, async () => new Response(xml), now)
+await storeCs2News(database, parsed, now)
+await storeCs2News(database, parsed, now)
 const stored = await listCs2News(database, { now })
 assert.deepEqual(
   (await listCs2News(database, { now, days: 14 })).map(news => news.id),
@@ -81,11 +44,6 @@ assert.deepEqual(
   stored.map(news => news.id),
   ['101', '102'],
 )
-await assert.rejects(
-  syncCs2News(database, async () => new Response('', { status: 503 }), now),
-  /503/,
-)
-
 const team = (id, name) => ({ id, name })
 const fixture = (id, scheduledAt, status, score = null) => ({
   external_id: id,
@@ -99,37 +57,67 @@ const fixture = (id, scheduledAt, status, score = null) => ({
   status,
   score,
 })
-const fixtures = [
-  fixture(1, '2026-12-05T08:00:00Z', 'finished', [2, 1]),
-  fixture(2, '2026-12-04T08:00:00Z', 'finished', [2, 0]),
-  fixture(3, '2026-12-06T10:00:00Z', 'upcoming'),
-  fixture(4, '2026-12-06T14:00:00Z', 'upcoming'),
-]
-const brief = cs2DailyBrief(fixtures, stored, now)
-assert.deepEqual(
-  brief.results.map(match => match.external_id),
-  [1],
-)
-assert.deepEqual(
-  brief.today.map(match => match.external_id),
-  [3, 4],
-)
-assert.deepEqual(
-  brief.news.map(news => news.id),
-  ['101'],
-)
 
-const message = cs2BriefMessage(brief, 'https://example.test')
-assert.equal(
-  message,
-  [
-    '【昨日赛果】',
-    'Alpha 2 : 1 Bravo · IEM Cologne 2026',
-    '【今日赛程】2 场 S 级比赛，首场 18:00 Alpha vs Bravo',
-    '【官方更新】《反恐精英》更新：修复了 B 点&中路的穿墙点位',
-    '完整赛程和更新：https://example.test/pro-matches',
-  ].join('\n'),
-)
-assert.equal(cs2BriefMessage({ results: [], today: [], news: [] }, 'https://example.test'), null)
-
-console.log('CS2 news: parsing, storage and the daily brief behave')
+const origin = 'https://example.test'
+const group = 'official'
+const read = at => readBulletin(database, group, bulletinSlot(at), at, origin, false)
+const noon = now + 3 * 3600000
+const evening = now + 12 * 3600000
+assert.equal(bulletinSlot(now), 'morning')
+assert.equal(bulletinSlot(noon), 'noon')
+assert.equal(bulletinSlot(evening), 'evening')
+assert.equal(bulletinSlot(now + 60000), null)
+assert.equal(await read(noon), null)
+const late = {
+  ...fixture(1, '2026-12-05T12:30:00Z', 'finished', [2, 1]),
+  finishedAt: now - 2 * 3600000,
+  league: 'PGL Major',
+  tournament: 'Grand Final',
+}
+await saveProFixtureSnapshot(database, {
+  syncedAt: now,
+  fixtures: [late, fixture(2, '2026-12-06T10:00:00Z', 'upcoming')],
+})
+const insert = (key, title, time) =>
+  sqlite
+    .prepare('INSERT INTO cs2_bulletin_item VALUES(?,?,?)')
+    .run(key, time, JSON.stringify({ key, title, time, source: 'perfect' }))
+insert('1', 'Alpha 2:1 击败 Bravo 晋级', now - 3000)
+insert('2', '今日抽奖活动', now)
+insert('3', '过期消息', now - 86400000)
+insert('4', '未来消息', evening + 1)
+insert('5', '职业战队公布下一轮小组赛名单', now - 1000)
+const first = await read(now)
+assert.match(first.content, /CS2 早报/)
+assert.match(first.content, /18:00 Alpha vs Bravo/)
+assert.match(first.content, /官方更新/)
+assert.match(first.content, /完整赛程/)
+assert.doesNotMatch(first.content, /过期|抽奖|未来|早上好/)
+assert.equal(first.keys.filter(key => key === 'result:1').length, 1)
+assert.equal(first.keys.filter(key => key.startsWith('preview:')).length, 1)
+const claim = attempt => claimBulletin(database, group, 'daily', now, attempt, first.keys)
+assert.deepEqual(await Promise.all([claim(1), claim(1)]), [true, false])
+sqlite.exec("UPDATE qq_bot_delivery_log SET bulletin_state='failed'")
+assert.equal(await claim(1), false)
+assert.equal(await claim(2), true)
+sqlite.exec("UPDATE qq_bot_delivery_log SET bulletin_state='sent'")
+assert.equal(await claim(3), false)
+insert('6', 'Bravo 1-2 Alpha，Major 总决赛结束', noon)
+insert('7', '职业战队公布下一轮小组赛名单！', noon)
+assert.equal(await read(noon), null)
+assert.equal(await read(evening), null)
+insert('quote', 'FalleN：我想再捧一次Major冠军奖杯', noon)
+insert('interview', 'FURIA半决赛后群访：这是一场激烈的对决', noon)
+insert('preview', 'PGL Major决赛前瞻', noon)
+insert('rumor', '爆料：Falcons 即将签约新人', noon)
+insert('8', '普通赛事动态', noon)
+assert.equal(await read(noon), null)
+insert('9', 'Major 总决赛冠军出炉', noon)
+const midday = await read(noon)
+assert.match(midday.content, /午报/)
+assert.doesNotMatch(midday.content, /普通赛事|完整赛程/)
+for (const name of ['欧洲', '亚洲', '北美', '南美']) insert(name, name + '战队官宣名单', noon)
+assert.equal((await read(noon)).keys.filter(key => key.startsWith('title:')).length, 3)
+assert.equal((await read(evening)).keys.filter(key => key.startsWith('title:')).length, 4)
+sqlite.close()
+console.log('CS2 bulletin storage, ranking, windows and delivery claims passed')

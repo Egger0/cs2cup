@@ -189,6 +189,22 @@ export async function syncProFixtures(
     syncedAt: now,
     fixtures: updates.flatMap(update => ('fixture' in update ? [update.fixture] : [])),
   }
+  const missing = updates.filter(
+    update => update.status === 'finished' && !Number.isFinite(update.endsAt),
+  )
+  const previous = new Map(
+    missing.length
+      ? (await listProFixtures(database, now)).fixtures.map(match => [match.external_id, match])
+      : [],
+  )
+  for (const update of updates) {
+    if (update.status !== 'finished') continue
+    const prior = previous.get(update.id)
+    const fallback =
+      prior?.finishedAt ??
+      (prior && prior.status !== 'finished' ? now : Date.parse(update.fixture.scheduled_at))
+    update.fixture.finishedAt = Number.isFinite(update.endsAt) ? update.endsAt : fallback
+  }
   await saveProFixtureSnapshot(database, snapshot)
   await onStardust?.(updates)
 

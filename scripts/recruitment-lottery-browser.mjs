@@ -148,7 +148,7 @@ try {
   await member.page.goto(`${BASE}/me`)
   const wallet = member.page.locator('#stardust-wallet')
   await wallet.waitFor()
-  const checkIn = wallet.getByRole('button', { name: /签到/ })
+  const checkIn = wallet.getByRole('button', { name: /^(每日签到 \+10|今日已签到)$/ })
   if (await checkIn.isEnabled()) await checkIn.click()
   await wallet.getByRole('button', { name: '今日已签到' }).waitFor()
   await member.page.waitForFunction(
