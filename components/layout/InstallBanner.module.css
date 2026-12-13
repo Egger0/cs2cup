@@ -16,6 +16,10 @@
   box-shadow: var(--glass-shadow);
 }
 
+:global(body:has([data-solar-panel])) .banner {
+  display: none;
+}
+
 .copy {
   display: grid;
   flex: 1;
