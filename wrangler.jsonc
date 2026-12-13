@@ -13,7 +13,7 @@
   "browser": { "binding": "BROWSER" },
   "services": [{ "binding": "QQ_DELIVERY", "service": "nbt-qq-bot", "entrypoint": "QqDelivery" }],
   "triggers": {
-    "crons": ["0 1 * * *", "30 19 * * *", "*/5 * * * *", "* * * * *"],
+    "crons": ["0 1,4,13 * * *", "30 19 * * *", "*/5 * * * *", "* * * * *"],
   },
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://cn.nbtesportsclub.online",
