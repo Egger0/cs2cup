@@ -8,6 +8,7 @@ import {
 } from '../lib/pro-stardust.ts'
 import { PANDA_STARDUST_START, syncPandaStardust } from '../lib/pro-stardust-pandascore.ts'
 import { syncPinnacleStardust } from '../lib/pro-stardust-pinnacle.ts'
+import { assertPinnacleDiagnostics } from './pro-stardust-pinnacle-fixture.mjs'
 import { finishProStardustMatch } from '../lib/pro-stardust-sync.ts'
 import { proStardustMatchCard } from '../lib/qq-today-fixtures.ts'
 
@@ -175,9 +176,7 @@ export async function assertPandaStardustCutover({
     (await proStardustBoard(db, pandaWinner, account[0], midnight + 15 * 60_000)).mine.oddsMilli,
     1685,
   )
-  await syncPinnacleStardust(db, 'local-key', midnight + 16 * 60_000, async () =>
-    Response.json({ events: [] }),
-  )
+  await assertPinnacleDiagnostics({ db, market, scheduledAt, midnight })
   assert.equal(
     (await proStardustBoard(db, pandaWinner, null, midnight + 16 * 60_000)).match.oddsA,
     null,

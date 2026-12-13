@@ -63,7 +63,7 @@ export async function syncPinnacleStardust(
     markets: 'moneyline',
     period: 'game',
     status: 'scheduled',
-    start_after: new Date(now).toISOString(),
+    start_after: new Date(now - tolerance).toISOString(),
     start_before: new Date(matches[matches.length - 1]!.closesAt + tolerance).toISOString(),
     limit: '100',
   }).toString()
