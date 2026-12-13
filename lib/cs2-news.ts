@@ -1,6 +1,6 @@
 import { formatSiteTime, siteDayKey } from './datetime.ts'
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
-import { proEventLabel } from './pro-fixture-labels.ts'
+import { proEventLabel, proStageLabel } from './pro-fixture-labels.ts'
 import type { ProFixture } from './pro-fixtures.ts'
 
 export const CS2_NEWS_FEED = 'https://store.steampowered.com/feeds/news/app/730/?l=schinese'
@@ -133,7 +133,7 @@ export function cs2DailyBrief(fixtures: ProFixture[], news: Cs2News[], now = Dat
     today: fixtures.filter(
       match => match.status !== 'finished' && siteDayKey(match.scheduled_at) === today,
     ),
-    news: news.filter(item => item.publishedAt > now - DAY_MS),
+    news: news.filter(item => item.publishedAt > now - DAY_MS && item.publishedAt <= now),
   }
 }
 
@@ -141,6 +141,94 @@ export type Cs2DailyBrief = ReturnType<typeof cs2DailyBrief>
 
 const versus = (match: ProFixture, middle: string) =>
   `${match.teams[0].name} ${middle} ${match.teams[1].name}`
+
+function matchPriority(match: ProFixture) {
+  if (/^grand finals?$/i.test(match.tournament)) return 4
+  if (/\bmajor\b/i.test(match.league)) return 3
+  if (/\b(playoffs|finals?)\b/i.test(match.tournament)) return 2
+  return 1
+}
+
+const headlineKey = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+
+function isMatchReport(title: string, match: ProFixture) {
+  if (!match.score) return false
+  const teams = match.teams.map(team => headlineKey(team.name))
+  const key = headlineKey(title)
+  const aliases: Record<string, string> = { natusvincere: 'navi', g2esports: 'g2' }
+  if (
+    !teams.every(
+      team => team && (key.includes(team) || (aliases[team] && key.includes(aliases[team]))),
+    )
+  )
+    return false
+  const [left, right] = match.score
+  return [...title.matchAll(/(?<!\d)(\d{1,2})\s*[-–—:：比]\s*(\d{1,2})(?!\d)/g)].some(
+    ([, a, b]) =>
+      (Number(a) === left && Number(b) === right) || (Number(a) === right && Number(b) === left),
+  )
+}
+
+export function cs2BulletinHighlights(
+  brief: Pick<Cs2DailyBrief, 'results' | 'news'>,
+  transfer: string | null,
+  perfectNews: Cs2News[],
+  includePerfectLinks: boolean,
+) {
+  const updates = brief.news.slice(0, 2)
+  const seenTitles = new Set(updates.map(item => headlineKey(item.title)))
+  const perfect: { text: string; match?: ProFixture }[] = []
+  const reported = new Set<ProFixture>()
+  for (const item of perfectNews) {
+    const key = headlineKey(item.title)
+    if (!key || seenTitles.has(key)) continue
+    const matches = brief.results.filter(candidate => isMatchReport(item.title, candidate))
+    const match = matches.length === 1 ? matches[0] : undefined
+    if (match && reported.has(match)) continue
+    seenTitles.add(key)
+    if (match) reported.add(match)
+    perfect.push({
+      text: `完美电竞｜${clip(item.title, 100)}${includePerfectLinks ? `\n${item.url}` : ''}`,
+      match,
+    })
+    if (perfect.length === 2) break
+  }
+  const valve = updates.map(item => ({
+    text: `Valve｜${item.title}${item.summary ? `：${clip(item.summary, 60)}` : ''}`,
+  }))
+  const chosen = [
+    perfect[0],
+    valve[0],
+    transfer ? { text: transfer } : undefined,
+    perfect[1],
+    valve[1],
+  ]
+    .filter(item => item !== undefined)
+    .slice(0, 3)
+  const headlines = chosen.map(item => item.text)
+  const covered = new Set(
+    chosen.flatMap(item => ('match' in item && item.match ? [item.match] : [])),
+  )
+  const matches = brief.results
+    .filter(match => !covered.has(match) && match.score && match.score[0] !== match.score[1])
+    .sort(
+      (a, b) =>
+        matchPriority(b) - matchPriority(a) ||
+        Date.parse(b.scheduled_at) - Date.parse(a.scheduled_at),
+    )
+    .slice(0, 3 - headlines.length)
+  for (const match of matches) {
+    const [left, right] = match.score!
+    const [winner, loser] = left > right ? match.teams : [match.teams[1], match.teams[0]]
+    const event = proEventLabel(match.league, match.series)
+    const stage = proStageLabel(match.tournament)
+    const label = event.includes(stage) ? event : `${event} ${stage}`
+    headlines.push(
+      `PandaScore｜${label}，${winner.name} ${Math.max(left, right)}:${Math.min(left, right)} 击败 ${loser.name}`,
+    )
+  }
+  return headlines
+}
 
 export function cs2BriefMessage(brief: Cs2DailyBrief, origin: string) {
   const lines: string[] = []

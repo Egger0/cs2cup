@@ -9,7 +9,31 @@ export interface QqAutomationDatabase {
   prepare(query: string): { bind(...values: unknown[]): QqAutomationStatement }
 }
 
-export const QQ_MORNING_MESSAGE = '早安，宁理电竞社！今天记得签到哦'
+export const QQ_BULLETIN_CRON = '0 1,4,13 * * *'
+export const QQ_MORNING_MESSAGE = '【CS2 早报】\n早上好，宁理电竞社！'
+type BulletinSlot = 'morning' | 'noon' | 'evening'
+
+const bulletinGreeting: Record<BulletinSlot, string> = {
+  morning: QQ_MORNING_MESSAGE,
+  noon: '【CS2 午报】\n中午好，宁理电竞社！',
+  evening: '【CS2 晚报】\n晚上好，宁理电竞社！',
+}
+
+export function qqBulletinWindow(now: number): { slot: BulletinSlot; since: number } | null {
+  const date = new Date(now)
+  if (date.getUTCMinutes() !== 0) return null
+  const hour = 3_600_000
+  switch (date.getUTCHours()) {
+    case 1:
+      return { slot: 'morning', since: now - 12 * hour }
+    case 4:
+      return { slot: 'noon', since: now - 3 * hour }
+    case 13:
+      return { slot: 'evening', since: now - 9 * hour }
+    default:
+      return null
+  }
+}
 export const QQ_STARDUST_REGISTRATION_NOTICE =
   '【星尘注册福利】注册宁理电竞社官网账号即赠 288 星尘，已有账号也已补发 288 星尘。每个账号领取一次，可在官网「我的星尘」查看余额。'
 
@@ -97,15 +121,17 @@ export async function sendQqMorning(
   groupOpenId: string,
   now = Date.now(),
   brief: string | null = null,
+  slot: BulletinSlot = 'morning',
 ) {
   const date = shanghaiDate(now)
-  const key = deliveryKey('morning', groupOpenId, date)
+  const key = deliveryKey('morning', groupOpenId, slot === 'morning' ? date : `${date}:${slot}`)
+  const greeting = bulletinGreeting[slot]
   if (!(await claimDelivery(database, key, 'morning', groupOpenId))) return false
   let receipt: QqGroupMessageReceipt
   try {
     receipt = await config.sendGroupMessage(
       groupOpenId,
-      brief ? `${QQ_MORNING_MESSAGE}\n\n${brief}` : QQ_MORNING_MESSAGE,
+      brief ? `${greeting}\n\n${brief}` : greeting,
     )
   } catch (error) {
     await releaseDelivery(database, key)
