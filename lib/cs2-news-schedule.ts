@@ -1,7 +1,7 @@
 import { syncCs2News, type Cs2News } from './cs2-news.ts'
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import { listProFixtures } from './pro-fixtures.ts'
-import { type Story, normalized } from './cs2-bulletin.ts'
+import { type Story, normalized } from './cs2-bulletin-stories.ts'
 
 const reason = (error: unknown) => (error instanceof Error ? error.message : 'unknown')
 

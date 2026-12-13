@@ -58,9 +58,8 @@ const fixture = (id, scheduledAt, status, score = null) => ({
   score,
 })
 
-const origin = 'https://example.test'
 const group = 'official'
-const read = at => readBulletin(database, group, bulletinSlot(at), at, origin, false)
+const read = at => readBulletin(database, group, bulletinSlot(at), at, false)
 const noon = now + 3 * 3600000
 const evening = Date.parse('2026-12-06T23:59:00+08:00')
 const times = []
@@ -114,7 +113,9 @@ const first = await read(now)
 assert.match(first.content, /CS2 早报/)
 assert.match(first.content, /18:00 Alpha vs Bravo/)
 assert.match(first.content, /官方更新/)
-assert.match(first.content, /完整赛程/)
+assert.match(first.content, /今日赛事/)
+assert.match(first.content, /决赛　Alpha 2:1 Bravo/)
+assert.doesNotMatch(first.content, /https:|击败/)
 assert.doesNotMatch(first.content, /过期|抽奖|未来|早上好/)
 assert.equal(first.keys.filter(key => key === 'result:1').length, 1)
 assert.equal(first.keys.filter(key => key.startsWith('preview:')).length, 1)
@@ -138,9 +139,121 @@ assert.equal(await read(noon), null)
 insert('9', 'Major 总决赛冠军出炉', noon)
 const midday = await read(noon)
 assert.match(midday.content, /午报/)
-assert.doesNotMatch(midday.content, /普通赛事|完整赛程/)
-for (const name of ['欧洲', '亚洲', '北美', '南美']) insert(name, name + '战队官宣名单', noon)
-assert.equal((await read(noon)).keys.filter(key => key.startsWith('title:')).length, 3)
-assert.equal((await read(evening)).keys.filter(key => key.startsWith('title:')).length, 4)
+assert.doesNotMatch(midday.content, /普通赛事|完整赛程|采访|群访|前瞻|爆料|FalleN/)
+for (const name of [
+  '欧洲',
+  '亚洲',
+  '北美',
+  '南美',
+  '非洲',
+  '大洋洲',
+  '东南亚',
+  '中亚',
+  '中东',
+  '东亚',
+  '西欧',
+])
+  insert(name, name + '战队官宣名单', noon)
+assert.equal((await read(noon)).keys.filter(key => key.startsWith('title:')).length, 8)
+assert.equal((await read(evening)).keys.filter(key => key.startsWith('title:')).length, 10)
+const nextDay = Date.parse('2026-12-07T01:00:00+08:00')
+sqlite.exec('DELETE FROM cs2_bulletin_item; DELETE FROM cs2_official_news')
+await storeCs2News(
+  database,
+  [
+    {
+      ...parsed[0],
+      title: 'The PGL Singapore Major Grand Finals',
+      summary: 'Two teams remain and the Grand Finals…',
+      publishedAt: evening - 60000,
+    },
+  ],
+  evening,
+)
+const final = {
+  ...fixture(21, '2026-12-06T10:45:00Z', 'finished', [1, 3]),
+  league: 'PGL Major',
+  series: 'Singapore 2026',
+  teams: [team(1, 'Natus Vincere'), team(2, 'FURIA')],
+  best_of: 5,
+  finishedAt: evening - 3600000,
+}
+const bronze = {
+  ...final,
+  external_id: 22,
+  teams: [team(3, 'G2 Esports'), team(4, 'THE ONE')],
+  score: [2, 1],
+  best_of: 3,
+}
+const old = {
+  ...final,
+  external_id: 20,
+  scheduled_at: '2026-12-05T14:00:00Z',
+  finishedAt: evening - 86400000 + 30000,
+  teams: [team(2, 'FURIA'), team(4, 'THE ONE')],
+  best_of: 3,
+  score: [2, 0],
+}
+const running = { ...fixture(23, '2026-12-06T15:00:00Z', 'running', [1, 0]), round: 'Semi-final' }
+const preview = fixture(24, new Date(nextDay + 19 * 3600000).toISOString(), 'upcoming')
+const finals = [old, final, bronze, running, preview]
+await saveProFixtureSnapshot(database, { syncedAt: evening - 360000, fixtures: finals })
+insert('old', 'FURIA 2-0 击败 THE ONE 晋级决赛', evening - 5000)
+insert('junk', 'PGL新加坡Major决赛日集锦合集', evening - 3000)
+insert('bronze', 'PGL新加坡Major：G2 2-1击败The One拿下季军', evening - 60000)
+insert('mvp', 'molodoy荣膺PGL新加坡Major MVP', evening - 60000)
+assert.doesNotMatch((await read(evening)).content, /进行中|🥇/)
+insert('title', 'FURIA夺得PGL新加坡Major冠军', evening - 60000)
+await saveProFixtureSnapshot(database, { syncedAt: evening, fixtures: finals })
+const compact = await read(evening)
+assert.match(compact.content, /🥇 决赛　FURIA 3:1 NAVI/)
+assert.match(compact.content, /🥉 季军赛　G2 2:1 THE ONE/)
+assert.match(compact.content, /MVP　molodoy/)
+assert.equal(compact.content.match(/新加坡/g).length, 1)
+assert.match(compact.content, /进行中　Alpha 1:0 Bravo/)
+assert.match(compact.content, /明日焦点/)
+assert.match(compact.content, /20:00 Alpha vs Bravo/)
+assert.doesNotMatch(compact.content, /集锦|Grand Finals|2:0|晋级|https:|…/)
+assert.ok(compact.keys.includes('live:23:1:0'))
+assert.ok(!compact.keys.includes('result:20'))
+assert.equal(await claimBulletin(database, group, 'evening', evening, 1, compact.keys), true)
+sqlite.exec("UPDATE qq_bot_delivery_log SET bulletin_state='sent'")
+assert.equal(await read(evening), null)
+const morning = now + 86400000
+await saveProFixtureSnapshot(database, {
+  syncedAt: morning,
+  fixtures: [
+    ...finals.filter(row => row !== running),
+    { ...running, status: 'finished', score: [2, 1], finishedAt: nextDay },
+  ],
+})
+const overnight = await read(morning)
+assert.match(overnight.content, /半决赛　Alpha 2:1 Bravo/)
+assert.doesNotMatch(overnight.content, /MVP|明日|NAVI|FURIA|进行中/)
+for (let i = 0; i < 12; i++)
+  insert(
+    'brief' + i,
+    '第' + i + '组公布下一阶段职业联赛小组赛参赛名单以及资格赛相关详细安排',
+    morning - i,
+  )
+const dense = await read(morning)
+assert.ok([...dense.content].length <= 420)
+assert.ok(dense.keys.some(k => k.startsWith('brief')))
+const many = Array.from({ length: 12 }, (_, i) => ({
+  ...final,
+  external_id: 40 + i,
+  round: 'Grand Final',
+  league: 'Championship League ' + i,
+  series: 'Winter 2026',
+  finishedAt: nextDay,
+  teams: [team(100 + i, 'Very Long Team Name ' + i), team(150 + i, 'Another Team ' + i)],
+}))
+await saveProFixtureSnapshot(database, { syncedAt: morning + 1, fixtures: many })
+const capped = await read(morning)
+assert.ok([...capped.content].length <= 420)
+assert.ok(capped.keys.filter(key => key.startsWith('result:')).length >= 2)
+assert.ok(capped.keys.filter(key => key.startsWith('result:')).length < 8)
+assert.doesNotMatch(capped.content, /…/)
+
 sqlite.close()
 console.log('CS2 bulletin storage, ranking, windows and delivery claims passed')

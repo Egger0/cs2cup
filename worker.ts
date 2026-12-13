@@ -183,7 +183,6 @@ const worker = {
             delivery,
             groupOpenId,
             scheduled,
-            environment.NEXT_PUBLIC_SITE_URL,
             environment.QQ_PERFECT_WORLD_LINKS === '1',
           ),
         )
