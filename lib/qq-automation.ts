@@ -9,7 +9,6 @@ export interface QqAutomationDatabase {
   prepare(query: string): { bind(...values: unknown[]): QqAutomationStatement }
 }
 
-export const QQ_BULLETIN_CRON = '0 1,4,13 * * *'
 export const QQ_STARDUST_REGISTRATION_NOTICE =
   '【星尘注册福利】注册宁理电竞社官网账号即赠 288 星尘，已有账号也已补发 288 星尘。每个账号领取一次，可在官网「我的星尘」查看余额。'
 

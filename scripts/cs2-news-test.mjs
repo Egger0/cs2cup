@@ -1,4 +1,4 @@
-import { readBulletin, claimBulletin } from '../lib/qq-bulletin.ts'
+import { bulletinAttempt, readBulletin, claimBulletin } from '../lib/qq-bulletin.ts'
 import { bulletinSlot } from '../lib/cs2-bulletin.ts'
 import { saveProFixtureSnapshot } from '../lib/pro-fixtures.ts'
 import assert from 'node:assert/strict'
@@ -62,7 +62,30 @@ const origin = 'https://example.test'
 const group = 'official'
 const read = at => readBulletin(database, group, bulletinSlot(at), at, origin, false)
 const noon = now + 3 * 3600000
-const evening = now + 12 * 3600000
+const evening = Date.parse('2026-12-06T23:59:00+08:00')
+const times = []
+for (let offset = 0; offset < 1440; offset++) {
+  const scheduled = bulletinAttempt(now + offset * 60000 + 33000, group)
+  if (scheduled) times.push(scheduled)
+}
+assert.deepEqual(
+  times,
+  [
+    [now, 'morning', ''],
+    [noon, 'noon', ':noon'],
+    [evening, 'evening', ':evening'],
+  ].flatMap(([time, slot, suffix]) =>
+    [1, 2, 3].map(attempt => ({
+      time,
+      slot,
+      key: 'morning:official:2026-12-06' + suffix,
+      attempt,
+    })),
+  ),
+)
+assert.equal(bulletinAttempt(Date.parse('2026-12-06T21:00:00+08:00'), group), null)
+assert.equal(bulletinAttempt(Date.parse('2026-12-07T00:04:00+08:00'), group).time, evening)
+assert.equal(bulletinAttempt(Date.parse('2026-12-07T00:09:00+08:00'), group).attempt, 3)
 assert.equal(bulletinSlot(now), 'morning')
 assert.equal(bulletinSlot(noon), 'noon')
 assert.equal(bulletinSlot(evening), 'evening')
