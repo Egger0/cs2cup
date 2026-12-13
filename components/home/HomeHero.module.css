@@ -239,6 +239,17 @@
     font-size: clamp(3rem, 15vw, 5.4rem);
   }
 }
+@media (min-width: 361px) and (max-width: 860px) {
+  .actions {
+    padding-inline-end: var(--space-6);
+  }
+  .motion {
+    position: static;
+    display: flex;
+    grid-area: copy;
+    justify-self: end;
+  }
+}
 @media (max-width: 700px) {
   .tagline {
     font-size: var(--text-callout);
@@ -259,6 +270,9 @@
     grid-template-columns: minmax(0, 1fr) auto;
     padding-block: 12px 18px;
     gap: 18px;
+  }
+  .actions {
+    padding-inline-end: 0;
   }
   .tagline,
   .flow,
