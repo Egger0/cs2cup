@@ -79,28 +79,33 @@ export async function syncPinnacleStardust(
   }
   if (!Array.isArray(events) || next_cursor) throw new Error('Incomplete Pinnacle odds response')
 
+  const diagnostics: { teams: string[]; start?: string; reason: string; outcomes?: string[] }[] = []
   const quotes = events.flatMap(event => {
+    const record = (reason: string, outcomes?: string[]) => {
+      diagnostics.push({
+        teams: Array.isArray(event.participants)
+          ? event.participants.slice(0, 2).map(team => team?.name)
+          : [],
+        start: event.start_time,
+        reason,
+        outcomes,
+      })
+      return []
+    }
     const start = Date.parse(event.start_time ?? '')
     const participants = event.participants
-    if (
-      event.kind !== 'game' ||
-      event.status !== 'scheduled' ||
-      event.live !== false ||
-      !(start > now) ||
-      !Array.isArray(participants) ||
-      participants.length !== 2
-    )
-      return []
+    if (event.kind !== 'game') return record('not-game')
+    if (event.status !== 'scheduled' || event.live !== false) return record('not-prematch')
+    if (!(start > now)) return record('start-not-future')
+    if (!Array.isArray(participants) || participants.length !== 2)
+      return record('invalid-participants')
     const market = event.books
       ?.find(book => book.key === 'pinnacle')
       ?.markets.find(entry => entry.key === 'moneyline' && entry.period === 'game' && entry.main)
-    if (
-      !market ||
-      !Array.isArray(market.outcomes) ||
-      market.outcomes.length !== 2 ||
-      !(Date.parse(market.updated_at) <= now)
-    )
-      return []
+    if (!market) return record('missing-main-moneyline')
+    if (!Array.isArray(market.outcomes) || market.outcomes.length !== 2)
+      return record('invalid-outcome-count')
+    if (!(Date.parse(market.updated_at) <= now)) return record('invalid-market-time')
     const names = participants.map(team => teamKey(team.name))
     const named = names.map(name =>
       market.outcomes.find(outcome => outcome.name && teamKey(outcome.name) === name),
@@ -110,7 +115,9 @@ export async function syncPinnacleStardust(
       : participants.map(team =>
           market.outcomes.find(outcome => outcome.participant_id === team.id),
         )
-    if (outcomes[0] === outcomes[1]) return []
+    const labels = market.outcomes.map(outcome => outcome.name ?? '')
+    if (outcomes[0] === outcomes[1]) return record('ambiguous-outcomes', labels)
+    if (outcomes.some(outcome => !outcome)) return record('unmatched-outcome', labels)
     const prices = outcomes.map(outcome => {
       const raw = outcome?.price ?? ''
       return /^\d{1,4}\.\d{3}$/.test(raw) ? Number(raw.replace('.', '')) : 0
@@ -121,7 +128,8 @@ export async function syncPinnacleStardust(
       names[0] === names[1] ||
       prices.some(price => price <= 1000 || price > 1000000)
     )
-      return []
+      return record('invalid-team-or-price', labels)
+    record('eligible', labels)
     return [{ start, names, prices }]
   })
   const matching = matches.map(match => {
@@ -136,6 +144,36 @@ export async function syncPinnacleStardust(
     )
   })
 
+  const unmatched = matches.flatMap((match, i) => {
+    const entries = matching[i] ?? []
+    if (
+      entries.length === 1 &&
+      !matching.some((other, j) => j !== i && other.includes(entries[0]!))
+    )
+      return []
+    const teams = [teamKey(match.teamA), teamKey(match.teamB)]
+    const pair = quotes.some(quote => teams.every(name => quote.names.includes(name)))
+    const reason = entries.length
+      ? 'ambiguous'
+      : !events.length
+        ? 'empty-response'
+        : !quotes.length
+          ? 'all-filtered'
+          : pair
+            ? 'outside-time-window'
+            : 'team-mismatch'
+    return [{ id: match.id, teams, closesAt: match.closesAt, reason }]
+  })
+  if (unmatched.length)
+    console.info(
+      '[pro-stardust] Pinnacle diagnostics',
+      JSON.stringify({
+        returned: events.length,
+        eligible: quotes.length,
+        unmatched: unmatched.slice(0, 10),
+        events: diagnostics.slice(0, 15),
+      }),
+    )
   const currentMatch = `SELECT 1 FROM pro_stardust_match WHERE id = ? AND closes_at = ?
     AND team_a = ? AND team_b = ? AND settled_at IS NULL AND pandascore_started_at IS NULL`
   const writes = matches.map((match, index) => {
@@ -175,10 +213,6 @@ export async function syncPinnacleStardust(
   await database.batch(writes)
   return {
     checked: matches.length,
-    quoted: matching.filter(
-      (entries, index) =>
-        entries.length === 1 &&
-        !matching.some((other, i) => i !== index && other.includes(entries[0]!)),
-    ).length,
+    quoted: matches.length - unmatched.length,
   }
 }
