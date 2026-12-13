@@ -23,14 +23,12 @@ const slots = {
 }
 export type Slot = keyof typeof slots
 export function bulletinSlot(time: number): Slot | null {
-  const date = new Date(time)
-  if (date.getUTCMinutes() !== 0) return null
-  switch (date.getUTCHours()) {
-    case 1:
+  switch (formatSiteTime(time)) {
+    case '09:00':
       return 'morning'
-    case 4:
+    case '12:00':
       return 'noon'
-    case 13:
+    case '23:59':
       return 'evening'
     default:
       return null

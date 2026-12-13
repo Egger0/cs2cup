@@ -13,7 +13,6 @@ import {
 } from './pro-stardust-pandascore.ts'
 
 const API = 'https://api.pandascore.co/csgo/matches'
-export const PRO_FIXTURE_CRON = '* * * * *'
 export const TEAM_LOGO_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp']
 export const TEAM_LOGO_MAX_BYTES = 512 * 1024
 const JOB_AGENT = 'CS2Cup-Fixture-Sync/1.0'

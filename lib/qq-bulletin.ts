@@ -75,21 +75,28 @@ export async function claimBulletin(
   return Boolean(row)
 }
 
+export function bulletinAttempt(now: number, group: string) {
+  const minute = Math.floor(now / 60000) * 60000
+  for (const delay of [0, 5, 10]) {
+    const time = minute - delay * 60000
+    const slot = bulletinSlot(time)
+    if (!slot) continue
+    const key =
+      'morning:' + group + ':' + shanghaiDate(time) + (slot === 'morning' ? '' : ':' + slot)
+    return { time, slot, key, attempt: 1 + delay / 5 }
+  }
+  return null
+}
+
 export async function dispatchBulletin(
   database: IdentityDatabase,
   delivery: QqGroupDelivery,
   group: string,
-  now: number,
+  scheduled: NonNullable<ReturnType<typeof bulletinAttempt>>,
   siteUrl: string | undefined,
   links: boolean,
 ) {
-  const minute = new Date(now).getUTCMinutes()
-  if (![0, 5, 10].includes(minute)) return
-  const time = now - minute * 60000
-  const slot = bulletinSlot(time)
-  if (!slot) return
-  const key = 'morning:' + group + ':' + shanghaiDate(time) + (slot === 'morning' ? '' : ':' + slot)
-  const attempt = 1 + minute / 5
+  const { time, slot, key, attempt } = scheduled
   if (
     attempt > 1 &&
     !(await database
