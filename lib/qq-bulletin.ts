@@ -4,14 +4,12 @@ import { shanghaiDate } from './qq-automation.ts'
 import { listProFixtures } from './pro-fixtures.ts'
 import { listCs2News } from './cs2-news.ts'
 import { bulletinSlot, composeBulletin, type Story, type Slot } from './cs2-bulletin.ts'
-import { resolveSiteOrigin } from './site-config.ts'
 
 export async function readBulletin(
   database: IdentityDatabase,
   group: string,
   slot: Slot,
   now: number,
-  origin: string,
   links: boolean,
 ) {
   const since = now - 86400000
@@ -47,7 +45,7 @@ export async function readBulletin(
     history,
     now,
     slot,
-    origin,
+    syncedAt: snapshot.syncedAt,
     links,
     editor: null,
   })
@@ -93,7 +91,6 @@ export async function dispatchBulletin(
   delivery: QqGroupDelivery,
   group: string,
   scheduled: NonNullable<ReturnType<typeof bulletinAttempt>>,
-  siteUrl: string | undefined,
   links: boolean,
 ) {
   const { time, slot, key, attempt } = scheduled
@@ -107,7 +104,7 @@ export async function dispatchBulletin(
       .first())
   )
     return
-  const brief = await readBulletin(database, group, slot, time, resolveSiteOrigin(siteUrl), links)
+  const brief = await readBulletin(database, group, slot, time, links)
   if (!brief) {
     console.info('[cs2-news] skipped empty', slot)
     return

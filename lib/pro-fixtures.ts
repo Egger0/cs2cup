@@ -15,6 +15,7 @@ export interface ProFixture {
   tournament: string
   scheduled_at: string
   finishedAt?: number
+  round?: string
   best_of: number
   teams: [ProTeam, ProTeam]
   status: 'upcoming' | 'running' | 'finished'

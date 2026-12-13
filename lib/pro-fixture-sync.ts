@@ -29,6 +29,7 @@ export interface ProFixtureLogoBucket {
 }
 
 interface VendorFixture {
+  name?: string
   id: number
   match_type: string
   number_of_games: number
@@ -141,6 +142,14 @@ async function fetchFixtures(
       )
       const item = fixture?.fixtures[0]
       if (item) {
+        const round = typeof row.name === 'string' ? row.name.split(':')[0]?.trim() : ''
+        if (
+          round &&
+          /^(?:grand final|final|semifinal|quarterfinal|semi-final|quarter-final|third place|3rd place|bronze match|upper bracket final|lower bracket final)s?(?: match)?(?: #?\d+)?$/i.test(
+            round,
+          )
+        )
+          item.round = round
         updates.set(row.id, {
           id: row.id,
           status: item.status,
