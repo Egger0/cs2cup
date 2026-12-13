@@ -4,8 +4,6 @@ import type { IdentityDatabase } from './lib/identity/internal/contracts'
 import { syncOfficialLoadouts } from './lib/loadout-official-sync'
 import {
   QQ_BULLETIN_CRON,
-  qqBulletinWindow,
-  sendQqMorning,
   sendQqStardustRegistrationNotice,
   type QqAutomationDatabase,
 } from './lib/qq-automation'
@@ -21,7 +19,8 @@ import {
   syncProFixtures,
   type ProFixtureLogoBucket,
 } from './lib/pro-fixture-sync'
-import { cs2Bulletin, refreshCs2News } from './lib/cs2-news-schedule'
+import { dispatchBulletin } from './lib/qq-bulletin'
+import { collectCs2News } from './lib/cs2-news-schedule'
 import { edgeCached } from './lib/edge-cache'
 import { httpsRedirect } from './lib/site-config'
 
@@ -178,6 +177,7 @@ const worker = {
   async scheduled(
     controller: { scheduledTime: number; cron: string },
     environment: WorkerEnvironment,
+    ctx: WorkerExecutionContext,
   ) {
     if (controller.cron === PRO_FIXTURE_CRON) {
       const token = environment.PANDASCORE_TOKEN?.trim()
@@ -218,6 +218,24 @@ const worker = {
       }
       const date = new Date(controller.scheduledTime)
       const citoKey = environment.CITO_API_KEY?.trim()
+      if (environment.CS2CUP_DB && [25, 55].includes(date.getUTCMinutes()))
+        ctx.waitUntil(collectCs2News(environment.CS2CUP_DB, controller.scheduledTime, citoKey))
+      if (
+        delivery &&
+        groupOpenId &&
+        environment.CS2CUP_DB &&
+        [5, 10].includes(date.getUTCMinutes())
+      )
+        ctx.waitUntil(
+          dispatchBulletin(
+            environment.CS2CUP_DB,
+            delivery,
+            groupOpenId,
+            controller.scheduledTime,
+            environment.NEXT_PUBLIC_SITE_URL,
+            environment.QQ_PERFECT_WORLD_LINKS === '1',
+          ),
+        )
       if (
         citoKey &&
         environment.CS2CUP_DB &&
@@ -251,33 +269,23 @@ const worker = {
           sendProStardustResults(environment.CS2CUP_DB, delivery, groupOpenId),
         ])
       }
-      if (environment.CS2CUP_DB && date.getUTCMinutes() === 30)
-        await refreshCs2News(environment.CS2CUP_DB, controller.scheduledTime)
+
       if (environment.CS2CUP_DB && date.getUTCMinutes() % 15 === 0)
         await refreshPinnacleOdds(environment.CS2CUP_DB, environment.DINO_API_KEY?.trim())
       return
     }
     if (controller.cron !== QQ_BULLETIN_CRON) return
-    const window = qqBulletinWindow(controller.scheduledTime)
-    if (!window) return
     if (!delivery || !groupOpenId || !environment.CS2CUP_DB) {
       console.error('[qq-bot] bulletin skipped: bot is not configured')
       return
     }
-    const brief = await cs2Bulletin(environment.CS2CUP_DB, {
-      siteUrl: environment.NEXT_PUBLIC_SITE_URL,
-      now: controller.scheduledTime,
-      since: window.since,
-      citoKey: environment.CITO_API_KEY?.trim(),
-      includePerfectLinks: environment.QQ_PERFECT_WORLD_LINKS === '1',
-    })
-    await sendQqMorning(
-      delivery,
+    await dispatchBulletin(
       environment.CS2CUP_DB,
+      delivery,
       groupOpenId,
       controller.scheduledTime,
-      brief,
-      window.slot,
+      environment.NEXT_PUBLIC_SITE_URL,
+      environment.QQ_PERFECT_WORLD_LINKS === '1',
     )
   },
 }
