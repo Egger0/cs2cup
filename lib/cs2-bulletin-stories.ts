@@ -12,7 +12,7 @@ export interface Story {
 
 export interface Candidate {
   keys: string[]
-  section: 'result' | 'live' | 'preview' | 'news' | 'transfer' | 'official' | 'award'
+  section: 'result' | 'live' | 'preview' | 'news' | 'transfer' | 'official' | 'award' | 'interview'
   event?: string
   score: number
   time: number
@@ -46,16 +46,38 @@ export function concise(value: string) {
 }
 
 const noise =
-  /集锦|合集|趣味|官推更新账号|或将|有望|有可能|疑似|可能成为|传出|有意签约|盘点|图集|前瞻|赛前预测|抽奖|开箱|福利码|优惠券|限时折扣|饰品交易|充值返利|扫码领取|群访|专访|采访|访谈|爆料|传闻|据传|网传|转会告吹|背景图|动态[：:]|祝贺|赛前预热|回顾|竞猜福利/
+  /集锦|合集|趣味|官推更新账号|或将|有望|有可能|疑似|可能成为|传出|有意签约|盘点|图集|前瞻|赛前预测|抽奖|开箱|福利码|优惠券|限时折扣|饰品交易|充值返利|扫码领取|爆料|传闻|据传|网传|转会告吹|背景图|动态[：:]|祝贺|赛前预热|回顾|竞猜福利/
 export function relevant(item: Story) {
   const title = item.title.trim()
-  if (!normalized(title) || noise.test(title) || /[？?]$/.test(title)) return false
-  if (
-    item.source === 'perfect' &&
-    /^(?!(?:Major|IEM|ESL|BLAST)[：:])[a-zA-Z0-9_-]{2,20}[：:]/.test(title)
+  return Boolean(normalized(title)) && !noise.test(title) && !/[？?]$/.test(title)
+}
+
+function interviewTitle(title: string) {
+  return title
+    .trim()
+    .replace(/^【[^】]{1,50}】\s*(?=[a-zA-Z0-9_.-]{2,24}(?:谈[^：:]{1,24})?[：:])/, '')
+}
+
+export function isInterview(item: Story) {
+  if (item.source !== 'perfect') return false
+  const title = interviewTitle(item.title)
+  return (
+    /群访|专访|采访|访谈/.test(item.title) ||
+    /^(?!(?:Major|IEM|ESL|BLAST)[：:])[a-zA-Z0-9_.-]{2,24}(?:谈[^：:]{1,24})?[：:]/i.test(title)
   )
-    return false
-  return true
+}
+
+function interviewText(title: string) {
+  const text = interviewTitle(title)
+  const statement = text.replace(/^[^：:]+[：:]/, '').trim()
+  if (
+    !/阵容|指挥|转会|战术|训练|地图|选图|赛制|磨合|状态|职责|定位|角色|退役|休赛|生涯|复出|替补|首发|续约|离队|加入|执教|赛季|备战|打法|失利|晋级|复盘|夺得|夺冠|逆转|决赛|配合|变阵|换人|队内|回归|休息|理解比赛|比赛的全局/.test(
+      statement,
+    )
+  )
+    return ''
+  if ([...statement].length < 6 || [...text].length > 58) return ''
+  return text
 }
 
 export function coversResult(title: string, match: ProFixture) {
@@ -96,7 +118,11 @@ export function articleCandidate(item: Story): Candidate[] {
   let section: Candidate['section'] = 'news'
   let score = 60
   let text = concise(title)
-  if (item.source === 'valve') {
+  if (isInterview(item)) {
+    section = 'interview'
+    score = 80
+    text = interviewText(title)
+  } else if (item.source === 'valve') {
     section = 'official'
     text = updateText(item)
     score = /重大更新|大版本|全新赛季|新武器|新玩法|大型更新/.test(title + text)
