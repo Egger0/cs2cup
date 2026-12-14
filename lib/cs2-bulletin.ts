@@ -6,6 +6,8 @@ import {
   concise,
   relevant,
   isInterview,
+  isRumor,
+  rumorCandidate,
   type Candidate,
   type Story,
 } from './cs2-bulletin-stories.ts'
@@ -36,7 +38,7 @@ export function bulletinSlot(time: number): Slot | null {
 
 function similar(a: string, b: string) {
   if (a === b) return true
-  if (!a.startsWith('title:') || !b.startsWith('title:')) return false
+  if (a.slice(0, 6) !== b.slice(0, 6)) return false
   const grams = (s: string) => new Set([...s.slice(6, -1)].map((_, i) => s.slice(6 + i, 8 + i)))
   const left = grams(a),
     right = grams(b)
@@ -59,10 +61,12 @@ function render(items: Candidate[], now: number, slot: Slot) {
   const headings = {
     news: '📰 今日要闻',
     transfer: '🔄 转会动态',
+    roster: '👥 阵容调整',
+    rumor: '🔎 转会传闻（未确认）',
     official: '🎮 官方更新',
     interview: '🎙️ 选手采访',
   } as const
-  for (const section of ['news', 'transfer', 'official', 'interview'] as const) {
+  for (const section of ['news', 'transfer', 'roster', 'official', 'interview', 'rumor'] as const) {
     const rows = items.filter(item => item.section === section)
     if (rows.length)
       lines.push([headings[section], ...rows.map(item => '· ' + item.text)].join('\n'))
@@ -98,29 +102,34 @@ export async function composeBulletin(input: {
   const recent = stories.filter(
     item => item.time > now - 86400000 && item.time <= now && relevant(item),
   )
+  const reports = recent.filter(item => !isRumor(item))
+  const rumors = slot === 'noon' ? recent.filter(isRumor).flatMap(rumorCandidate) : []
   const { rows, used } = fixtureCandidates(
     fixtures,
-    recent.filter(item => !isInterview(item)),
+    reports.filter(item => !isInterview(item)),
     now,
     slot,
     syncedAt,
   )
-  const articles = recent.filter(item => !used.has(item.key)).flatMap(articleCandidate)
-  const candidates = [...rows, ...articles]
+  const articles = reports
+    .filter(item => !used.has(item.key))
+    .flatMap(item => articleCandidate(item, slot === 'noon'))
+  const candidates = [...rows, ...articles, ...rumors]
     .filter(row => row.score >= policy.min)
     .sort(
       (a, b) =>
         b.score - a.score ||
+        Number(a.section === 'rumor') - Number(b.section === 'rumor') ||
         (a.section === 'preview' && b.section === 'preview' ? a.time - b.time : b.time - a.time),
     )
   const chosen: Candidate[] = []
   const seen = new Set(history)
-  const titles = history.filter(key => key.startsWith('title:'))
+  const isTitle = (key: string) => key.startsWith('title:') || key.startsWith('rumor:')
+  const titles = history.filter(isTitle)
   for (const row of candidates) {
     if (
       row.keys.some(
-        key =>
-          seen.has(key) || (key.startsWith('title:') && titles.some(other => similar(key, other))),
+        key => seen.has(key) || (isTitle(key) && titles.some(other => similar(key, other))),
       )
     )
       continue
@@ -129,6 +138,7 @@ export async function composeBulletin(input: {
       continue
     if (row.section === 'transfer' && chosen.filter(r => r.section === 'transfer').length >= 2)
       continue
+    if (row.section === 'rumor' && chosen.filter(r => r.section === 'rumor').length >= 2) continue
     const item = row.article
     if (editor && item && row.section === 'news') {
       const { title, summary, source } = item
@@ -144,7 +154,7 @@ export async function composeBulletin(input: {
     chosen.push(row)
     for (const key of row.keys) {
       seen.add(key)
-      if (key.startsWith('title:')) titles.push(key)
+      if (isTitle(key)) titles.push(key)
     }
     if (chosen.length === policy.limit) break
   }

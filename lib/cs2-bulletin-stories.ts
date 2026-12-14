@@ -12,7 +12,17 @@ export interface Story {
 
 export interface Candidate {
   keys: string[]
-  section: 'result' | 'live' | 'preview' | 'news' | 'transfer' | 'official' | 'award' | 'interview'
+  section:
+    | 'result'
+    | 'live'
+    | 'preview'
+    | 'news'
+    | 'transfer'
+    | 'official'
+    | 'award'
+    | 'interview'
+    | 'rumor'
+    | 'roster'
   event?: string
   score: number
   time: number
@@ -46,10 +56,43 @@ export function concise(value: string) {
 }
 
 const noise =
-  /集锦|合集|趣味|官推更新账号|或将|有望|有可能|疑似|可能成为|传出|有意签约|盘点|图集|前瞻|赛前预测|抽奖|开箱|福利码|优惠券|限时折扣|饰品交易|充值返利|扫码领取|爆料|传闻|据传|网传|转会告吹|背景图|动态[：:]|祝贺|赛前预热|回顾|竞猜福利/
+  /集锦|合集|趣味|官推更新账号|盘点|图集|前瞻|赛前预测|抽奖|开箱|福利码|优惠券|限时折扣|饰品交易|充值返利|扫码领取|转会告吹|背景图|动态[：:]|祝贺|赛前预热|回顾|竞猜福利/
+const rumor = /或将|有望|有可能|疑似|可能成为|传出|有意签约|爆料|传闻|据传|网传/
+const rosterRumor =
+  /可能|据悉|消息人士|有意引进|正在接触|接近签约|接近加盟|或(?=加盟|签约|离队|加入|转会|调整阵容)|曝出|传言/
+const lineup = /阵容|首发|替补|变阵|换人|下放|试训|租借|续约|解约|引援|更换指挥|更换教练/
+const move = /离队|签约|加盟|转会|引入|引进|加入|离开|接触|招募|复出/
+
+function rosterTopic(item: Story) {
+  return (
+    item.source === 'perfect' &&
+    (lineup.test(item.title) ||
+      (move.test(item.title) && !/皮肤|地图池|新地图|新武器|游戏更新|新模式|饰品/.test(item.title)))
+  )
+}
+
 export function relevant(item: Story) {
   const title = item.title.trim()
   return Boolean(normalized(title)) && !noise.test(title) && !/[？?]$/.test(title)
+}
+
+export function isRumor(item: Story) {
+  return rumor.test(item.title) || (rosterTopic(item) && rosterRumor.test(item.title))
+}
+
+export function rumorCandidate(item: Story): Candidate[] {
+  const text = item.title.trim()
+  if (!rosterTopic(item) || [...text].length > 58 || /https?:\/\//i.test(text)) return []
+  return [
+    {
+      keys: ['rumor:' + normalized(text)],
+      section: 'rumor',
+      score: 80,
+      time: item.time,
+      text,
+      article: item,
+    },
+  ]
 }
 
 function interviewTitle(title: string) {
@@ -113,7 +156,7 @@ function updateText(item: Story) {
   return concise(title)
 }
 
-export function articleCandidate(item: Story): Candidate[] {
+export function articleCandidate(item: Story, noon: boolean): Candidate[] {
   const title = item.title.trim()
   let section: Candidate['section'] = 'news'
   let score = 60
@@ -130,6 +173,9 @@ export function articleCandidate(item: Story): Candidate[] {
       : /公告|重大|规则调整|反作弊/.test(title + text)
         ? 95
         : 70
+  } else if (noon && item.source === 'perfect' && lineup.test(title)) {
+    section = 'roster'
+    score = 80
   } else if (item.source === 'cito' || /转会|离队|加盟|签约/.test(title)) {
     section = 'transfer'
     if (
