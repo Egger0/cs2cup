@@ -60,7 +60,11 @@ const fixture = (id, scheduledAt, status, score = null) => ({
 
 const group = 'official'
 const read = at => readBulletin(database, group, bulletinSlot(at), at, false)
-const noon = now + 3 * 3600000
+const noon = Date.parse('2026-12-06T14:00:00+08:00')
+for (const minute of [0, 5, 10]) {
+  assert.equal(bulletinAttempt(now + 3 * 3600000 + minute * 60000, group), null)
+  assert.equal(bulletinAttempt(noon + minute * 60000, group).attempt, 1 + minute / 5)
+}
 const evening = Date.parse('2026-12-06T23:59:00+08:00')
 const times = []
 for (let offset = 0; offset < 1440; offset++) {
@@ -136,10 +140,26 @@ insert('preview', 'PGL Major决赛前瞻', noon)
 insert('rumor', '爆料：Falcons 即将签约新人', noon)
 insert('8', '普通赛事动态', noon)
 assert.equal(await read(noon), null)
+insert(
+  'apex',
+  '【AtlasCedar翻译·新加坡Major赛后复盘】apEX：我想在最高点结束自己的CS生涯',
+  noon - 60000,
+)
+const interviewOnly = await read(noon)
+assert.match(interviewOnly.content, /选手采访\n· apEX：我想在最高点结束自己的CS生涯/)
+assert.doesNotMatch(interviewOnly.content, /AtlasCedar|FalleN|激烈的对决/)
+insert('roster', '完美专访队长：转会后我会负责队内指挥', noon)
+insert('doubt', '主教练谈阵容变动传闻：下赛季会更新阵容', noon)
+const featured = await read(noon)
+assert.match(featured.content, /选手采访\n· 完美专访队长/)
+assert.doesNotMatch(featured.content, /apEX|传闻|转会动态/)
+assert.equal(await claimBulletin(database, group, 'interview-only', noon, 1, featured.keys), true)
+sqlite.exec("UPDATE qq_bot_delivery_log SET bulletin_state='sent'")
+assert.doesNotMatch((await read(evening)).content, /完美专访队长/)
 insert('9', 'Major 总决赛冠军出炉', noon)
 const midday = await read(noon)
 assert.match(midday.content, /午报/)
-assert.doesNotMatch(midday.content, /普通赛事|完整赛程|采访|群访|前瞻|爆料|FalleN/)
+assert.doesNotMatch(midday.content, /普通赛事|完整赛程|激烈的对决|群访|前瞻|爆料|FalleN/)
 for (const name of [
   '欧洲',
   '亚洲',

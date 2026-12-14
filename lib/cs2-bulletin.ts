@@ -5,6 +5,7 @@ import {
   articleCandidate,
   concise,
   relevant,
+  isInterview,
   type Candidate,
   type Story,
 } from './cs2-bulletin-stories.ts'
@@ -24,7 +25,7 @@ export function bulletinSlot(time: number): Slot | null {
   switch (formatSiteTime(time)) {
     case '09:00':
       return 'morning'
-    case '12:00':
+    case '14:00':
       return 'noon'
     case '23:59':
       return 'evening'
@@ -59,8 +60,9 @@ function render(items: Candidate[], now: number, slot: Slot) {
     news: '📰 今日要闻',
     transfer: '🔄 转会动态',
     official: '🎮 官方更新',
+    interview: '🎙️ 选手采访',
   } as const
-  for (const section of ['news', 'transfer', 'official'] as const) {
+  for (const section of ['news', 'transfer', 'official', 'interview'] as const) {
     const rows = items.filter(item => item.section === section)
     if (rows.length)
       lines.push([headings[section], ...rows.map(item => '· ' + item.text)].join('\n'))
@@ -96,7 +98,13 @@ export async function composeBulletin(input: {
   const recent = stories.filter(
     item => item.time > now - 86400000 && item.time <= now && relevant(item),
   )
-  const { rows, used } = fixtureCandidates(fixtures, recent, now, slot, syncedAt)
+  const { rows, used } = fixtureCandidates(
+    fixtures,
+    recent.filter(item => !isInterview(item)),
+    now,
+    slot,
+    syncedAt,
+  )
   const articles = recent.filter(item => !used.has(item.key)).flatMap(articleCandidate)
   const candidates = [...rows, ...articles]
     .filter(row => row.score >= policy.min)
@@ -116,6 +124,7 @@ export async function composeBulletin(input: {
       )
     )
       continue
+    if (row.section === 'interview' && chosen.some(other => other.section === 'interview')) continue
     if (row.section === 'preview' && chosen.filter(r => r.section === 'preview').length >= 3)
       continue
     if (row.section === 'transfer' && chosen.filter(r => r.section === 'transfer').length >= 2)
