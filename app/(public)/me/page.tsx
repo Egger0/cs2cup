@@ -27,7 +27,7 @@ import { maskParticipantPrincipal } from '@/lib/tournament-staff-management'
 import { listSavedLoadouts } from '@/lib/loadout-community'
 import { followedTeams } from '@/lib/team-follows'
 import { listOwnLoadoutCodes } from '@/lib/loadout-queries'
-import { stardustWallet } from '@/lib/stardust'
+import { stardustGrantStatement } from '@/lib/stardust'
 import { incomingSquadInvitations } from '@/lib/squads'
 import { SquadInvitationInbox } from '@/app/(public)/squads/SquadInvitationInbox'
 import { AccessReceipt } from './AccessReceipt'
@@ -35,7 +35,6 @@ import { EntryDossier } from './EntryDossier'
 import { FollowedTeams, MyLoadouts, SavedLoadouts } from './MyLoadouts'
 import styles from './me.module.css'
 import { NextMatchBrief } from './NextMatchBrief'
-import { StardustWallet } from './stardust/StardustWallet'
 import { PassReference } from './PassReference'
 import { PassShelf } from './PassShelf'
 import { ParticipantSessionBoundary, ParticipantSignOut } from './ParticipantSessionBoundary'
@@ -86,39 +85,34 @@ async function UnifiedAccountEvents({
 }) {
   const database = cloudflareBindings().db
   const now = currentTimeMillis()
-  const [
-    entries,
-    workspacePage,
-    nextMatch,
-    workAccess,
-    wallet,
-    squadInvitations,
-    loadouts,
-    saved,
-    teams,
-  ] = await Promise.all([
-    listAccountTournamentRegistrations(database, context, now),
-    optional(
-      'staff workspaces',
-      listCurrentUnifiedTournamentWorkspaces({
-        checkInOnly: true,
-        limit: STAFF_PAGE_SIZE,
-        offset: (staffPage - 1) * STAFF_PAGE_SIZE,
-      }),
-      EMPTY_WORKSPACES,
-    ),
-    optional(
-      'next match brief',
-      accountNextMatchFromDatabase(database, context.account.id, now),
-      undefined,
-    ),
-    optional('work access', accountHasWorkAccess(database, context.account.id, now), false),
-    optional('stardust wallet', stardustWallet(database, context.account.id, now), null),
-    optional('squad invitations', incomingSquadInvitations(database, context.account.id), []),
-    optional('loadout codes', listOwnLoadoutCodes(database, context.account.id), []),
-    optional('saved loadouts', listSavedLoadouts(database, context.account.id), []),
-    optional('followed teams', followedTeams(database, context.account.id), []),
-  ])
+  const [entries, workspacePage, nextMatch, workAccess, squadInvitations, loadouts, saved, teams] =
+    await Promise.all([
+      listAccountTournamentRegistrations(database, context, now),
+      optional(
+        'staff workspaces',
+        listCurrentUnifiedTournamentWorkspaces({
+          checkInOnly: true,
+          limit: STAFF_PAGE_SIZE,
+          offset: (staffPage - 1) * STAFF_PAGE_SIZE,
+        }),
+        EMPTY_WORKSPACES,
+      ),
+      optional(
+        'next match brief',
+        accountNextMatchFromDatabase(database, context.account.id, now),
+        undefined,
+      ),
+      optional('work access', accountHasWorkAccess(database, context.account.id, now), false),
+      optional('squad invitations', incomingSquadInvitations(database, context.account.id), []),
+      optional('loadout codes', listOwnLoadoutCodes(database, context.account.id), []),
+      optional('saved loadouts', listSavedLoadouts(database, context.account.id), []),
+      optional('followed teams', followedTeams(database, context.account.id), []),
+      optional(
+        'matchday reward',
+        stardustGrantStatement(database, context.account.id, 'matchday', now).run(),
+        null,
+      ),
+    ])
   const staffPages = Math.max(1, Math.ceil(workspacePage.total / STAFF_PAGE_SIZE))
   if (staffPage > staffPages) redirect(staffPages === 1 ? '/me' : `/me?staffPage=${staffPages}`)
   const hasApprovedEntry = entries.some(entry => entry.team.status === 'approved')
@@ -164,7 +158,6 @@ async function UnifiedAccountEvents({
         <EmptyEntries hint="组一支战队，就能报名开放中的赛事。" />
       )}
 
-      {wallet ? <StardustWallet wallet={wallet} accountId={context.account.id} /> : null}
       <FollowedTeams teams={teams} />
       <MyLoadouts codes={loadouts} />
       <SavedLoadouts items={saved} />

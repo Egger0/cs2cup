@@ -170,7 +170,9 @@ export function MatchPrediction({ matchId }: { matchId: number }) {
           </button>
           <small className={styles.balance}>
             余额 {board.balance} 星尘
-            {board.balance < 1 ? <Link href="/me#stardust-wallet">去签到领取 →</Link> : null}
+            {board.balance < 1 ? (
+              <Link href="/me/stardust#stardust-wallet">去签到领取 →</Link>
+            ) : null}
           </small>
         </form>
       ) : board.phase === 'open' ? (

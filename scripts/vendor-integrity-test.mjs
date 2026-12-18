@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readdir, readFile } from 'node:fs/promises'
-import { join, relative } from 'node:path'
+import { join, relative, sep } from 'node:path'
 
-const ROOT = new URL('../vendor/liquid-glass/', import.meta.url).pathname
+import { fileURLToPath } from 'node:url'
+
+const ROOT = fileURLToPath(new URL('../vendor/liquid-glass/', import.meta.url))
 const RECORDS = new Set(['UPSTREAM', 'SHA256SUMS'])
 
 async function files(directory) {
@@ -31,7 +33,7 @@ const expected = new Map(
 
 const actual = new Map()
 for (const file of await files(ROOT)) {
-  const path = relative(ROOT, file)
+  const path = relative(ROOT, file).split(sep).join('/')
   if (RECORDS.has(path)) continue
   actual.set(
     path,

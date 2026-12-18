@@ -12,6 +12,7 @@ const PRIVATE_ROUTE_SOURCES = [
   '/login',
   '/lottery',
   '/me',
+  '/me/stardust',
   '/photos/:path*',
   '/registrations/:path*',
   '/register',

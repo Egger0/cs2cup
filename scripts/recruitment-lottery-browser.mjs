@@ -145,7 +145,7 @@ try {
     'a member must not be offered a second draw',
   )
 
-  await member.page.goto(`${BASE}/me`)
+  await member.page.goto(`${BASE}/me/stardust`)
   const wallet = member.page.locator('#stardust-wallet')
   await wallet.waitFor()
   const checkIn = wallet.getByRole('button', { name: /^(每日签到 \+10|今日已签到)$/ })
@@ -156,7 +156,15 @@ try {
     undefined,
     { timeout: 10_000 },
   )
-  await assertNoHorizontalOverflow(member.page, '/me wallet on a phone')
+  await member.page.reload()
+  const balance = wallet.locator('strong').first()
+  const before = Number(await balance.innerText())
+  await member.page.getByRole('button', { name: '转一次 · 10 星尘' }).click()
+  const result = await member.page.getByText(/获得 \d+ 星尘 · 净/).innerText()
+  const reward = Number(result.match(/\d+/)[0])
+  await member.page.reload()
+  assert.equal(Number(await balance.innerText()), before - 10 + reward)
+  await assertNoHorizontalOverflow(member.page, '/me/stardust on a phone')
 
   for (const session of sessions) session.runtimeErrors.assertClean('recruitment lottery browser')
   console.log('PASS  Recruitment lottery draw, reveal and stardust check-in')

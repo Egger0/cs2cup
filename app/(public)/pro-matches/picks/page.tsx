@@ -134,7 +134,7 @@ export default async function ProStardustPage({
                       </>
                     ) : (
                       <p>
-                        星尘不足 10，<Link href="/me#stardust-wallet">去签到</Link>。
+                        星尘不足 10，<Link href="/me/stardust#stardust-wallet">去签到</Link>。
                       </p>
                     )
                   ) : (
