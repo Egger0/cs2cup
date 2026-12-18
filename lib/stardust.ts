@@ -31,7 +31,7 @@ export function luckyCheckInReward(roll: number) {
   throw new RangeError(`Lucky check-in roll out of range: ${roll}`)
 }
 
-function permilleRoll() {
+export function permilleRoll() {
   const limit = 2 ** 32 - (2 ** 32 % 1000)
   const value = new Uint32Array(1)
   for (;;) {

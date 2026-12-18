@@ -8,9 +8,16 @@ const recovering = { hasWorkAccess: true, recoveryRestricted: true }
 
 const hrefs = links => links.map(link => link.href)
 
-assert.deepEqual(hrefs(accountSections(member)), ['/me', '/notifications', '/squads', '/account'])
+assert.deepEqual(hrefs(accountSections(member)), [
+  '/me',
+  '/me/stardust',
+  '/notifications',
+  '/squads',
+  '/account',
+])
 assert.deepEqual(hrefs(accountHeaderLinks(member)), [
   '/me',
+  '/me/stardust',
   '/notifications',
   '/squads',
   '/account',
@@ -18,6 +25,7 @@ assert.deepEqual(hrefs(accountHeaderLinks(member)), [
 
 assert.deepEqual(hrefs(accountSections(staff)), [
   '/me',
+  '/me/stardust',
   '/notifications',
   '/squads',
   '/account',
@@ -25,7 +33,7 @@ assert.deepEqual(hrefs(accountSections(staff)), [
 ])
 assert.deepEqual(
   hrefs(accountHeaderLinks(staff)),
-  ['/me', '/notifications', '/squads', '/account', '/admin'],
+  ['/me', '/me/stardust', '/notifications', '/squads', '/account', '/admin'],
   'the account tabs and the star map must offer the same workbench entry',
 )
 assert.equal(accountSections(staff).at(-1)?.label, '工作台')

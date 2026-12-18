@@ -19,6 +19,15 @@ export async function assertQqClubIntegration({ db, database, group, member }) {
   try {
     await assertQqClubService({ clubPost, env, group, member })
     env.QQ_CLUB_SERVICE_CALL = true
+    const odds = await command('stardust_spin_odds')
+    assert.match(odds, /888 ｜ 1% ｜ 175 星尘/)
+    assert.match(odds, /未连线 ｜ 50% ｜ 0 星尘/)
+    assert.equal(odds.match(/%/g).length, 6)
+    assert.match(await command('stardust_spin', { messageId: 'test-spin' }), /请先发送/)
+    assert.equal(
+      (await club({ action: 'command', command: { kind: 'stardust_spin' } })).status,
+      400,
+    )
     for (const kind of ['check_in', 'lucky_check_in', 'stardust', 'unbind']) {
       assert.match(await command(kind), /请先发送/)
     }
@@ -38,6 +47,13 @@ export async function assertQqClubIntegration({ db, database, group, member }) {
       await command('pro_stardust_pick', { matchId: 240, stake: 11, winnerSide: 'A' }),
       /请先发送/,
     )
+    const spin = () => command('stardust_spin', { messageId: 'same-message' })
+    const reply = await spin()
+    assert.match(
+      reply,
+      /🎰 星尘老虎机\n. ｜ . ｜ .\n消耗 10，获得 \d+ 星尘\n净变化 [+-]\d+，余额 \d+ 星尘/,
+    )
+    assert.equal(await spin(), reply)
     assert.match(await command('unbind'), /已解除当前 QQ 的网站账号绑定/)
     for (const kind of ['leaderboard', 'current_tournament', 'loadouts', 'pro_stardust_help']) {
       assert.ok(await command(kind, kind === 'loadouts' ? { query: 'm4' } : {}), kind)

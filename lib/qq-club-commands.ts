@@ -1,3 +1,5 @@
+import { PRIZES, SPIN_COST } from './slot-rules.ts'
+import { spinStardust } from './stardust-spin.ts'
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import { loadoutDigest } from './loadout-reach.ts'
 import { qqChatRewardCount, QQ_CHAT_DAILY_LIMIT, QQ_CHAT_REWARD } from './qq-chat-stardust.ts'
@@ -27,9 +29,11 @@ export type QqClubCommand =
         | 'leaderboard'
         | 'current_tournament'
         | 'stardust'
+        | 'stardust_spin_odds'
         | 'unbind'
         | 'pro_stardust_help'
     }
+  | { kind: 'stardust_spin'; messageId: string }
   | { kind: 'loadouts'; query: string }
   | { kind: 'bind'; username: string }
   | { kind: 'pro_stardust_pick'; matchId: number; winnerSide: 'A' | 'B'; stake: number }
@@ -38,13 +42,17 @@ export function readQqClubCommand(
   value: unknown,
 ): QqClubCommand | { kind: 'pro_stardust_list' } | { kind: 'pro_stardust_accuracy' } | null {
   if (!value || typeof value !== 'object') return null
-  const { kind, matchId, winnerSide, stake, username, query } = value as Record<string, unknown>
+  const { kind, messageId, matchId, winnerSide, stake, username, query } = value as Record<
+    string,
+    unknown
+  >
   switch (kind) {
     case 'check_in':
     case 'lucky_check_in':
     case 'leaderboard':
     case 'current_tournament':
     case 'stardust':
+    case 'stardust_spin_odds':
     case 'unbind':
     case 'pro_stardust_help':
       return { kind }
@@ -52,6 +60,10 @@ export function readQqClubCommand(
       return { kind }
     case 'pro_stardust_accuracy':
       return { kind }
+    case 'stardust_spin':
+      return typeof messageId === 'string' && messageId.trim() && messageId.length <= 256
+        ? { kind, messageId }
+        : null
     case 'bind':
       return typeof username === 'string' ? { kind, username } : null
     case 'loadouts':
@@ -93,6 +105,34 @@ export async function qqClubReply(
   memberOpenId: string,
   base = resolveSiteOrigin(),
 ) {
+  if (command.kind === 'stardust_spin_odds') {
+    return [
+      '🎰 星尘老虎机 · 概率公示',
+      '每次消耗 ' + SPIN_COST + ' 星尘，以下为返还总额。',
+      ...PRIZES.map(
+        p => (p.reward ? p.symbols : '未连线') + ' ｜ ' + p.percent + '% ｜ ' + p.reward + ' 星尘',
+      ),
+      '发送 /老虎机 转一次。',
+    ].join('\n')
+  }
+  if (command.kind === 'stardust_spin') {
+    const accountId = await qqLinkedAccountId(database, groupOpenId, memberOpenId)
+    if (!accountId) return QQ_BINDING_HINT
+    const spin = await spinStardust(
+      database,
+      accountId,
+      'qq',
+      JSON.stringify([groupOpenId, command.messageId]),
+      Date.now(),
+    )
+    if (!spin.ok) return spin.error
+    return [
+      '🎰 星尘老虎机',
+      Array.from(spin.symbols).join(' ｜ '),
+      '消耗 ' + SPIN_COST + '，获得 ' + spin.reward + ' 星尘',
+      '净变化 ' + (spin.delta > 0 ? '+' : '') + spin.delta + '，余额 ' + spin.balance + ' 星尘',
+    ].join('\n')
+  }
   const proStardust = await qqProStardustReply(database, command, groupOpenId, memberOpenId)
   if (proStardust) return proStardust
   if (command.kind === 'bind') {
@@ -145,7 +185,7 @@ export async function qqClubReply(
       `今日签到：${checkedIn ? '已完成' : '未完成'}`,
       `今日发言奖励：${chatCount * QQ_CHAT_REWARD} / ${QQ_CHAT_DAILY_LIMIT * QQ_CHAT_REWARD} 星尘（${chatCount} / ${QQ_CHAT_DAILY_LIMIT} 条）`,
       ...(member ? [] : [MEMBERSHIP_REWARD_HINT]),
-      `${base}/me#stardust-wallet`,
+      `${base}/me/stardust#stardust-wallet`,
     ].join('\n')
   }
   if (command.kind === 'loadouts') return loadoutDigest(database, command.query, base)

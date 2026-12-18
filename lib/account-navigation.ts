@@ -10,7 +10,8 @@ export interface AccountAccess {
 }
 
 const SECTIONS: AccountNavLink[] = [
-  { href: '/me', label: '我的赛事' },
+  { href: '/me', label: '我的赛事', exact: true },
+  { href: '/me/stardust', label: '星尘玩法' },
   { href: '/notifications', label: '消息' },
   { href: '/squads', label: '我的战队' },
   { href: '/account', label: '账号与安全' },

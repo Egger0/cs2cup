@@ -36,6 +36,38 @@ const { accountIds, createIdentityKernelFixture, credentialIds, passwordCredenti
 const { approveMembership } = await import('./membership-approval-fixture.mjs')
 
 await assertStardustRegistrationReward()
+const { spinPrize, SPIN_COST } = await import('../lib/slot-rules.ts')
+const { spinStardust } = await import('../lib/stardust-spin.ts')
+const rewards = Array.from({ length: 100 }, (_, roll) => spinPrize(roll).reward)
+assert.equal(SPIN_COST, 10)
+assert.equal(
+  rewards.reduce((a, b) => a + b, 0),
+  950,
+)
+assert.throws(() => spinPrize(100), RangeError)
+assert.throws(() => spinPrize(-1), RangeError)
+{
+  const { database, db, now } = await createIdentityKernelFixture()
+  try {
+    const id = accountIds.owner
+    const spin = key => spinStardust(db, id, 'web', key, now)
+    const before = await stardustBalance(db, id)
+    const [first, retry] = await Promise.all([spin('one'), spin('one')])
+    assert.equal(first.ok, true)
+    assert.deepEqual(retry, first)
+    assert.equal(first.balance, before - SPIN_COST + first.reward)
+    database
+      .prepare("INSERT INTO stardust_adjustment VALUES ('test', ?, ?, 'fixture', ?)")
+      .run(id, 9 - first.balance, now)
+    assert.equal((await spin('low')).ok, false)
+    assert.equal((await spin('one')).reward, first.reward)
+    assert.equal(await stardustBalance(db, id), 9)
+    database.prepare("UPDATE stardust_adjustment SET amount=amount+1 WHERE id='test'").run()
+    assert.equal((await spin('exact')).ok, true)
+  } finally {
+    database.close()
+  }
+}
 
 {
   const counts = new Map()
