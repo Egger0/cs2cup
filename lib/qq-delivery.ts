@@ -9,5 +9,4 @@ export interface QqGroupDelivery {
 
 export interface QqDeliveryBinding extends QqGroupDelivery {
   fetch(request: Request): Promise<Response>
-  syncCommandPanel(): Promise<{ ok: true } | { ok: false; error: string }>
 }
