@@ -25,6 +25,8 @@ registerHooks({
 const {
   checkedInToday,
   dailyCheckIn,
+  LUCKY_CHECK_IN_JACKPOT,
+  LUCKY_CHECK_IN_ROLLS,
   LUCKY_CHECK_IN_TIERS,
   luckyCheckInReward,
   stardustBalance,
@@ -39,26 +41,35 @@ await assertStardustRegistrationReward()
 
 {
   const counts = new Map()
-  for (let roll = 0; roll < 1000; roll++) {
+  for (let roll = 0; roll < LUCKY_CHECK_IN_ROLLS; roll++) {
     const reward = luckyCheckInReward(roll)
     counts.set(reward, (counts.get(reward) ?? 0) + 1)
   }
   assert.deepEqual(
     [...counts.keys()].sort((a, b) => a - b),
-    Array.from({ length: 20 }, (_, i) => i + 1),
+    [...Array.from({ length: 20 }, (_, i) => i + 1), LUCKY_CHECK_IN_JACKPOT],
   )
   for (const tier of LUCKY_CHECK_IN_TIERS) {
     const size = tier.max - tier.min + 1
     for (let reward = tier.min; reward <= tier.max; reward++)
       assert.equal(
         counts.get(reward),
-        tier.permille / size,
+        tier.weight / size,
         `reward ${reward} is uniform in its tier`,
       )
   }
-  const mean = [...counts].reduce((sum, [reward, count]) => sum + reward * count, 0) / 1000
-  assert.ok(mean > 8.5 && mean < 9.5, `lucky check-in averages about 9, got ${mean}`)
-  assert.throws(() => luckyCheckInReward(1000), RangeError)
+  assert.equal(counts.get(LUCKY_CHECK_IN_JACKPOT), 15, 'the jackpot covers 0.15% of rolls')
+  const jackpotTotal = LUCKY_CHECK_IN_JACKPOT * counts.get(LUCKY_CHECK_IN_JACKPOT)
+  const total = [...counts].reduce((sum, [reward, count]) => sum + reward * count, 0)
+  const mean = total / LUCKY_CHECK_IN_ROLLS
+  assert.ok(mean > 10 && mean < 10.25, `lucky check-in beats steady on average, got ${mean}`)
+  const normalMean =
+    (total - jackpotTotal) / (LUCKY_CHECK_IN_ROLLS - counts.get(LUCKY_CHECK_IN_JACKPOT))
+  assert.ok(
+    normalMean > 8.9 && normalMean < 9,
+    `ordinary lucky outcomes still average about 9, got ${normalMean}`,
+  )
+  assert.throws(() => luckyCheckInReward(LUCKY_CHECK_IN_ROLLS), RangeError)
   assert.throws(() => luckyCheckInReward(-1), RangeError)
 }
 
@@ -75,7 +86,11 @@ await assertStardustRegistrationReward()
     })
     await approveMembership(db, member.context, reviewer.context, now + 1)
     const lucky = await dailyCheckIn(db, accountIds.owner, now + 10, 'lucky')
-    assert.ok(Number.isInteger(lucky.reward) && lucky.reward >= 1 && lucky.reward <= 20)
+    assert.ok(
+      Number.isInteger(lucky.reward) &&
+        ((lucky.reward >= 1 && lucky.reward <= 20) || lucky.reward === LUCKY_CHECK_IN_JACKPOT),
+      `unexpected lucky reward ${lucky.reward}`,
+    )
     assert.equal(
       database
         .prepare("SELECT amount FROM stardust_grant WHERE account_id = ? AND kind = 'check_in'")

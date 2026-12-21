@@ -10,33 +10,38 @@ export const MEMBERSHIP_REWARD_HINT = '成员资格审核通过后，签到才�
 export type StardustGrantKind = keyof typeof STARDUST_REWARDS
 export type CheckInMode = 'steady' | 'lucky'
 
+export const LUCKY_CHECK_IN_JACKPOT = 777
+const LUCKY_CHECK_IN_JACKPOT_WEIGHT = 15
 export const LUCKY_CHECK_IN_TIERS = [
-  { min: 1, max: 4, permille: 200 },
-  { min: 5, max: 9, permille: 400 },
-  { min: 10, max: 14, permille: 250 },
-  { min: 15, max: 19, permille: 110 },
-  { min: 20, max: 20, permille: 40 },
+  { min: 1, max: 4, weight: 1996 },
+  { min: 5, max: 9, weight: 3995 },
+  { min: 10, max: 14, weight: 2495 },
+  { min: 15, max: 19, weight: 1100 },
+  { min: 20, max: 20, weight: 399 },
 ] as const
 export const LUCKY_CHECK_IN_MAX = LUCKY_CHECK_IN_TIERS.at(-1)!.max
+export const LUCKY_CHECK_IN_ROLLS =
+  LUCKY_CHECK_IN_JACKPOT_WEIGHT + LUCKY_CHECK_IN_TIERS.reduce((sum, tier) => sum + tier.weight, 0)
 
 export function luckyCheckInReward(roll: number) {
-  if (!Number.isInteger(roll) || roll < 0)
+  if (!Number.isInteger(roll) || roll < 0 || roll >= LUCKY_CHECK_IN_ROLLS)
     throw new RangeError(`Lucky check-in roll out of range: ${roll}`)
-  let rest = roll
+  if (roll < LUCKY_CHECK_IN_JACKPOT_WEIGHT) return LUCKY_CHECK_IN_JACKPOT
+  let rest = roll - LUCKY_CHECK_IN_JACKPOT_WEIGHT
   for (const tier of LUCKY_CHECK_IN_TIERS) {
-    if (rest < tier.permille)
-      return tier.min + Math.floor((rest * (tier.max - tier.min + 1)) / tier.permille)
-    rest -= tier.permille
+    if (rest < tier.weight)
+      return tier.min + Math.floor((rest * (tier.max - tier.min + 1)) / tier.weight)
+    rest -= tier.weight
   }
   throw new RangeError(`Lucky check-in roll out of range: ${roll}`)
 }
 
-function permilleRoll() {
-  const limit = 2 ** 32 - (2 ** 32 % 1000)
+function luckyCheckInRoll() {
+  const limit = 2 ** 32 - (2 ** 32 % LUCKY_CHECK_IN_ROLLS)
   const value = new Uint32Array(1)
   for (;;) {
     const [roll] = crypto.getRandomValues(value) as Uint32Array & [number]
-    if (roll < limit) return roll % 1000
+    if (roll < limit) return roll % LUCKY_CHECK_IN_ROLLS
   }
 }
 
@@ -177,7 +182,7 @@ export async function dailyCheckIn(
       accountId,
       'check_in',
       now,
-      mode === 'lucky' ? luckyCheckInReward(permilleRoll()) : STARDUST_REWARDS.check_in,
+      mode === 'lucky' ? luckyCheckInReward(luckyCheckInRoll()) : STARDUST_REWARDS.check_in,
     ),
   ])
   const [streak, grant] = await Promise.all([
