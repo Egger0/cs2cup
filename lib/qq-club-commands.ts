@@ -14,6 +14,7 @@ import { resolveSiteOrigin } from './site-config.ts'
 import {
   approvedMember,
   checkedInToday,
+  LUCKY_CHECK_IN_JACKPOT,
   LUCKY_CHECK_IN_MAX,
   MEMBERSHIP_REWARD_HINT,
   stardustBalance,
@@ -126,7 +127,9 @@ export async function qqClubReply(
     const reward = !result.reward
       ? `。\n${MEMBERSHIP_REWARD_HINT}`
       : lucky
-        ? `，抽到 ${result.reward} 星尘${result.reward === LUCKY_CHECK_IN_MAX ? '，满额大奖！' : '。'}`
+        ? result.reward === LUCKY_CHECK_IN_JACKPOT
+          ? `，抽到 ${result.reward} 星尘，超级大奖！`
+          : `，抽到 ${result.reward} 星尘${result.reward === LUCKY_CHECK_IN_MAX ? '，满额大奖！' : '。'}`
         : `，获得 ${result.reward} 星尘。`
     return `${lucky ? '随机签到' : '签到'}成功：连续 ${result.streak} 天，当前第 ${result.rank} 名${reward}`
   }

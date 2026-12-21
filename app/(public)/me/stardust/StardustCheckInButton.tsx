@@ -41,7 +41,7 @@ export function StardustCheckInButton({ checkedIn }: { checkedIn: boolean }) {
             每日签到 +10
           </Button>
           <Button type="button" variant="ghost" disabled={pending} onClick={() => checkIn('lucky')}>
-            随机签到 +1–20
+            随机签到 +1–20 或 777
           </Button>
         </div>
       )}
@@ -52,7 +52,7 @@ export function StardustCheckInButton({ checkedIn }: { checkedIn: boolean }) {
         {feedback?.text ??
           (pending
             ? '签到中…'
-            : '每天二选一。随机签到平均略低于 10，偶尔能抽到 20。QQ 群里发送「签到」或「随机签到」同样有效。')}
+            : '每天二选一。随机签到平均略高于 10，还有 0.15% 概率抽中 777 星尘超级大奖。QQ 群里发送「签到」或「随机签到」同样有效。')}
       </p>
     </div>
   )

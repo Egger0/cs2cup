@@ -4,7 +4,12 @@ import { revalidatePath } from 'next/cache'
 import { cloudflareBindings } from '@/lib/cloudflare-bindings'
 import { currentTimeMillis } from '@/lib/current-time'
 import { getAuthContext } from '@/lib/identity/kernel'
-import { type CheckInMode, MEMBERSHIP_REWARD_HINT, dailyCheckIn } from '@/lib/stardust'
+import {
+  type CheckInMode,
+  LUCKY_CHECK_IN_JACKPOT,
+  MEMBERSHIP_REWARD_HINT,
+  dailyCheckIn,
+} from '@/lib/stardust'
 
 export async function checkInForStardustAction(mode: CheckInMode) {
   if (mode !== 'steady' && mode !== 'lucky') return { ok: false as const, error: '签到方式无效。' }
@@ -26,7 +31,9 @@ export async function checkInForStardustAction(mode: CheckInMode) {
   return {
     ok: true as const,
     message: result.reward
-      ? `${mode === 'lucky' ? '随机签到成功，抽到' : '签到成功，获得'} ${result.reward} 星尘。`
+      ? mode === 'lucky' && result.reward === LUCKY_CHECK_IN_JACKPOT
+        ? `随机签到成功，抽到 ${result.reward} 星尘，超级大奖！`
+        : `${mode === 'lucky' ? '随机签到成功，抽到' : '签到成功，获得'} ${result.reward} 星尘。`
       : `签到成功。${MEMBERSHIP_REWARD_HINT}`,
   }
 }
