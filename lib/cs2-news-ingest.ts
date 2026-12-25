@@ -1,0 +1,215 @@
+import type { Story } from './cs2-bulletin-stories.ts'
+import type { IdentityDatabase } from './identity/internal/contracts.ts'
+
+const MAX_BODY_BYTES = 128 * 1024
+const MAX_STORIES = 20
+const MAX_KEY_LENGTH = 120
+const MAX_TITLE_LENGTH = 120
+const MAX_SUMMARY_LENGTH = 300
+const MAX_EVENT_LENGTH = 80
+const MAX_URL_LENGTH = 2048
+const MAX_AGE_MS = 48 * 3600 * 1000
+const MAX_FUTURE_SKEW_MS = 5 * 60 * 1000
+const KEY_PREFIX = 'muse:'
+const NO_STORE = { 'Cache-Control': 'no-store' }
+
+async function sha256(value: string) {
+  return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)))
+}
+
+export async function validIngestAuthorization(header: string | null, expectedToken: string) {
+  const expected = expectedToken.trim()
+  if (!expected || !header) return false
+  const match = /^Bearer\s+(\S+)$/i.exec(header.trim())
+  if (!match) return false
+  const [actualDigest, expectedDigest] = await Promise.all([sha256(match[1]!), sha256(expected)])
+  let diff = 0
+  for (let index = 0; index < actualDigest.length; index++) {
+    diff |= actualDigest[index]! ^ expectedDigest[index]!
+  }
+  return diff === 0
+}
+
+function validHttpsUrl(value: unknown) {
+  if (typeof value !== 'string') return null
+  const trimmed = value.trim()
+  if (!trimmed || trimmed.length > MAX_URL_LENGTH) return null
+  let parsed: URL
+  try {
+    parsed = new URL(trimmed)
+  } catch {
+    return null
+  }
+  if (parsed.protocol !== 'https:' || !parsed.hostname) return null
+  return trimmed
+}
+
+function normalizeText(value: string) {
+  return value.replace(/\s+/g, ' ').trim()
+}
+
+function validateStory(raw: unknown, now: number): { story: Story } | { error: string } {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { error: 'story must be an object' }
+  }
+  const record = raw as Record<string, unknown>
+  if (typeof record.key !== 'string') return { error: 'invalid key' }
+  const key = record.key.trim()
+  if (
+    !key.startsWith(KEY_PREFIX) ||
+    key.length <= KEY_PREFIX.length ||
+    [...key].length > MAX_KEY_LENGTH
+  ) {
+    return { error: 'invalid key' }
+  }
+
+  if (typeof record.title !== 'string') return { error: 'invalid title' }
+  const title = normalizeText(record.title)
+  if (!title || [...title].length > MAX_TITLE_LENGTH) return { error: 'invalid title' }
+
+  let summary: string | undefined
+  if (record.summary !== undefined && record.summary !== null) {
+    if (typeof record.summary !== 'string') return { error: 'invalid summary' }
+    const normalizedSummary = normalizeText(record.summary)
+    if ([...normalizedSummary].length > MAX_SUMMARY_LENGTH) return { error: 'invalid summary' }
+    if (normalizedSummary) summary = normalizedSummary
+  }
+
+  const url = validHttpsUrl(record.url)
+  if (!url) return { error: 'invalid url' }
+
+  if (typeof record.time !== 'number' || !Number.isSafeInteger(record.time)) {
+    return { error: 'invalid time' }
+  }
+  if (record.time < now - MAX_AGE_MS || record.time > now + MAX_FUTURE_SKEW_MS) {
+    return { error: 'time out of range' }
+  }
+
+  let event: string | undefined
+  if (record.event !== undefined && record.event !== null) {
+    if (typeof record.event !== 'string') return { error: 'invalid event' }
+    const normalizedEvent = normalizeText(record.event)
+    if ([...normalizedEvent].length > MAX_EVENT_LENGTH) return { error: 'invalid event' }
+    if (normalizedEvent) event = normalizedEvent
+  }
+
+  const story: Story = {
+    key,
+    time: record.time,
+    title,
+    source: 'muse',
+    url,
+    ...(summary ? { summary } : {}),
+    ...(event ? { event } : {}),
+  }
+  return { story }
+}
+
+export function parseIngestPayload(
+  input: unknown,
+  now: number,
+): { stories: Story[] } | { error: string; index?: number } {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    return { error: 'Invalid JSON body' }
+  }
+  const rawStories = (input as Record<string, unknown>).stories
+  if (!Array.isArray(rawStories) || rawStories.length < 1 || rawStories.length > MAX_STORIES) {
+    return { error: 'stories must contain between 1 and 20 items' }
+  }
+  const stories: Story[] = []
+  for (let index = 0; index < rawStories.length; index++) {
+    const result = validateStory(rawStories[index], now)
+    if ('error' in result) {
+      return { error: `Invalid story at index ${index}: ${result.error}`, index }
+    }
+    stories.push(result.story)
+  }
+  return { stories }
+}
+
+export async function saveIngestedStories(database: IdentityDatabase, stories: Story[]) {
+  await database.batch(
+    stories.map(item =>
+      database
+        .prepare(
+          'INSERT INTO cs2_bulletin_item(item_key,published_at,payload) VALUES(?,?,?) ON CONFLICT(item_key) DO UPDATE SET payload=excluded.payload,published_at=excluded.published_at',
+        )
+        .bind(item.key, item.time, JSON.stringify(item)),
+    ),
+  )
+  return stories.length
+}
+
+async function readBoundedJson(
+  request: Request,
+): Promise<{ ok: true; value: unknown } | { ok: false; status: 400 | 413 }> {
+  const contentLength = request.headers.get('content-length')
+  if (
+    contentLength !== null &&
+    (!/^\d+$/.test(contentLength) || Number(contentLength) > MAX_BODY_BYTES)
+  ) {
+    return { ok: false, status: 413 }
+  }
+  const reader = request.body?.getReader()
+  if (!reader) return { ok: false, status: 400 }
+  const chunks: Uint8Array[] = []
+  let total = 0
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > MAX_BODY_BYTES) {
+      await reader.cancel().catch(() => undefined)
+      return { ok: false, status: 413 }
+    }
+    chunks.push(value)
+  }
+  if (!total) return { ok: false, status: 400 }
+  const merged = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    merged.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  try {
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(merged)
+    return { ok: true, value: JSON.parse(text) }
+  } catch {
+    return { ok: false, status: 400 }
+  }
+}
+
+export async function handleCs2NewsIngest(
+  request: Request,
+  options: {
+    database?: IdentityDatabase
+    token?: string
+    now?: number
+  },
+) {
+  const expectedToken = options.token?.trim()
+  if (!expectedToken || !options.database) {
+    return new Response(null, { status: 503, headers: NO_STORE })
+  }
+  if (!(await validIngestAuthorization(request.headers.get('authorization'), expectedToken))) {
+    return new Response(null, { status: 401, headers: NO_STORE })
+  }
+  const parsedBody = await readBoundedJson(request)
+  if (!parsedBody.ok) {
+    if (parsedBody.status === 413) {
+      return Response.json({ error: 'Payload too large' }, { status: 413, headers: NO_STORE })
+    }
+    return Response.json({ error: 'Invalid JSON body' }, { status: 400, headers: NO_STORE })
+  }
+  const validated = parseIngestPayload(parsedBody.value, options.now ?? Date.now())
+  if ('error' in validated) {
+    return Response.json(
+      validated.index === undefined
+        ? { error: validated.error }
+        : { error: validated.error, index: validated.index },
+      { status: 400, headers: NO_STORE },
+    )
+  }
+  const saved = await saveIngestedStories(options.database, validated.stories)
+  return Response.json({ saved }, { headers: NO_STORE })
+}

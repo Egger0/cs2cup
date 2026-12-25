@@ -26,6 +26,7 @@ interface WorkerEnvironment {
   CS2CUP_MEDIA?: ProFixtureLogoBucket
   PANDASCORE_TOKEN?: string
   CITO_API_KEY?: string
+  CS2_NEWS_INGEST_TOKEN?: string
   QQ_PERFECT_WORLD_LINKS?: string
   DINO_API_KEY?: string
   PRO_FIXTURES_PUBLIC_KEY?: string

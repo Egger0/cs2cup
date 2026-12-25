@@ -4,6 +4,7 @@ import { fixtureCandidates } from './cs2-bulletin-fixtures.ts'
 import {
   articleCandidate,
   concise,
+  isArticleSource,
   relevant,
   isInterview,
   isRumor,
@@ -149,7 +150,7 @@ export async function composeBulletin(input: {
       }
     }
     if (chosen.some(other => other.text === row.text && other.event === row.event)) continue
-    if (links && item?.source === 'perfect' && item.url) row.text += '\n' + item.url
+    if (links && item && isArticleSource(item.source) && item.url) row.text += '\n' + item.url
     if ([...render([...chosen, row], now, slot)].length > 420) continue
     chosen.push(row)
     for (const key of row.keys) {

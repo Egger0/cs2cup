@@ -103,6 +103,7 @@ run remote migrations or deploy from local machines.
 | `IDENTITY_AUTH_FINGERPRINT_KEYS`           | Optional   | Versioned dedicated auth fingerprint key JSON     |
 | `IDENTITY_AUTH_FINGERPRINT_ACTIVE_VERSION` | Optional   | Active auth fingerprint key version               |
 | `QQ_BOT_ALLOWED_GROUP_OPEN_ID`             | Optional   | The single allowed QQ group OpenID                |
+| `CS2_NEWS_INGEST_TOKEN`                    | Optional   | Bearer token for external CS2 news ingest         |
 
 Never commit credentials or production secrets. If the dedicated identity key pairs are omitted,
 the required registration fingerprint secret is domain-separated into stable password-pepper and

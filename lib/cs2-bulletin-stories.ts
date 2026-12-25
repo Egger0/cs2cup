@@ -4,11 +4,14 @@ export interface Story {
   key: string
   time: number
   title: string
-  source: 'perfect' | 'valve' | 'cito'
+  source: 'perfect' | 'valve' | 'cito' | 'muse'
   summary?: string
   url?: string
   event?: string
 }
+
+export const isArticleSource = (source: Story['source']) =>
+  source === 'perfect' || source === 'muse'
 
 export interface Candidate {
   keys: string[]
@@ -65,7 +68,7 @@ const move = /离队|签约|加盟|转会|引入|引进|加入|离开|接触|招
 
 function rosterTopic(item: Story) {
   return (
-    item.source === 'perfect' &&
+    isArticleSource(item.source) &&
     (lineup.test(item.title) ||
       (move.test(item.title) && !/皮肤|地图池|新地图|新武器|游戏更新|新模式|饰品/.test(item.title)))
   )
@@ -102,7 +105,7 @@ function interviewTitle(title: string) {
 }
 
 export function isInterview(item: Story) {
-  if (item.source !== 'perfect') return false
+  if (!isArticleSource(item.source)) return false
   const title = interviewTitle(item.title)
   return (
     /群访|专访|采访|访谈/.test(item.title) ||
@@ -173,7 +176,7 @@ export function articleCandidate(item: Story, noon: boolean): Candidate[] {
       : /公告|重大|规则调整|反作弊/.test(title + text)
         ? 95
         : 70
-  } else if (noon && item.source === 'perfect' && lineup.test(title)) {
+  } else if (noon && isArticleSource(item.source) && lineup.test(title)) {
     section = 'roster'
     score = 80
   } else if (item.source === 'cito' || /转会|离队|加盟|签约/.test(title)) {

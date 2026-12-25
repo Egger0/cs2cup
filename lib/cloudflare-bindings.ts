@@ -27,6 +27,7 @@ declare global {
   interface CloudflareEnv {
     CS2CUP_DB?: CloudflareD1
     CS2CUP_MEDIA?: CloudflareR2
+    CS2_NEWS_INGEST_TOKEN?: string
     PRO_FIXTURES_PUBLIC_KEY?: string
     QQ_BOT_ALLOWED_GROUP_OPEN_ID?: string
     QQ_CLUB_SERVICE_CALL?: true
