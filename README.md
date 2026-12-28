@@ -104,6 +104,7 @@ run remote migrations or deploy from local machines.
 | `IDENTITY_AUTH_FINGERPRINT_ACTIVE_VERSION` | Optional   | Active auth fingerprint key version               |
 | `QQ_BOT_ALLOWED_GROUP_OPEN_ID`             | Optional   | The single allowed QQ group OpenID                |
 | `CS2_NEWS_INGEST_TOKEN`                    | Optional   | Bearer token for external CS2 news ingest         |
+| `MUSE_QQ_ANNOUNCE_TOKEN`                   | Optional   | Bearer token for Muse group announcements         |
 
 Never commit credentials or production secrets. If the dedicated identity key pairs are omitted,
 the required registration fingerprint secret is domain-separated into stable password-pepper and
@@ -168,8 +169,10 @@ on both Workers. The bot uses the site's private `QqClub` entry point for accoun
 Stardust, and schedule data.
 
 The site's scheduled jobs settle predictions and queue announcements. The `QQ_DELIVERY` binding
-also handles result boards, the 09:00 Asia/Shanghai greeting, and **Sync QQ Command Panel** in
-Admin Settings. The group must allow active messages for scheduled announcements.
+also handles result boards, the 09:00 Asia/Shanghai greeting, **Sync QQ Command Panel** in Admin
+Settings, and `POST /api/qq/announce`, which sends Bearer-authenticated (`MUSE_QQ_ANNOUNCE_TOKEN`)
+one-way group announcements to `QQ_BOT_ALLOWED_GROUP_OPEN_ID` with idempotency and hourly rate
+limiting. The group must allow active messages for scheduled and ad-hoc announcements.
 
 ## Professional CS2 schedule
 
