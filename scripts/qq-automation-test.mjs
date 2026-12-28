@@ -38,6 +38,9 @@ const config = {
       timestamp: `2026-09-0${messages.length}T08:00:00+08:00`,
     }
   },
+  async sendGroupImage() {
+    throw new Error('Unexpected group image delivery')
+  },
 }
 const at = (day, hour) => Date.UTC(2026, 8, day, hour - 8)
 
@@ -58,6 +61,9 @@ try {
     sendNotice(noticeAt, {
       async sendGroupMessage() {
         throw new Error('temporary QQ failure')
+      },
+      async sendGroupImage() {
+        throw new Error('Unexpected group image delivery')
       },
     }),
     /temporary QQ failure/,

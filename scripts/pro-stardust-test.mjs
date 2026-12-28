@@ -218,6 +218,9 @@ try {
       messages.push(content)
       return { messageId: 'local-test-message', timestamp: null }
     },
+    async sendGroupImage() {
+      throw new Error('Unexpected group image delivery')
+    },
   }
   await sendProStardustResults(db, bot, group, Date.parse(start) + 2 * 86400_000)
   await sendProStardustResults(db, bot, group, Date.parse(start) + 2 * 86400_000)

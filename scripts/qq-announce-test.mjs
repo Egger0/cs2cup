@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { handleQqAnnounce } from '../lib/qq-announce.ts'
+import { assertQqAnnounceImage } from './qq-announce-image-fixture.mjs'
 import { createMigratedDatabase, d1Adapter } from './sqlite-fixture.mjs'
 
 const sqlite = await createMigratedDatabase()
@@ -28,6 +29,9 @@ let sendBehavior = async (group, content) => {
 const delivery = {
   sendGroupMessage(group, content) {
     return sendBehavior(group, content)
+  },
+  async sendGroupImage() {
+    throw new Error('Unexpected group image delivery')
   },
 }
 
@@ -281,4 +285,5 @@ assert.equal(afterWindow.status, 200)
 assert.equal(sentMessages.length, 11)
 
 sqlite.close()
+await assertQqAnnounceImage()
 console.log('QQ announce auth, validation, idempotency, retry and rate limit tests passed')

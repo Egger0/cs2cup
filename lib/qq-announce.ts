@@ -5,6 +5,7 @@ import type { QqGroupDelivery } from './qq-delivery.ts'
 const MAX_BODY_BYTES = 16 * 1024
 const MAX_KEY_LENGTH = 120
 const MAX_CONTENT_LENGTH = 1000
+const MAX_IMAGE_URL_LENGTH = 2048
 const KEY_PREFIX = 'muse-announce:'
 const RATE_LIMIT_WINDOW_MS = 3600 * 1000
 const MAX_PER_HOUR = 10
@@ -67,9 +68,25 @@ async function readBoundedJson(
   }
 }
 
+function parseImageUrl(value: unknown): { ok: true; value: string | undefined } | { ok: false } {
+  if (value === undefined) return { ok: true, value: undefined }
+  if (typeof value !== 'string') return { ok: false }
+  const trimmed = value.trim()
+  if (!trimmed || trimmed.length > MAX_IMAGE_URL_LENGTH || /\s/.test(trimmed)) {
+    return { ok: false }
+  }
+  try {
+    const parsed = new URL(trimmed)
+    if (parsed.protocol !== 'https:' || !parsed.hostname) return { ok: false }
+    return { ok: true, value: trimmed }
+  } catch {
+    return { ok: false }
+  }
+}
+
 export function parseAnnouncePayload(
   input: unknown,
-): { key: string; content: string } | { error: string } {
+): { key: string; content: string; imageUrl?: string } | { error: string } {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     return { error: 'Invalid JSON body' }
   }
@@ -88,7 +105,9 @@ export function parseAnnouncePayload(
   if (!content || [...content].length > MAX_CONTENT_LENGTH) {
     return { error: 'Invalid content' }
   }
-  return { key, content }
+  const image = parseImageUrl(record.imageUrl)
+  if (!image.ok) return { error: 'Invalid imageUrl' }
+  return image.value ? { key, content, imageUrl: image.value } : { key, content }
 }
 
 function readAnnouncement(database: IdentityDatabase, key: string) {
@@ -237,7 +256,9 @@ export async function handleQqAnnounce(
   if ('error' in validated) {
     return Response.json({ error: validated.error }, { status: 400, headers: NO_STORE })
   }
-  const contentHash = await sha256Hex(validated.content)
+  const contentHash = await sha256Hex(
+    JSON.stringify([validated.content, validated.imageUrl ?? null]),
+  )
   const now = options.now ?? Date.now()
   const nowText = sqliteTimestamp(now)
   const windowStart = sqliteTimestamp(now - RATE_LIMIT_WINDOW_MS)
@@ -252,6 +273,9 @@ export async function handleQqAnnounce(
 
   try {
     const receipt = await options.delivery.sendGroupMessage(groupOpenId, validated.content)
+    const imageReceipt = validated.imageUrl
+      ? await options.delivery.sendGroupImage(groupOpenId, validated.imageUrl)
+      : null
     const messageId = receipt.messageId ?? null
     const timestamp = receipt.timestamp ?? null
     await options.database
@@ -260,7 +284,12 @@ export async function handleQqAnnounce(
       )
       .bind(messageId, timestamp, validated.key)
       .run()
-    return Response.json({ sent: true, messageId, timestamp }, { headers: NO_STORE })
+    return Response.json(
+      imageReceipt
+        ? { sent: true, messageId, timestamp, imageMessageId: imageReceipt.messageId ?? null }
+        : { sent: true, messageId, timestamp },
+      { headers: NO_STORE },
+    )
   } catch (error) {
     await options.database
       .prepare("UPDATE qq_announce_log SET state = 'failed' WHERE idempotency_key = ?")

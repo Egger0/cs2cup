@@ -41,6 +41,9 @@ const config = {
     sent.push(content)
     return { messageId: String(sent.length), timestamp: null }
   },
+  async sendGroupImage() {
+    throw new Error('Unexpected group image delivery')
+  },
 }
 
 try {
