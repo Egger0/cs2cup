@@ -271,35 +271,36 @@ export async function handleQqAnnounce(
   )
   if (blocked) return blocked
 
+  let textReceipt: { messageId: string | null; timestamp: string | null } | null = null
   try {
     const receipt = await options.delivery.sendGroupMessage(groupOpenId, validated.content)
+    textReceipt = { messageId: receipt.messageId ?? null, timestamp: receipt.timestamp ?? null }
     const imageReceipt = validated.imageUrl
       ? await options.delivery.sendGroupImage(groupOpenId, validated.imageUrl)
       : null
-    const messageId = receipt.messageId ?? null
-    const timestamp = receipt.timestamp ?? null
     await options.database
       .prepare(
         "UPDATE qq_announce_log SET state = 'sent', qq_message_id = ?, qq_accepted_at = ? WHERE idempotency_key = ?",
       )
-      .bind(messageId, timestamp, validated.key)
+      .bind(textReceipt.messageId, textReceipt.timestamp, validated.key)
       .run()
-    return Response.json(
-      imageReceipt
-        ? { sent: true, messageId, timestamp, imageMessageId: imageReceipt.messageId ?? null }
-        : { sent: true, messageId, timestamp },
-      { headers: NO_STORE },
-    )
+    const responseBody = imageReceipt
+      ? { sent: true, ...textReceipt, imageMessageId: imageReceipt.messageId ?? null }
+      : { sent: true, ...textReceipt }
+    return Response.json(responseBody, { headers: NO_STORE })
   } catch (error) {
     await options.database
-      .prepare("UPDATE qq_announce_log SET state = 'failed' WHERE idempotency_key = ?")
-      .bind(validated.key)
+      .prepare(
+        "UPDATE qq_announce_log SET state = 'failed', qq_message_id = ?, qq_accepted_at = ? WHERE idempotency_key = ?",
+      )
+      .bind(textReceipt?.messageId ?? null, textReceipt?.timestamp ?? null, validated.key)
       .run()
+    const stage = textReceipt ? 'image' : 'text'
     const reason = (error instanceof Error ? error.message : 'unknown').replaceAll(
       expectedToken,
       '[redacted]',
     )
-    console.error('[qq-announce] delivery failed', validated.key, reason)
+    console.error('[qq-announce] delivery failed', validated.key, stage, reason)
     return Response.json({ error: 'Delivery failed' }, { status: 502, headers: NO_STORE })
   }
 }

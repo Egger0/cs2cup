@@ -142,11 +142,15 @@ export async function assertQqAnnounceImage() {
       options(5000),
     )
     assert.equal(failedImage.status, 502)
-    assert.equal(
-      sqlite
-        .prepare('SELECT state FROM qq_announce_log WHERE idempotency_key=?')
-        .get('muse-announce:2026-12-28:poster-retry').state,
-      'failed',
+    assert.deepEqual(
+      {
+        ...sqlite
+          .prepare(
+            'SELECT state, qq_message_id, qq_accepted_at FROM qq_announce_log WHERE idempotency_key=?',
+          )
+          .get('muse-announce:2026-12-28:poster-retry'),
+      },
+      { state: 'failed', qq_message_id: 'text-3', qq_accepted_at: '1798430403' },
     )
     assert.deepEqual(events, [
       { kind: 'text', group: groupOpenId, content: '带图失败重试' },
