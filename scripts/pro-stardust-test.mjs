@@ -221,6 +221,9 @@ try {
     async sendGroupImage() {
       throw new Error('Unexpected group image delivery')
     },
+    async sendGroupMessageWithImage() {
+      throw new Error('Unexpected group markdown image delivery')
+    },
   }
   await sendProStardustResults(db, bot, group, Date.parse(start) + 2 * 86400_000)
   await sendProStardustResults(db, bot, group, Date.parse(start) + 2 * 86400_000)

@@ -20,8 +20,8 @@ export async function assertQqAnnounceImage() {
 
   const events = []
   let textCount = 0
-  let imageCount = 0
-  let failImage = false
+  let singleCount = 0
+  let failSingle = false
 
   const delivery = {
     async sendGroupMessage(group, content) {
@@ -32,13 +32,17 @@ export async function assertQqAnnounceImage() {
         timestamp: String(1798430400 + textCount),
       }
     },
-    async sendGroupImage(group, imageUrl) {
-      events.push({ kind: 'image', group, imageUrl })
-      if (failImage) throw new Error('QQ media upload internal detail')
-      imageCount += 1
+    async sendGroupImage() {
+      events.push({ kind: 'split-image' })
+      throw new Error('Split image delivery must not be used by announce')
+    },
+    async sendGroupMessageWithImage(group, content, imageUrl) {
+      events.push({ kind: 'single', group, content, imageUrl })
+      if (failSingle) throw new Error('QQ markdown image upload internal detail')
+      singleCount += 1
       return {
-        messageId: `img-${imageCount}`,
-        timestamp: String(1798430500 + imageCount),
+        messageId: `single-${singleCount}`,
+        timestamp: String(1798430500 + singleCount),
       }
     },
   }
@@ -78,6 +82,7 @@ export async function assertQqAnnounceImage() {
     const textOnlyJson = await textOnly.json()
     assert.deepEqual(textOnlyJson, {
       sent: true,
+      mode: 'text',
       messageId: 'text-1',
       timestamp: '1798430401',
     })
@@ -106,14 +111,33 @@ export async function assertQqAnnounceImage() {
     assert.equal(withImage.status, 200)
     assert.deepEqual(await withImage.json(), {
       sent: true,
-      messageId: 'text-2',
-      timestamp: '1798430402',
-      imageMessageId: 'img-1',
+      mode: 'single',
+      messageId: 'single-1',
+      timestamp: '1798430501',
+      imageMessageId: 'single-1',
     })
     assert.deepEqual(events, [
-      { kind: 'text', group: groupOpenId, content: '春季赛海报通知' },
-      { kind: 'image', group: groupOpenId, imageUrl: posterUrl },
+      { kind: 'single', group: groupOpenId, content: '春季赛海报通知', imageUrl: posterUrl },
     ])
+
+    events.length = 0
+    const replayWithImage = await handleQqAnnounce(
+      post({
+        key: 'muse-announce:2026-12-28:poster',
+        content: '春季赛海报通知',
+        imageUrl: posterUrl,
+      }),
+      options(3500),
+    )
+    assert.equal(replayWithImage.status, 200)
+    assert.deepEqual(await replayWithImage.json(), {
+      sent: true,
+      mode: 'single',
+      messageId: 'single-1',
+      timestamp: '1798430501',
+      imageMessageId: 'single-1',
+    })
+    assert.equal(events.length, 0)
 
     const changedImage = await handleQqAnnounce(
       post({
@@ -132,16 +156,16 @@ export async function assertQqAnnounceImage() {
     assert.equal(droppedImage.status, 409)
 
     events.length = 0
-    failImage = true
-    const failedImage = await handleQqAnnounce(
+    failSingle = true
+    const failedSingle = await handleQqAnnounce(
       post({
         key: 'muse-announce:2026-12-28:poster-retry',
-        content: '带图失败重试',
+        content: '单条失败不拆分',
         imageUrl: posterUrl,
       }),
       options(5000),
     )
-    assert.equal(failedImage.status, 502)
+    assert.equal(failedSingle.status, 502)
     assert.deepEqual(
       {
         ...sqlite
@@ -150,33 +174,32 @@ export async function assertQqAnnounceImage() {
           )
           .get('muse-announce:2026-12-28:poster-retry'),
       },
-      { state: 'failed', qq_message_id: 'text-3', qq_accepted_at: '1798430403' },
+      { state: 'failed', qq_message_id: null, qq_accepted_at: null },
     )
     assert.deepEqual(events, [
-      { kind: 'text', group: groupOpenId, content: '带图失败重试' },
-      { kind: 'image', group: groupOpenId, imageUrl: posterUrl },
+      { kind: 'single', group: groupOpenId, content: '单条失败不拆分', imageUrl: posterUrl },
     ])
 
     events.length = 0
-    failImage = false
-    const retriedImage = await handleQqAnnounce(
+    failSingle = false
+    const retriedSingle = await handleQqAnnounce(
       post({
         key: 'muse-announce:2026-12-28:poster-retry',
-        content: '带图失败重试',
+        content: '单条失败不拆分',
         imageUrl: posterUrl,
       }),
       options(6000),
     )
-    assert.equal(retriedImage.status, 200)
-    assert.deepEqual(await retriedImage.json(), {
+    assert.equal(retriedSingle.status, 200)
+    assert.deepEqual(await retriedSingle.json(), {
       sent: true,
-      messageId: 'text-4',
-      timestamp: '1798430404',
-      imageMessageId: 'img-2',
+      mode: 'single',
+      messageId: 'single-2',
+      timestamp: '1798430502',
+      imageMessageId: 'single-2',
     })
     assert.deepEqual(events, [
-      { kind: 'text', group: groupOpenId, content: '带图失败重试' },
-      { kind: 'image', group: groupOpenId, imageUrl: posterUrl },
+      { kind: 'single', group: groupOpenId, content: '单条失败不拆分', imageUrl: posterUrl },
     ])
   } finally {
     sqlite.close()

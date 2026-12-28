@@ -33,6 +33,9 @@ const delivery = {
   async sendGroupImage() {
     throw new Error('Unexpected group image delivery')
   },
+  async sendGroupMessageWithImage() {
+    throw new Error('Unexpected group markdown image delivery')
+  },
 }
 
 const baseOptions = (overrides = {}) => ({
@@ -130,6 +133,7 @@ assert.equal(firstResponse.status, 200)
 assert.equal(firstResponse.headers.get('cache-control'), 'no-store')
 assert.deepEqual(await firstResponse.json(), {
   sent: true,
+  mode: 'text',
   messageId: 'msg-1',
   timestamp: '1798423201',
 })
@@ -161,6 +165,7 @@ const replayResponse = await handleQqAnnounce(
 assert.equal(replayResponse.status, 200)
 assert.deepEqual(await replayResponse.json(), {
   sent: true,
+  mode: 'text',
   messageId: 'msg-1',
   timestamp: '1798423201',
 })
@@ -235,6 +240,7 @@ const retriedResponse = await handleQqAnnounce(
 assert.equal(retriedResponse.status, 200)
 assert.deepEqual(await retriedResponse.json(), {
   sent: true,
+  mode: 'text',
   messageId: 'msg-3',
   timestamp: '1798423203',
 })

@@ -119,16 +119,18 @@ function readAnnouncement(database: IdentityDatabase, key: string) {
     .first<AnnounceRow>()
 }
 
-function existingRowResponse(row: AnnounceRow, contentHash: string) {
+function sentResponse(messageId: string | null, timestamp: string | null, hasImage: boolean) {
+  const body = hasImage
+    ? { sent: true, mode: 'single', messageId, timestamp, imageMessageId: messageId }
+    : { sent: true, mode: 'text', messageId, timestamp }
+  return Response.json(body, { headers: NO_STORE })
+}
+
+function existingRowResponse(row: AnnounceRow, contentHash: string, hasImage: boolean) {
   if (row.content_hash !== contentHash) {
     return Response.json({ error: 'Idempotency key conflict' }, { status: 409, headers: NO_STORE })
   }
-  if (row.state === 'sent') {
-    return Response.json(
-      { sent: true, messageId: row.qq_message_id, timestamp: row.qq_accepted_at },
-      { headers: NO_STORE },
-    )
-  }
+  if (row.state === 'sent') return sentResponse(row.qq_message_id, row.qq_accepted_at, hasImage)
   if (row.state === 'sending') {
     return Response.json(
       { error: 'Announcement is already in progress' },
@@ -190,19 +192,20 @@ async function acquireSendSlot(
   database: IdentityDatabase,
   key: string,
   contentHash: string,
+  hasImage: boolean,
   nowText: string,
   windowStart: string,
 ): Promise<Response | null> {
   const existing = await readAnnouncement(database, key)
   if (existing) {
-    const resolved = existingRowResponse(existing, contentHash)
+    const resolved = existingRowResponse(existing, contentHash, hasImage)
     if (resolved) return resolved
     if (await reclaimFailedAnnouncement(database, key, contentHash, nowText, windowStart)) {
       return null
     }
     const latest = await readAnnouncement(database, key)
     if (latest) {
-      const latestResolved = existingRowResponse(latest, contentHash)
+      const latestResolved = existingRowResponse(latest, contentHash, hasImage)
       if (latestResolved) return latestResolved
     }
     return Response.json({ error: 'Rate limit exceeded' }, { status: 429, headers: NO_STORE })
@@ -213,14 +216,14 @@ async function acquireSendSlot(
   }
   const raced = await readAnnouncement(database, key)
   if (raced) {
-    const resolved = existingRowResponse(raced, contentHash)
+    const resolved = existingRowResponse(raced, contentHash, hasImage)
     if (resolved) return resolved
     if (await reclaimFailedAnnouncement(database, key, contentHash, nowText, windowStart)) {
       return null
     }
     const latest = await readAnnouncement(database, key)
     if (latest) {
-      const latestResolved = existingRowResponse(latest, contentHash)
+      const latestResolved = existingRowResponse(latest, contentHash, hasImage)
       if (latestResolved) return latestResolved
     }
   }
@@ -262,45 +265,47 @@ export async function handleQqAnnounce(
   const now = options.now ?? Date.now()
   const nowText = sqliteTimestamp(now)
   const windowStart = sqliteTimestamp(now - RATE_LIMIT_WINDOW_MS)
+  const hasImage = Boolean(validated.imageUrl)
   const blocked = await acquireSendSlot(
     options.database,
     validated.key,
     contentHash,
+    hasImage,
     nowText,
     windowStart,
   )
   if (blocked) return blocked
 
-  let textReceipt: { messageId: string | null; timestamp: string | null } | null = null
   try {
-    const receipt = await options.delivery.sendGroupMessage(groupOpenId, validated.content)
-    textReceipt = { messageId: receipt.messageId ?? null, timestamp: receipt.timestamp ?? null }
-    const imageReceipt = validated.imageUrl
-      ? await options.delivery.sendGroupImage(groupOpenId, validated.imageUrl)
-      : null
+    const receipt = validated.imageUrl
+      ? await options.delivery.sendGroupMessageWithImage(
+          groupOpenId,
+          validated.content,
+          validated.imageUrl,
+        )
+      : await options.delivery.sendGroupMessage(groupOpenId, validated.content)
+    const messageId = receipt.messageId ?? null
+    const timestamp = receipt.timestamp ?? null
     await options.database
       .prepare(
         "UPDATE qq_announce_log SET state = 'sent', qq_message_id = ?, qq_accepted_at = ? WHERE idempotency_key = ?",
       )
-      .bind(textReceipt.messageId, textReceipt.timestamp, validated.key)
+      .bind(messageId, timestamp, validated.key)
       .run()
-    const responseBody = imageReceipt
-      ? { sent: true, ...textReceipt, imageMessageId: imageReceipt.messageId ?? null }
-      : { sent: true, ...textReceipt }
-    return Response.json(responseBody, { headers: NO_STORE })
+    return sentResponse(messageId, timestamp, hasImage)
   } catch (error) {
     await options.database
       .prepare(
-        "UPDATE qq_announce_log SET state = 'failed', qq_message_id = ?, qq_accepted_at = ? WHERE idempotency_key = ?",
+        "UPDATE qq_announce_log SET state = 'failed', qq_message_id = NULL, qq_accepted_at = NULL WHERE idempotency_key = ?",
       )
-      .bind(textReceipt?.messageId ?? null, textReceipt?.timestamp ?? null, validated.key)
+      .bind(validated.key)
       .run()
-    const stage = textReceipt ? 'image' : 'text'
+    const mode = hasImage ? 'single' : 'text'
     const reason = (error instanceof Error ? error.message : 'unknown').replaceAll(
       expectedToken,
       '[redacted]',
     )
-    console.error('[qq-announce] delivery failed', validated.key, stage, reason)
+    console.error('[qq-announce] delivery failed', validated.key, mode, reason)
     return Response.json({ error: 'Delivery failed' }, { status: 502, headers: NO_STORE })
   }
 }

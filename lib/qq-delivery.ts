@@ -6,6 +6,11 @@ export interface QqGroupMessageReceipt {
 export interface QqGroupDelivery {
   sendGroupMessage(group: string, content: string): Promise<QqGroupMessageReceipt>
   sendGroupImage(group: string, imageUrl: string): Promise<QqGroupMessageReceipt>
+  sendGroupMessageWithImage(
+    group: string,
+    content: string,
+    imageUrl: string,
+  ): Promise<QqGroupMessageReceipt>
 }
 
 export interface QqDeliveryBinding extends QqGroupDelivery {
