@@ -56,7 +56,18 @@ await save('rumor', '据传Falcons即将签约新人', now)
 await save('bait', 'Falcons否认官宣签约新人', now)
 assert.equal(await read('flash', now), null)
 clear()
-await save('confirmed', 'Falcons官宣签约NiKo', now)
+await saveIngestedStories(db, [
+  {
+    key: 'confirmed',
+    title: 'Falcons官宣签约NiKo',
+    time: now,
+    source: 'muse',
+    url: 'https://www.hltv.org/news/40000/transfer',
+    summary: '俱乐部公布了下一阶段正式阵容。',
+    credibility: 'official',
+    event: 'falcons-niko',
+  },
+])
 assert.equal(await read('flash', now + hour), null)
 const flash = await read('flash', now)
 assert.match(flash.content, /快讯.*\n.*NiKo/)

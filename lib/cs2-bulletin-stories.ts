@@ -1,4 +1,4 @@
-import { eventKeys } from './cs2-news-events.ts'
+import { eventKeys, articleId } from './cs2-news-events.ts'
 import type { ProFixture } from './pro-fixtures.ts'
 
 export interface Story {
@@ -6,6 +6,9 @@ export interface Story {
   time: number
   title: string
   source: 'perfect' | 'valve' | 'cito' | 'muse'
+  section?: 'news' | 'transfer' | 'roster' | 'interview' | 'update'
+  edition?: { time: number; order: number }
+  credibility?: 'official' | 'reported' | 'rumor'
   summary?: string
   imageUrl?: string
   url?: string
@@ -24,6 +27,7 @@ export interface Candidate {
     | 'news'
     | 'transfer'
     | 'official'
+    | 'update'
     | 'award'
     | 'interview'
     | 'rumor'
@@ -82,15 +86,36 @@ export function relevant(item: Story) {
 }
 
 export function isRumor(item: Story) {
-  return rumor.test(item.title) || (rosterTopic(item) && rosterRumor.test(item.title))
+  const text = item.source === 'muse' ? item.title + ' ' + (item.summary ?? '') : item.title
+  return (
+    item.credibility === 'rumor' ||
+    rumor.test(text) ||
+    /尚未确认|未获证实|未经证实|未官宣|未证实/.test(text) ||
+    (rosterTopic(item) && rosterRumor.test(text))
+  )
+}
+
+export function rumorKeys(item: Story) {
+  return [
+    'rumor:' + normalized(item.title),
+    ...storyKeys(item)
+      .filter(key => !key.startsWith('title:'))
+      .map(key => 'unconfirmed:' + key),
+  ]
 }
 
 export function rumorCandidate(item: Story): Candidate[] {
   const text = item.title.trim()
+  if (
+    item.source === 'muse' &&
+    /官宣|正式签约|已确认|正式加入/.test(text) &&
+    !/传闻|有望|或将|据传|疑似/.test(text)
+  )
+    return []
   if (!rosterTopic(item) || [...text].length > 58 || /https?:\/\//i.test(text)) return []
   return [
     {
-      keys: ['rumor:' + normalized(text)],
+      keys: rumorKeys(item),
       section: 'rumor',
       score: 80,
       time: item.time,
@@ -146,12 +171,15 @@ export function storyKeys(item: Story) {
     const title = normalized(item.title)
     keys.push('title:' + title, ...eventKeys(title))
   }
-  if (item.url?.startsWith('https://www.hltv.org/news/')) {
-    const id = item.url.split('/')[4]
-    if (id && /^\d+$/.test(id)) keys.push('hltv:' + id)
+  const id = articleId(item.url)
+  if (id) keys.push(id)
+  if (item.event) {
+    if (item.source === 'muse') {
+      keys.push('event:' + item.event.toLowerCase())
+      if (/^move:[a-z0-9]+:[a-z0-9]*:[a-z0-9]*$/.test(item.event)) keys.push(item.event)
+    } else keys.push(item.event)
   }
-  if (item.event) keys.push(item.event)
-  return keys
+  return [...new Set(keys)]
 }
 
 const han = /\p{Script=Han}/u
@@ -168,12 +196,15 @@ function updateText(item: Story) {
   return concise(title)
 }
 
-export function articleCandidate(item: Story, noon: boolean): Candidate[] {
+export function articleCandidate(item: Story, noon: boolean, edited: boolean): Candidate[] {
   const title = item.title.trim()
   let section: Candidate['section'] = 'news'
   let score = 60
   let text = concise(title)
-  if (isInterview(item)) {
+  if (edited && item.section) {
+    section = item.section
+    score = 80
+  } else if (isInterview(item)) {
     section = 'interview'
     score = 80
     text = interviewText(title)
@@ -215,6 +246,17 @@ export function articleCandidate(item: Story, noon: boolean): Candidate[] {
     )
   ) {
     score = 60
+  } else if (
+    item.source === 'muse' &&
+    (item.credibility === 'official' || item.credibility === 'reported') &&
+    item.event &&
+    item.summary &&
+    /HLTV|TOP\s?20|TYLOO|天禄|LVG|Lynn Vision|RA战队|地图池|赛区|决赛|小组赛|选手|队长|教练|赛季|赛事|反作弊|训练|战术/i.test(
+      title,
+    ) &&
+    !/今晚|今日|明日|昨天|预测|即将|将于|开赛|对阵|赛前|预告/.test(title)
+  ) {
+    score = noon ? 80 : 65
   } else return []
   if (
     !text &&

@@ -32,11 +32,19 @@ export function newsImageUrl(value: unknown) {
   return url.href
 }
 
-const articles =
-  /^https:\/\/(?:www\.hltv\.org\/news\/\d+\/|bbs\.hupu\.com\/\d+\.html$|www\.esportslord\.com\/cs2\/news\/)/
+function articleUrl(value: string | undefined) {
+  if (!value || value.length > 2048 || !URL.canParse(value)) return
+  const url = new URL(value)
+  if (url.protocol !== 'https:' || url.port || url.username || url.password) return
+  const article = url.origin + url.pathname
+  return /^https:\/\/(?:www\.hltv\.org\/news\/\d+\/|bbs\.hupu\.com\/\d+\.html$|www\.esportslord\.com\/cs2\/news\/)/.test(
+    article,
+  )
+    ? article
+    : undefined
+}
 
 async function articleImage(article: string, signal: AbortSignal) {
-  if (!articles.test(article)) return
   const hupu = new URL(article).hostname === 'bbs.hupu.com'
   const page = await fetch(article, { signal, redirect: 'manual' })
   if (!page.ok || !page.body) {
@@ -65,34 +73,43 @@ async function articleImage(article: string, signal: AbortSignal) {
   return undefined
 }
 
+async function availableImage(url: string, signal: AbortSignal) {
+  const response = await fetch(url, {
+    signal,
+    redirect: 'manual',
+    headers: { accept: 'image/*,*/*;q=0.8' },
+  })
+  await response.body?.cancel()
+  const size = Number(response.headers.get('content-length') ?? 1)
+  return (
+    response.ok &&
+    size > 0 &&
+    size <= 10485760 &&
+    /^image\/(jpeg|png|webp|gif)\b/i.test(response.headers.get('content-type') ?? '')
+  )
+}
+
 export async function bulletinImage(stories: Story[]) {
-  const signal = AbortSignal.timeout(6500)
+  const deadline = Date.now() + 6500
   const checked = new Set<string>()
+  let attempts = 0
   for (const story of stories) {
-    if (signal.aborted || checked.size >= 4) break
-    if (!story.imageUrl && !articles.test(story.url ?? '')) continue
-    const key = story.imageUrl ?? story.url!
-    if (checked.has(key)) continue
-    checked.add(key)
-    try {
-      const url = newsImageUrl(story.imageUrl) ?? (await articleImage(story.url ?? '', signal))
-      if (!url) continue
-      const response = await fetch(url, {
-        signal,
-        redirect: 'manual',
-        headers: { accept: 'image/*,*/*;q=0.8' },
-      })
-      await response.body?.cancel()
-      const size = Number(response.headers.get('content-length') ?? 1)
-      if (
-        response.ok &&
-        size > 0 &&
-        size <= 10485760 &&
-        /^image\/(jpeg|png|webp|gif)\b/i.test(response.headers.get('content-type') ?? '')
-      )
-        return url
-    } catch {
-      continue
+    const direct = newsImageUrl(story.imageUrl)
+    for (const source of [direct, articleUrl(story.url)]) {
+      if (!source || checked.has(source)) continue
+      const remaining = deadline - Date.now()
+      if (remaining <= 0 || attempts >= 4) return
+      attempts++
+      checked.add(source)
+      const signal = AbortSignal.timeout(Math.min(remaining, source === direct ? 1800 : 3600))
+      try {
+        const url = source === direct ? source : await articleImage(source, signal)
+        if (!url || (url !== source && checked.has(url))) continue
+        checked.add(url)
+        if (await availableImage(url, signal)) return url
+      } catch {
+        continue
+      }
     }
   }
   return undefined

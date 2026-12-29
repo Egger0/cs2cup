@@ -14,6 +14,16 @@ export async function readBulletin(
   links: boolean,
   editionTime = now,
 ) {
+  const input = await loadBulletin(database, group, slot, now)
+  return composeBulletin({ ...input, editionTime, links, editor: null })
+}
+
+export async function loadBulletin(
+  database: IdentityDatabase,
+  group: string,
+  slot: Slot,
+  now: number,
+) {
   const since = now - (slot === 'flash' ? 45 * 60000 : 2 * 86400000)
   const [cached, official, snapshot, logs] = await Promise.all([
     database
@@ -42,17 +52,14 @@ export async function readBulletin(
       summary: item.summary,
     })
   const history = logs.results.flatMap(row => JSON.parse(row.keys) as string[])
-  return composeBulletin({
+  return {
     stories,
     fixtures: snapshot.fixtures,
     history,
     now,
-    editionTime,
     slot,
     syncedAt: snapshot.syncedAt,
-    links,
-    editor: null,
-  })
+  }
 }
 
 export async function claimBulletin(

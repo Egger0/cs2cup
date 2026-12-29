@@ -1,4 +1,5 @@
 import { newsImageUrl } from './cs2-news-images.ts'
+import { bulletinSlot } from './cs2-bulletin.ts'
 import type { Story } from './cs2-bulletin-stories.ts'
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 
@@ -41,7 +42,8 @@ function validHttpsUrl(value: unknown) {
   } catch {
     return null
   }
-  if (parsed.protocol !== 'https:' || !parsed.hostname) return null
+  if (parsed.protocol !== 'https:' || !parsed.hostname || parsed.username || parsed.password)
+    return null
   return trimmed
 }
 
@@ -94,13 +96,41 @@ function validateStory(raw: unknown, now: number): { story: Story } | { error: s
     if (normalizedEvent) event = normalizedEvent
   }
 
+  const credibility = record.credibility
+  if (
+    credibility !== undefined &&
+    credibility !== 'official' &&
+    credibility !== 'reported' &&
+    credibility !== 'rumor'
+  )
+    return { error: 'invalid credibility' }
   const imageUrl = newsImageUrl(record.imageUrl)
+  const section = record.section
+  if (section !== undefined) {
+    if (
+      section !== 'news' &&
+      section !== 'transfer' &&
+      section !== 'roster' &&
+      section !== 'interview' &&
+      section !== 'update'
+    )
+      return { error: 'invalid section' }
+    if (!summary || !event || !credibility) return { error: 'missing editorial fields' }
+    if (
+      [...title].length > 40 ||
+      !/\p{Script=Han}/u.test(title) ||
+      /https?:|www\.|@|[<>]|加群|私聊|博彩|下注|充值/i.test(title)
+    )
+      return { error: 'invalid headline' }
+  }
   const story: Story = {
+    ...(section ? { section } : {}),
     ...(imageUrl ? { imageUrl } : {}),
     key,
     time: record.time,
     title,
     source: 'muse',
+    ...(credibility ? { credibility } : {}),
     url,
     ...(summary ? { summary } : {}),
     ...(event ? { event } : {}),
@@ -120,26 +150,37 @@ export function parseIngestPayload(
     return { error: 'stories must contain between 1 and 20 items' }
   }
   const stories: Story[] = []
+  const keys = new Set<string>()
   for (let index = 0; index < rawStories.length; index++) {
     const result = validateStory(rawStories[index], now)
     if ('error' in result) {
       return { error: `Invalid story at index ${index}: ${result.error}`, index }
     }
+    if (keys.has(result.story.key)) return { error: 'Duplicate story key', index }
+    keys.add(result.story.key)
     stories.push(result.story)
   }
   return { stories }
 }
 
 export async function saveIngestedStories(database: IdentityDatabase, stories: Story[]) {
-  await database.batch(
-    stories.map(item =>
+  const statements = stories.map(item =>
+    database
+      .prepare(
+        'INSERT INTO cs2_bulletin_item(item_key,published_at,payload) VALUES(?,?,?) ON CONFLICT(item_key) DO UPDATE SET payload=excluded.payload,published_at=excluded.published_at',
+      )
+      .bind(item.key, item.time, JSON.stringify(item)),
+  )
+  const edition = stories[0]?.edition
+  if (edition)
+    statements.unshift(
       database
         .prepare(
-          'INSERT INTO cs2_bulletin_item(item_key,published_at,payload) VALUES(?,?,?) ON CONFLICT(item_key) DO UPDATE SET payload=excluded.payload,published_at=excluded.published_at',
+          "DELETE FROM cs2_bulletin_item WHERE item_key LIKE 'muse:%' AND json_extract(payload,'$.edition.time')=?",
         )
-        .bind(item.key, item.time, JSON.stringify(item)),
-    ),
-  )
+        .bind(edition.time),
+    )
+  await database.batch(statements)
   return stories.length
 }
 
@@ -182,14 +223,14 @@ async function readBoundedJson(
   }
 }
 
-export async function handleCs2NewsIngest(
-  request: Request,
-  options: {
-    database?: IdentityDatabase
-    token?: string
-    now?: number
-  },
-) {
+interface IngestOptions {
+  database?: IdentityDatabase
+  token?: string
+  now?: number
+  previewAt?: number
+}
+
+export async function readIngestRequest(request: Request, options: IngestOptions) {
   const expectedToken = options.token?.trim()
   if (!expectedToken || !options.database) {
     return new Response(null, { status: 503, headers: NO_STORE })
@@ -204,7 +245,8 @@ export async function handleCs2NewsIngest(
     }
     return Response.json({ error: 'Invalid JSON body' }, { status: 400, headers: NO_STORE })
   }
-  const validated = parseIngestPayload(parsedBody.value, options.now ?? Date.now())
+  const now = options.now ?? Date.now()
+  const validated = parseIngestPayload(parsedBody.value, now)
   if ('error' in validated) {
     return Response.json(
       validated.index === undefined
@@ -213,6 +255,29 @@ export async function handleCs2NewsIngest(
       { status: 400, headers: NO_STORE },
     )
   }
-  const saved = await saveIngestedStories(options.database, validated.stories)
+  const { stories } = validated
+  const scheduledAt = options.previewAt ?? (parsedBody.value as Record<string, unknown>).scheduledAt
+  if (stories.some(story => story.section)) {
+    if (
+      stories.some(story => !story.section) ||
+      typeof scheduledAt !== 'number' ||
+      scheduledAt % 60000 !== 0 ||
+      scheduledAt < now - 600000 ||
+      scheduledAt > now + 86400000 ||
+      !bulletinSlot(scheduledAt)
+    )
+      return Response.json(
+        { error: 'Invalid edition. Use preview scheduledAt and section on every story.' },
+        { status: 400, headers: NO_STORE },
+      )
+    for (const [order, story] of stories.entries()) story.edition = { time: scheduledAt, order }
+  }
+  return { database: options.database, stories, now }
+}
+
+export async function handleCs2NewsIngest(request: Request, options: IngestOptions) {
+  const input = await readIngestRequest(request, options)
+  if (input instanceof Response) return input
+  const saved = await saveIngestedStories(input.database, input.stories)
   return Response.json({ saved }, { headers: NO_STORE })
 }
