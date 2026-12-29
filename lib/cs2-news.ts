@@ -1,3 +1,4 @@
+import { newsImageUrl } from './cs2-news-images.ts'
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 
 export const CS2_NEWS_FEED = 'https://store.steampowered.com/feeds/news/app/730/?l=schinese'
@@ -10,6 +11,7 @@ export interface Cs2News {
   title: string
   summary: string
   url: string
+  imageUrl?: string | null
   publishedAt: number
 }
 
@@ -62,10 +64,13 @@ export function parseCs2News(xml: string): Cs2News[] {
     const title = clip(plainText(field(item!, 'title')), 150)
     const publishedAt = Date.parse(field(item!, 'pubDate'))
     if (!id || !title || !Number.isFinite(publishedAt)) continue
+    const description = field(item!, 'description')
+    const imageUrl = newsImageUrl(/<img\b[^>]*?\ssrc=["']([^"']+)["']/i.exec(description)?.[1])
     news.push({
+      ...(imageUrl ? { imageUrl } : {}),
       id,
       title,
-      summary: clip(plainText(field(item!, 'description')), SUMMARY_LENGTH),
+      summary: clip(plainText(description), SUMMARY_LENGTH),
       url,
       publishedAt,
     })
@@ -92,12 +97,22 @@ export async function storeCs2News(database: IdentityDatabase, news: Cs2News[], 
     ...news.map(item =>
       database
         .prepare(
-          `INSERT INTO cs2_official_news (id, title, summary, url, published_at, synced_at)
-           VALUES (?, ?, ?, ?, ?, ?)
+          `INSERT INTO cs2_official_news (id, title, summary, url, published_at, synced_at, image_url)
+           VALUES (?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET title = excluded.title, summary = excluded.summary,
-             published_at = excluded.published_at, synced_at = excluded.synced_at`,
+             published_at = excluded.published_at, synced_at = excluded.synced_at, image_url = excluded.image_url
+           WHERE title<>excluded.title OR summary<>excluded.summary OR url<>excluded.url
+           OR published_at<>excluded.published_at OR image_url IS NOT excluded.image_url`,
         )
-        .bind(item.id, item.title, item.summary, item.url, item.publishedAt, now),
+        .bind(
+          item.id,
+          item.title,
+          item.summary,
+          item.url,
+          item.publishedAt,
+          now,
+          item.imageUrl ?? null,
+        ),
     ),
     database
       .prepare(
@@ -115,7 +130,7 @@ export async function listCs2News(
 ) {
   const { results } = await database
     .prepare(
-      `SELECT id, title, summary, url, published_at AS publishedAt
+      `SELECT id, title, summary, url, image_url AS imageUrl, published_at AS publishedAt
        FROM cs2_official_news WHERE published_at > ? ORDER BY published_at DESC LIMIT ?`,
     )
     .bind(now - days * DAY_MS, limit)

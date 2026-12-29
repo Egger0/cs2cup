@@ -1,3 +1,4 @@
+import { newsImageUrl } from './cs2-news-images.ts'
 import type { Story } from './cs2-bulletin-stories.ts'
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 
@@ -93,7 +94,9 @@ function validateStory(raw: unknown, now: number): { story: Story } | { error: s
     if (normalizedEvent) event = normalizedEvent
   }
 
+  const imageUrl = newsImageUrl(record.imageUrl)
   const story: Story = {
+    ...(imageUrl ? { imageUrl } : {}),
     key,
     time: record.time,
     title,

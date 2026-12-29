@@ -1,3 +1,4 @@
+import { expandHistory } from './cs2-news-events.ts'
 import { formatSiteTime, siteDayKey } from './datetime.ts'
 import type { ProFixture } from './pro-fixtures.ts'
 import { fixtureCandidates } from './cs2-bulletin-fixtures.ts'
@@ -19,6 +20,7 @@ export type NewsEditor = (
 ) => Promise<string>
 
 const slots = {
+  flash: { name: '⚡ CS2 快讯', limit: 1, min: 0 },
   morning: { name: '🌅 CS2 早报', limit: 8, min: 60 },
   noon: { name: '☀️ CS2 午报', limit: 8, min: 80 },
   evening: { name: '🌙 CS2 晚报', limit: 10, min: 60 },
@@ -50,6 +52,12 @@ function similar(a: string, b: string) {
 
 function render(items: Candidate[], now: number, slot: Slot) {
   const date = siteDayKey(now)!
+  if (slot === 'flash') {
+    const row = items[0]!
+    return [slots.flash.name + '｜' + formatSiteTime(now), row.event, row.text]
+      .filter(Boolean)
+      .join('\n')
+  }
   const weekday = '日一二三四五六'[new Date(date).getUTCDay()]
   const lines = [slots[slot].name + '｜' + date.slice(5).replace('-', '月') + '日 周' + weekday]
   const events = new Set(
@@ -88,18 +96,60 @@ function render(items: Candidate[], now: number, slot: Slot) {
   return lines.join('\n\n')
 }
 
+function urgent(row: Candidate, now: number) {
+  if (row.time > now || now - row.time > 45 * 60000) return false
+  if (row.section === 'result') return row.score === 110
+  const item = row.article
+  if (
+    !item ||
+    /传闻|或将|可能|否认|辟谣|疑似|传言|预测|回顾|有望|如果|未确认|将于|计划|透露|暗示|据悉|消息人士|考虑|？|\?/.test(
+      item.title,
+    )
+  )
+    return false
+  if (row.section === 'official') return row.score === 100
+  if (row.section === 'transfer')
+    return (
+      item.source === 'cito' ||
+      /官宣.{0,18}(?:签约|离队|加盟|加入)|正式签约|正式加盟|正式离队|宣布.{0,12}(?:签约|离队|加盟|加入)/.test(
+        item.title,
+      )
+    )
+  return (
+    row.section === 'news' &&
+    /(?:Major|IEM|BLAST)/i.test(item.title) &&
+    !/时隔|去年|曾经|能否|有机会|目标|希望|回忆|盘点|谈及|祝贺|恭喜|庆祝|无缘|未能/.test(
+      item.title,
+    ) &&
+    /^[A-Za-z0-9. -]{2,32}(?:夺冠|夺得.{1,22}冠军|捧起.{1,22}冠军)/.test(item.title.trim())
+  )
+}
+
+function reserve(row: Candidate, slot: Slot, min: number) {
+  if (slot === 'flash') return 0
+  if (
+    slot === 'morning' &&
+    (row.section === 'interview' || row.section === 'transfer' || row.score <= 65)
+  )
+    return 1
+  if (row.score < min) return 1
+  return 0
+}
+
 export async function composeBulletin(input: {
   stories: Story[]
   fixtures: ProFixture[]
   history: string[]
   now: number
   slot: Slot
+  editionTime?: number
   syncedAt: number | null
   links: boolean
   editor: NewsEditor | null
 }) {
   const { stories, fixtures, history, now, slot, syncedAt, links, editor } = input
   const policy = slots[slot]
+  const editionTime = input.editionTime ?? now
   const recent = stories.filter(
     item => item.time > now - 86400000 && item.time <= now && relevant(item),
   )
@@ -108,26 +158,55 @@ export async function composeBulletin(input: {
   const { rows, used } = fixtureCandidates(
     fixtures,
     reports.filter(item => !isInterview(item)),
-    now,
+    editionTime,
     slot,
     syncedAt,
   )
   const articles = reports
     .filter(item => !used.has(item.key))
     .flatMap(item => articleCandidate(item, slot === 'noon'))
-  const candidates = [...rows, ...articles, ...rumors]
-    .filter(row => row.score >= policy.min)
+  const archive =
+    slot === 'flash'
+      ? []
+      : stories
+          .filter(
+            item =>
+              item.time <= now - 86400000 &&
+              item.time > now - 2 * 86400000 &&
+              relevant(item) &&
+              !isRumor(item) &&
+              !/今日|明日|昨日|今晚|即将|赛程|预告|将于|开赛/.test(item.title),
+          )
+          .flatMap(item => articleCandidate(item, false))
+          .filter(
+            row =>
+              row.section === 'interview' ||
+              row.section === 'official' ||
+              row.section === 'transfer' ||
+              (row.section === 'news' && /纪录|排名|年度|入围|评选|数据|专栏|新星/.test(row.text)),
+          )
+  const priority = (row: Candidate) =>
+    row.time <= now - 86400000 ? 2 : reserve(row, slot, policy.min)
+  const candidates = [...rows, ...articles, ...rumors, ...archive]
+    .filter(row =>
+      slot === 'flash'
+        ? urgent(row, now)
+        : !(slot === 'noon' && row.section === 'official' && row.score < policy.min),
+    )
     .sort(
       (a, b) =>
+        priority(a) - priority(b) ||
         b.score - a.score ||
         Number(a.section === 'rumor') - Number(b.section === 'rumor') ||
         (a.section === 'preview' && b.section === 'preview' ? a.time - b.time : b.time - a.time),
     )
   const chosen: Candidate[] = []
-  const seen = new Set(history)
+  const seen = new Set(expandHistory(history))
   const isTitle = (key: string) => key.startsWith('title:') || key.startsWith('rumor:')
   const titles = history.filter(isTitle)
   for (const row of candidates) {
+    if (priority(row) > 0 && chosen.length) break
+    if (priority(row) === 2) row.text = '【' + siteDayKey(row.time)!.slice(5) + '】' + row.text
     if (
       row.keys.some(
         key => seen.has(key) || (isTitle(key) && titles.some(other => similar(key, other))),
@@ -150,8 +229,15 @@ export async function composeBulletin(input: {
       }
     }
     if (chosen.some(other => other.text === row.text && other.event === row.event)) continue
-    if (links && item && isArticleSource(item.source) && item.url) row.text += '\n' + item.url
-    if ([...render([...chosen, row], now, slot)].length > 420) continue
+    if (
+      links &&
+      item &&
+      isArticleSource(item.source) &&
+      item.url &&
+      [...(row.text + item.url)].length < 340
+    )
+      row.text += '\n' + item.url
+    if ([...render([...chosen, row], editionTime, slot)].length > 420) continue
     chosen.push(row)
     for (const key of row.keys) {
       seen.add(key)
@@ -160,5 +246,21 @@ export async function composeBulletin(input: {
     if (chosen.length === policy.limit) break
   }
   if (!chosen.length) return null
-  return { content: render(chosen, now, slot), keys: chosen.flatMap(row => row.keys) }
+  const sources: Story[] = []
+  for (const row of chosen) {
+    if (row.section === 'rumor') continue
+    if (row.article) sources.push(row.article)
+    for (const related of articles)
+      if (
+        related.article &&
+        related.article !== row.article &&
+        related.keys.some(k => row.keys.includes(k))
+      )
+        sources.push(related.article)
+  }
+  return {
+    content: render(chosen, editionTime, slot),
+    keys: chosen.flatMap(row => row.keys),
+    sources,
+  }
 }
