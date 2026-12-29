@@ -36,6 +36,9 @@ const delivery = {
   async sendGroupMessageWithImage() {
     throw new Error('Unexpected group markdown image delivery')
   },
+  async sendGroupMessageWithImageBytes() {
+    throw new Error('Unexpected group markdown image bytes delivery')
+  },
 }
 
 const baseOptions = (overrides = {}) => ({
@@ -88,7 +91,7 @@ assert.equal(emptyBody.status, 400)
 const oversizedHeader = await handleQqAnnounce(
   new Request('https://cn.nbtesportsclub.online/api/qq/announce', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'content-length': '20000', ...authHeaders },
+    headers: { 'content-type': 'application/json', 'content-length': '9000000', ...authHeaders },
     body: JSON.stringify({ key: 'muse-announce:2026-12-28:big', content: 'ok' }),
   }),
   baseOptions(),
@@ -96,7 +99,10 @@ const oversizedHeader = await handleQqAnnounce(
 assert.equal(oversizedHeader.status, 413)
 
 const oversizedBody = await handleQqAnnounce(
-  post({ key: 'muse-announce:2026-12-28:big-stream', content: 'a'.repeat(17 * 1024) }, authHeaders),
+  post(
+    { key: 'muse-announce:2026-12-28:big-stream', content: 'a'.repeat(8 * 1024 * 1024 + 64) },
+    authHeaders,
+  ),
   baseOptions(),
 )
 assert.equal(oversizedBody.status, 413)

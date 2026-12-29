@@ -47,6 +47,9 @@ const config = {
   async sendGroupMessageWithImage() {
     throw new Error('Unexpected group markdown image delivery')
   },
+  async sendGroupMessageWithImageBytes() {
+    throw new Error('Unexpected group markdown image bytes delivery')
+  },
 }
 
 try {

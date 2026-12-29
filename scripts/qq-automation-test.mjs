@@ -44,6 +44,9 @@ const config = {
   async sendGroupMessageWithImage() {
     throw new Error('Unexpected group markdown image delivery')
   },
+  async sendGroupMessageWithImageBytes() {
+    throw new Error('Unexpected group markdown image bytes delivery')
+  },
 }
 const at = (day, hour) => Date.UTC(2026, 8, day, hour - 8)
 
@@ -70,6 +73,9 @@ try {
       },
       async sendGroupMessageWithImage() {
         throw new Error('Unexpected group markdown image delivery')
+      },
+      async sendGroupMessageWithImageBytes() {
+        throw new Error('Unexpected group markdown image bytes delivery')
       },
     }),
     /temporary QQ failure/,

@@ -1,12 +1,10 @@
 import { validIngestAuthorization } from './cs2-news-ingest.ts'
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
+import { MAX_ANNOUNCE_BODY_BYTES, parseAnnouncePayload } from './qq-announce-payload.ts'
 import type { QqGroupDelivery } from './qq-delivery.ts'
 
-const MAX_BODY_BYTES = 16 * 1024
-const MAX_KEY_LENGTH = 120
-const MAX_CONTENT_LENGTH = 1000
-const MAX_IMAGE_URL_LENGTH = 2048
-const KEY_PREFIX = 'muse-announce:'
+export { parseAnnouncePayload } from './qq-announce-payload.ts'
+
 const RATE_LIMIT_WINDOW_MS = 3600 * 1000
 const MAX_PER_HOUR = 10
 const NO_STORE = { 'Cache-Control': 'no-store' }
@@ -18,11 +16,14 @@ interface AnnounceRow {
   qq_accepted_at: string | null
 }
 
-async function sha256Hex(value: string) {
-  const digest = new Uint8Array(
-    await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)),
-  )
+async function sha256HexBytes(value: Uint8Array) {
+  const bytes = new Uint8Array(value)
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
   return Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('')
+}
+
+function sha256Hex(value: string) {
+  return sha256HexBytes(new TextEncoder().encode(value))
 }
 
 function sqliteTimestamp(ms: number) {
@@ -35,7 +36,7 @@ async function readBoundedJson(
   const contentLength = request.headers.get('content-length')
   if (
     contentLength !== null &&
-    (!/^\d+$/.test(contentLength) || Number(contentLength) > MAX_BODY_BYTES)
+    (!/^\d+$/.test(contentLength) || Number(contentLength) > MAX_ANNOUNCE_BODY_BYTES)
   ) {
     return { ok: false, status: 413 }
   }
@@ -47,7 +48,7 @@ async function readBoundedJson(
     const { done, value } = await reader.read()
     if (done) break
     total += value.byteLength
-    if (total > MAX_BODY_BYTES) {
+    if (total > MAX_ANNOUNCE_BODY_BYTES) {
       await reader.cancel().catch(() => undefined)
       return { ok: false, status: 413 }
     }
@@ -66,48 +67,6 @@ async function readBoundedJson(
   } catch {
     return { ok: false, status: 400 }
   }
-}
-
-function parseImageUrl(value: unknown): { ok: true; value: string | undefined } | { ok: false } {
-  if (value === undefined) return { ok: true, value: undefined }
-  if (typeof value !== 'string') return { ok: false }
-  const trimmed = value.trim()
-  if (!trimmed || trimmed.length > MAX_IMAGE_URL_LENGTH || /\s/.test(trimmed)) {
-    return { ok: false }
-  }
-  try {
-    const parsed = new URL(trimmed)
-    if (parsed.protocol !== 'https:' || !parsed.hostname) return { ok: false }
-    return { ok: true, value: trimmed }
-  } catch {
-    return { ok: false }
-  }
-}
-
-export function parseAnnouncePayload(
-  input: unknown,
-): { key: string; content: string; imageUrl?: string } | { error: string } {
-  if (!input || typeof input !== 'object' || Array.isArray(input)) {
-    return { error: 'Invalid JSON body' }
-  }
-  const record = input as Record<string, unknown>
-  if (typeof record.key !== 'string') return { error: 'Invalid key' }
-  const key = record.key.trim()
-  if (
-    !key.startsWith(KEY_PREFIX) ||
-    key.length <= KEY_PREFIX.length ||
-    [...key].length > MAX_KEY_LENGTH
-  ) {
-    return { error: 'Invalid key' }
-  }
-  if (typeof record.content !== 'string') return { error: 'Invalid content' }
-  const content = record.content.trim()
-  if (!content || [...content].length > MAX_CONTENT_LENGTH) {
-    return { error: 'Invalid content' }
-  }
-  const image = parseImageUrl(record.imageUrl)
-  if (!image.ok) return { error: 'Invalid imageUrl' }
-  return image.value ? { key, content, imageUrl: image.value } : { key, content }
 }
 
 function readAnnouncement(database: IdentityDatabase, key: string) {
@@ -259,13 +218,14 @@ export async function handleQqAnnounce(
   if ('error' in validated) {
     return Response.json({ error: validated.error }, { status: 400, headers: NO_STORE })
   }
-  const contentHash = await sha256Hex(
-    JSON.stringify([validated.content, validated.imageUrl ?? null]),
-  )
+  const imageIdentity = validated.imageBytes
+    ? `bytes:${await sha256HexBytes(validated.imageBytes)}`
+    : (validated.imageUrl ?? null)
+  const contentHash = await sha256Hex(JSON.stringify([validated.content, imageIdentity]))
   const now = options.now ?? Date.now()
   const nowText = sqliteTimestamp(now)
   const windowStart = sqliteTimestamp(now - RATE_LIMIT_WINDOW_MS)
-  const hasImage = Boolean(validated.imageUrl)
+  const hasImage = Boolean(validated.imageUrl || validated.imageBytes)
   const blocked = await acquireSendSlot(
     options.database,
     validated.key,
@@ -277,13 +237,19 @@ export async function handleQqAnnounce(
   if (blocked) return blocked
 
   try {
-    const receipt = validated.imageUrl
-      ? await options.delivery.sendGroupMessageWithImage(
+    const receipt = validated.imageBytes
+      ? await options.delivery.sendGroupMessageWithImageBytes(
           groupOpenId,
           validated.content,
-          validated.imageUrl,
+          validated.imageBytes,
         )
-      : await options.delivery.sendGroupMessage(groupOpenId, validated.content)
+      : validated.imageUrl
+        ? await options.delivery.sendGroupMessageWithImage(
+            groupOpenId,
+            validated.content,
+            validated.imageUrl,
+          )
+        : await options.delivery.sendGroupMessage(groupOpenId, validated.content)
     const messageId = receipt.messageId ?? null
     const timestamp = receipt.timestamp ?? null
     await options.database
