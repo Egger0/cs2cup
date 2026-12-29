@@ -119,6 +119,7 @@ const accepted = await handleCs2NewsIngest(
         validStory({
           key: 'muse:2026-12-25:navi-roster',
           title: 'NAVI官宣调整首发阵容，新指挥进入主力名单',
+          summary: '新指挥将随队出战下届赛事。',
           url: 'https://www.hltv.org/news/40002/navi-roster',
           time: now - 30 * 60 * 1000,
           event: undefined,

@@ -1,3 +1,4 @@
+import { canAlert, groupReports, supportingDetails } from './cs2-news-editor.ts'
 import { expandHistory } from './cs2-news-events.ts'
 import { formatSiteTime, siteDayKey } from './datetime.ts'
 import type { ProFixture } from './pro-fixtures.ts'
@@ -102,6 +103,7 @@ function urgent(row: Candidate, now: number) {
   const item = row.article
   if (
     !item ||
+    !canAlert(item) ||
     /传闻|或将|可能|否认|辟谣|疑似|传言|预测|回顾|有望|如果|未确认|将于|计划|透露|暗示|据悉|消息人士|考虑|？|\?/.test(
       item.title,
     )
@@ -187,7 +189,15 @@ export async function composeBulletin(input: {
           )
   const priority = (row: Candidate) =>
     row.time <= now - 86400000 ? 2 : reserve(row, slot, policy.min)
-  const candidates = [...rows, ...articles, ...rumors, ...archive]
+  const seen = new Set(expandHistory(history))
+  const confirmed = new Set([...seen, ...[...articles, ...rows].flatMap(row => row.keys)])
+  const unconfirmed = rumors.filter(
+    row =>
+      !row.keys.some(
+        key => key.startsWith('unconfirmed:') && confirmed.has(key.slice('unconfirmed:'.length)),
+      ),
+  )
+  const candidates = [...rows, ...articles, ...unconfirmed, ...archive]
     .filter(row =>
       slot === 'flash'
         ? urgent(row, now)
@@ -197,11 +207,12 @@ export async function composeBulletin(input: {
       (a, b) =>
         priority(a) - priority(b) ||
         b.score - a.score ||
+        Number(b.article?.source === 'valve') - Number(a.article?.source === 'valve') ||
         Number(a.section === 'rumor') - Number(b.section === 'rumor') ||
         (a.section === 'preview' && b.section === 'preview' ? a.time - b.time : b.time - a.time),
     )
+  groupReports(candidates, reports)
   const chosen: Candidate[] = []
-  const seen = new Set(expandHistory(history))
   const isTitle = (key: string) => key.startsWith('title:') || key.startsWith('rumor:')
   const titles = history.filter(isTitle)
   for (const row of candidates) {
@@ -250,17 +261,22 @@ export async function composeBulletin(input: {
   for (const row of chosen) {
     if (row.section === 'rumor') continue
     if (row.article) sources.push(row.article)
-    for (const related of articles)
-      if (
-        related.article &&
-        related.article !== row.article &&
-        related.keys.some(k => row.keys.includes(k))
-      )
-        sources.push(related.article)
+    for (const story of reports)
+      if (row.keys.includes(story.key) && story !== row.article) sources.push(story)
+  }
+  let extras = 0
+  for (const row of chosen) {
+    const detail = supportingDetails(row, sources)
+    if (!detail) continue
+    const before = row.text
+    row.text += '\n　' + detail
+    if ([...render(chosen, editionTime, slot)].length > 420) row.text = before
+    else if (++extras === 2) break
   }
   return {
     content: render(chosen, editionTime, slot),
     keys: chosen.flatMap(row => row.keys),
+    selected: chosen.flatMap(row => (row.article ? [row.article.key] : [])),
     sources,
   }
 }

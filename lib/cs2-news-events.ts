@@ -37,3 +37,29 @@ export function expandHistory(history: string[]) {
     key.startsWith('title:') ? [key, ...eventKeys(key.slice(6))] : [key],
   )
 }
+
+export function articleId(value: string | undefined) {
+  if (!value || !URL.canParse(value)) return
+  const url = new URL(value)
+  if (url.protocol !== 'https:' || url.port || url.username || url.password) return
+  const { hostname, pathname: pathName } = url
+  if (hostname === 'www.hltv.org' || hostname === 'hltv.org') {
+    const id = /^\/news\/(\d+)(?:\/|$)/.exec(pathName)?.[1]
+    if (id) return 'hltv:' + id
+  }
+  if (hostname === 'store.steampowered.com') {
+    const id = /^\/news\/app\/730\/view\/(\d+)\/?$/.exec(pathName)?.[1]
+    if (id) return 'valve:' + id
+  }
+  if (hostname === 'news.wmpvp.com' && pathName === '/news.html') {
+    const id = url.searchParams.get('id')
+    if (id && /^\d+$/.test(id)) return 'perfect:' + id
+  }
+  if (hostname === 'bbs.hupu.com') {
+    const id = /^\/(\d+)\.html$/.exec(pathName)?.[1]
+    if (id) return 'hupu:' + id
+  }
+  if (hostname === 'www.esportslord.com' && /^\/cs2\/news\/[a-z0-9-]+\/?$/.test(pathName))
+    return 'esportslord:' + pathName.replace(/\/$/, '')
+  return undefined
+}

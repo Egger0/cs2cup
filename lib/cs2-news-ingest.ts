@@ -41,7 +41,8 @@ function validHttpsUrl(value: unknown) {
   } catch {
     return null
   }
-  if (parsed.protocol !== 'https:' || !parsed.hostname) return null
+  if (parsed.protocol !== 'https:' || !parsed.hostname || parsed.username || parsed.password)
+    return null
   return trimmed
 }
 
@@ -94,6 +95,14 @@ function validateStory(raw: unknown, now: number): { story: Story } | { error: s
     if (normalizedEvent) event = normalizedEvent
   }
 
+  const credibility = record.credibility
+  if (
+    credibility !== undefined &&
+    credibility !== 'official' &&
+    credibility !== 'reported' &&
+    credibility !== 'rumor'
+  )
+    return { error: 'invalid credibility' }
   const imageUrl = newsImageUrl(record.imageUrl)
   const story: Story = {
     ...(imageUrl ? { imageUrl } : {}),
@@ -101,6 +110,7 @@ function validateStory(raw: unknown, now: number): { story: Story } | { error: s
     time: record.time,
     title,
     source: 'muse',
+    ...(credibility ? { credibility } : {}),
     url,
     ...(summary ? { summary } : {}),
     ...(event ? { event } : {}),
@@ -120,11 +130,14 @@ export function parseIngestPayload(
     return { error: 'stories must contain between 1 and 20 items' }
   }
   const stories: Story[] = []
+  const keys = new Set<string>()
   for (let index = 0; index < rawStories.length; index++) {
     const result = validateStory(rawStories[index], now)
     if ('error' in result) {
       return { error: `Invalid story at index ${index}: ${result.error}`, index }
     }
+    if (keys.has(result.story.key)) return { error: 'Duplicate story key', index }
+    keys.add(result.story.key)
     stories.push(result.story)
   }
   return { stories }
@@ -182,14 +195,13 @@ async function readBoundedJson(
   }
 }
 
-export async function handleCs2NewsIngest(
-  request: Request,
-  options: {
-    database?: IdentityDatabase
-    token?: string
-    now?: number
-  },
-) {
+interface IngestOptions {
+  database?: IdentityDatabase
+  token?: string
+  now?: number
+}
+
+export async function readIngestRequest(request: Request, options: IngestOptions) {
   const expectedToken = options.token?.trim()
   if (!expectedToken || !options.database) {
     return new Response(null, { status: 503, headers: NO_STORE })
@@ -204,7 +216,8 @@ export async function handleCs2NewsIngest(
     }
     return Response.json({ error: 'Invalid JSON body' }, { status: 400, headers: NO_STORE })
   }
-  const validated = parseIngestPayload(parsedBody.value, options.now ?? Date.now())
+  const now = options.now ?? Date.now()
+  const validated = parseIngestPayload(parsedBody.value, now)
   if ('error' in validated) {
     return Response.json(
       validated.index === undefined
@@ -213,6 +226,12 @@ export async function handleCs2NewsIngest(
       { status: 400, headers: NO_STORE },
     )
   }
-  const saved = await saveIngestedStories(options.database, validated.stories)
+  return { database: options.database, stories: validated.stories, now }
+}
+
+export async function handleCs2NewsIngest(request: Request, options: IngestOptions) {
+  const input = await readIngestRequest(request, options)
+  if (input instanceof Response) return input
+  const saved = await saveIngestedStories(input.database, input.stories)
   return Response.json({ saved }, { headers: NO_STORE })
 }
