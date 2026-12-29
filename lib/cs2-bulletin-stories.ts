@@ -1,3 +1,4 @@
+import { eventKeys } from './cs2-news-events.ts'
 import type { ProFixture } from './pro-fixtures.ts'
 
 export interface Story {
@@ -6,6 +7,7 @@ export interface Story {
   title: string
   source: 'perfect' | 'valve' | 'cito' | 'muse'
   summary?: string
+  imageUrl?: string
   url?: string
   event?: string
 }
@@ -49,13 +51,13 @@ export function concise(value: string) {
     .replace(/\s+/g, ' ')
     .trim()
   const chars = [...text]
-  if (chars.length <= 32) return text
+  if (chars.length <= 40) return text
   const clauses = text.split(/[！!。；？]/u).filter(Boolean)
   const lead = clauses.find(
     line =>
       [...line].length <= 32 && /宣布|确认|调整|修复|夺冠|晋级|击败|更新|签约|公布|加入/.test(line),
   )
-  return lead ?? (chars.length <= 40 ? text : '')
+  return lead ?? ''
 }
 
 const noise =
@@ -140,7 +142,14 @@ export function coversResult(title: string, match: ProFixture) {
 
 export function storyKeys(item: Story) {
   const keys = [item.key]
-  if (item.source !== 'valve') keys.push('title:' + normalized(item.title))
+  if (item.source !== 'valve') {
+    const title = normalized(item.title)
+    keys.push('title:' + title, ...eventKeys(title))
+  }
+  if (item.url?.startsWith('https://www.hltv.org/news/')) {
+    const id = item.url.split('/')[4]
+    if (id && /^\d+$/.test(id)) keys.push('hltv:' + id)
+  }
   if (item.event) keys.push(item.event)
   return keys
 }
@@ -179,7 +188,7 @@ export function articleCandidate(item: Story, noon: boolean): Candidate[] {
   } else if (noon && isArticleSource(item.source) && lineup.test(title)) {
     section = 'roster'
     score = 80
-  } else if (item.source === 'cito' || /转会|离队|加盟|签约/.test(title)) {
+  } else if (item.source === 'cito' || /转会|离队|加盟|签约|(?:官宣|宣布).*加入/.test(title)) {
     section = 'transfer'
     if (
       !/vitality|navi|spirit|faze|falcons|mouz|g2|liquid|furia|mongolz|tyloo|astralis|天禄/i.test(
@@ -199,7 +208,22 @@ export function articleCandidate(item: Story, noon: boolean): Candidate[] {
     )
   ) {
     score = 65
+  } else if (
+    isArticleSource(item.source) &&
+    /\d\s*[-:：]\s*\d.{0,8}(?:胜|击败|横扫|力克)|(?:击败|横扫|力克|逆转).{0,24}\d\s*[-:：]\s*\d|年终评选|评选大会|评选结果|年度荣誉|新星|选手故事|社区之选|选手专栏|选手介绍|选手短介绍/.test(
+      title,
+    )
+  ) {
+    score = 60
   } else return []
+  if (
+    !text &&
+    item.source === 'muse' &&
+    section === 'news' &&
+    item.summary &&
+    !/[？?]|https?:|传闻|据传|疑似/.test(item.summary)
+  )
+    text = concise(item.summary)
   if (!text || (!han.test(text) && section !== 'transfer')) return []
   return [{ keys: storyKeys(item), score, section, time: item.time, text, article: item }]
 }

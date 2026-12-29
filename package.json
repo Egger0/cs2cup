@@ -72,6 +72,7 @@
     "test:stardust-prediction": "node --conditions=react-server --experimental-strip-types scripts/stardust-prediction-test.mjs",
     "test:qq-automation": "node --experimental-strip-types scripts/qq-automation-test.mjs",
     "test:qq-score-picks": "node --conditions=react-server --experimental-strip-types scripts/qq-score-picks-test.mjs",
+    "test:cs2-news-flash": "node --experimental-strip-types scripts/cs2-news-flash-test.mjs",
     "test:cs2-news": "node --experimental-strip-types scripts/cs2-news-test.mjs",
     "test:cs2-news-ingest": "node --experimental-strip-types scripts/cs2-news-ingest-test.mjs",
     "test:qq-announce": "node --experimental-strip-types scripts/qq-announce-test.mjs",

@@ -1,3 +1,4 @@
+import { newsImageUrl } from './cs2-news-images.ts'
 import { syncCs2News, type Cs2News } from './cs2-news.ts'
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import { listProFixtures } from './pro-fixtures.ts'
@@ -59,7 +60,15 @@ export async function recentPerfectWorldNews(now: number, since: number): Promis
   if (!response.ok) throw new Error('HTTP ' + response.status)
   const payload = (await response.json()) as {
     code: number
-    result?: { news?: { newsId: number; title: string; publishTime: number } }[]
+    result?: {
+      news?: {
+        newsId: number
+        title: string
+        publishTime: number
+        thumbnail?: string
+        summary?: string
+      }
+    }[]
   }
   if (payload.code !== 1 || !Array.isArray(payload.result)) throw new Error('invalid news')
 
@@ -83,7 +92,8 @@ export async function recentPerfectWorldNews(now: number, since: number): Promis
           title: title.replace(/\s+/g, ' ').trim(),
           url: `https://news.wmpvp.com/news.html?id=${newsId}&gameTypeStr=2`,
           publishedAt: publishTime,
-          summary: '',
+          summary: typeof news.summary === 'string' ? news.summary.slice(0, 300) : '',
+          imageUrl: newsImageUrl(news.thumbnail),
         },
       ]
     })
@@ -98,7 +108,7 @@ async function collect(database: IdentityDatabase, source: string, load: () => P
         items.map(item =>
           database
             .prepare(
-              'INSERT INTO cs2_bulletin_item(item_key,published_at,payload) VALUES(?,?,?) ON CONFLICT(item_key) DO UPDATE SET payload=excluded.payload,published_at=excluded.published_at',
+              'INSERT INTO cs2_bulletin_item(item_key,published_at,payload) VALUES(?,?,?) ON CONFLICT(item_key) DO UPDATE SET payload=excluded.payload,published_at=excluded.published_at WHERE payload<>excluded.payload',
             )
             .bind(item.key, item.time, JSON.stringify(item)),
         ),
@@ -123,18 +133,25 @@ export async function collectCs2News(
         title: item.title,
         time: item.publishedAt,
         url: item.url,
+        summary: item.summary,
+        imageUrl: item.imageUrl ?? undefined,
         source: 'perfect',
       })),
     ),
   ]
-  if (date.getUTCMinutes() === 55) {
+  if (date.getUTCMinutes() % 10 === 5) {
     jobs.push(
       syncCs2News(database, (input, init) => fetch(input, init), now)
         .then(result => console.info('[cs2-news] steam', result))
         .catch(error => console.error('[cs2-news] steam failed', reason(error))),
     )
+  }
+  if (date.getUTCMinutes() === 55) {
     jobs.push(
-      database.prepare('DELETE FROM cs2_bulletin_item WHERE published_at <= ?').bind(since).run(),
+      database
+        .prepare('DELETE FROM cs2_bulletin_item WHERE published_at <= ?')
+        .bind(since - 86400000)
+        .run(),
       database
         .prepare(
           'UPDATE qq_bot_delivery_log SET bulletin_keys=NULL WHERE bulletin_at <= ? AND bulletin_keys IS NOT NULL',

@@ -48,6 +48,7 @@ function awards(event: string, stories: Story[], used: Set<string>) {
     used.add(item.key)
     rows.push({
       keys: [...storyKeys(item), 'mvp:' + normalized(event)],
+      article: item,
       section: 'award',
       event,
       time: item.time,
@@ -62,7 +63,7 @@ export function fixtureCandidates(
   fixtures: ProFixture[],
   stories: Story[],
   now: number,
-  slot: 'morning' | 'noon' | 'evening',
+  slot: 'morning' | 'noon' | 'evening' | 'flash',
   syncedAt: number | null,
 ) {
   const today = siteDayKey(now)
@@ -79,6 +80,7 @@ export function fixtureCandidates(
     let stage = stageName(match)
     const final = stage === '决赛'
     const playoff = final || /半决赛|季军赛|淘汰赛|八强赛/.test(stage)
+    if (slot === 'flash' && (match.status !== 'finished' || !match.finishedAt || !final)) continue
     if (match.status === 'upcoming') {
       if (
         slot === 'noon' ||
@@ -148,7 +150,11 @@ export function fixtureCandidates(
     for (const item of reports) used.add(item.key)
     if (
       time > now ||
-      !(siteDayKey(time) === today || (slot === 'morning' && time > now - 12 * 3600000))
+      !(
+        slot === 'flash' ||
+        siteDayKey(time) === today ||
+        (slot === 'morning' && time > now - 12 * 3600000)
+      )
     )
       continue
     events.add(event)
@@ -175,9 +181,12 @@ export function fixtureCandidates(
           stage !== '季军赛'
         ? ' · ' + loser + ' 出局'
         : ''
+    const series = /major|iem|blast/.exec(normalized(event))?.[0]
+    const titleKeys = champion && series ? ['champion:' + series + ':' + winnerName] : []
     const shown = champion ? [...reports, ...trophies] : reports
     rows.push({
-      keys: [matchKey(match), ...new Set(shown.flatMap(storyKeys))],
+      keys: [matchKey(match), ...titleKeys, ...new Set(shown.flatMap(storyKeys))],
+      article: shown.find(item => item.imageUrl || item.url),
       section: 'result',
       event,
       score: resultPriority(stage, important, playoff),
