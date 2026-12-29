@@ -89,7 +89,7 @@ async function availableImage(url: string, signal: AbortSignal) {
   )
 }
 
-export async function bulletinImage(stories: Story[]) {
+export async function bulletinImage(stories: readonly Story[]) {
   const deadline = Date.now() + 6500
   const checked = new Set<string>()
   let attempts = 0

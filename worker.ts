@@ -11,7 +11,7 @@ import { syncPandaStardust, type PandaStardustUpdate } from './lib/pro-stardust-
 import { syncPinnacleStardust } from './lib/pro-stardust-pinnacle'
 import { validFixtureSignature } from './lib/pro-fixtures'
 import { syncProFixtures, type ProFixtureLogoBucket } from './lib/pro-fixture-sync'
-import { bulletinAttempt, dispatchBulletin, flashAttempt } from './lib/qq-bulletin'
+import { bulletinAttempt, dispatchBulletin } from './lib/qq-bulletin'
 import { collectCs2News } from './lib/cs2-news-schedule'
 import { edgeCached } from './lib/edge-cache'
 import { httpsRedirect } from './lib/site-config'
@@ -228,22 +228,8 @@ const worker = {
       const date = new Date(controller.scheduledTime)
       const citoKey = environment.CITO_API_KEY?.trim()
       const database = environment.CS2CUP_DB
-      if (database)
-        ctx.waitUntil(
-          (async () => {
-            if (date.getUTCMinutes() % 10 === 5)
-              await collectCs2News(database, controller.scheduledTime, citoKey)
-            const flash = flashAttempt(controller.scheduledTime, groupOpenId ?? '')
-            if (flash && delivery && groupOpenId)
-              await dispatchBulletin(
-                database,
-                delivery,
-                groupOpenId,
-                flash,
-                environment.QQ_PERFECT_WORLD_LINKS === '1',
-              )
-          })(),
-        )
+      if (database && date.getUTCMinutes() % 10 === 5)
+        ctx.waitUntil(collectCs2News(database, controller.scheduledTime, citoKey))
       if (
         citoKey &&
         environment.CS2CUP_DB &&

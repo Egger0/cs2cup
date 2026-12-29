@@ -24,7 +24,7 @@ export async function loadBulletin(
   slot: Slot,
   now: number,
 ) {
-  const since = now - (slot === 'flash' ? 45 * 60000 : 2 * 86400000)
+  const since = now - 2 * 86400000
   const [cached, official, snapshot, logs] = await Promise.all([
     database
       .prepare(
@@ -36,10 +36,10 @@ export async function loadBulletin(
     listProFixtures(database, now),
     database
       .prepare(
-        "SELECT bulletin_keys AS keys FROM qq_bot_delivery_log WHERE group_openid=? AND bulletin_at > ? AND bulletin_state IN ('sent','sending') AND bulletin_keys IS NOT NULL",
+        "SELECT bulletin_keys AS keys, CASE WHEN delivery_key LIKE 'flash:%' THEN bulletin_at END AS flashAt FROM qq_bot_delivery_log WHERE group_openid=? AND bulletin_at > ? AND bulletin_state IN ('sent','sending') AND bulletin_keys IS NOT NULL",
       )
       .bind(group, now - 7 * 86400000)
-      .all<{ keys: string }>(),
+      .all<{ keys: string; flashAt: number | null }>(),
   ])
   const stories: Story[] = cached.results.map(row => JSON.parse(row.payload))
   for (const item of official)
@@ -56,6 +56,9 @@ export async function loadBulletin(
     stories,
     fixtures: snapshot.fixtures,
     history,
+    flashes: logs.results.flatMap(row =>
+      row.flashAt && row.flashAt > now - 86400000 ? [row.flashAt] : [],
+    ),
     now,
     slot,
     syncedAt: snapshot.syncedAt,
@@ -122,11 +125,9 @@ export function bulletinAttempt(now: number, group: string) {
 
 export function flashAttempt(time: number, group: string) {
   const minute = Math.floor(time / 60000)
-  const local = (minute + 480) % 1440
-  if (minute % 5 !== 0 || [540, 840, 1439, -1].some(t => Math.abs(local - t) <= 15)) return null
   return {
     slot: 'flash' as const,
-    time: minute * 60000,
+    time,
     key: 'flash:' + group + ':' + minute,
     attempt: 1,
   }
@@ -152,11 +153,10 @@ async function recordSkip(
     .run()
 }
 
-export async function dispatchBulletin(
+export async function claimEdition(
   database: IdentityDatabase,
-  delivery: QqGroupDelivery,
   group: string,
-  scheduled: Scheduled,
+  scheduled: NonNullable<ReturnType<typeof bulletinAttempt>>,
   links: boolean,
 ) {
   const { time, slot, key, attempt } = scheduled
@@ -170,18 +170,42 @@ export async function dispatchBulletin(
       .first())
   )
     return
-  let brief
-  try {
-    brief = await readBulletin(database, group, slot, time + (attempt - 1) * 300000, links, time)
-  } catch (error) {
-    if (slot !== 'flash') await recordSkip(database, group, scheduled, 'error')
-    throw error
+  for (let pass = 0; pass < 2; pass++) {
+    let brief
+    try {
+      brief = await readBulletin(database, group, slot, time + (attempt - 1) * 300000, links, time)
+    } catch (error) {
+      await recordSkip(database, group, scheduled, 'error')
+      throw error
+    }
+    if (!brief) {
+      await recordSkip(database, group, scheduled, 'empty')
+      return
+    }
+    if (await claimBulletin(database, group, key, time, attempt, brief.keys)) return brief
   }
-  if (!brief) {
-    if (slot !== 'flash') await recordSkip(database, group, scheduled, 'empty')
-    return
-  }
-  if (!(await claimBulletin(database, group, key, time, attempt, brief.keys))) return
+  return undefined
+}
+
+export async function dispatchBulletin(
+  database: IdentityDatabase,
+  delivery: QqGroupDelivery,
+  group: string,
+  scheduled: NonNullable<ReturnType<typeof bulletinAttempt>>,
+  links: boolean,
+) {
+  const brief = await claimEdition(database, group, scheduled, links)
+  if (brief) await deliverClaimedBulletin(database, delivery, group, scheduled, brief)
+}
+
+export async function deliverClaimedBulletin(
+  database: IdentityDatabase,
+  delivery: QqGroupDelivery,
+  group: string,
+  scheduled: Scheduled,
+  brief: { content: string; sources: readonly Story[] },
+) {
+  const { key, slot, attempt } = scheduled
   let receipt
   let mode = 'text'
   try {
@@ -202,12 +226,13 @@ export async function dispatchBulletin(
       }
     } else receipt = await delivery.sendGroupMessage(group, brief.content)
   } catch (error) {
-    await database
-      .prepare(
-        "UPDATE qq_bot_delivery_log SET bulletin_state='failed' WHERE delivery_key=? AND bulletin_attempt=?",
-      )
-      .bind(key, attempt)
-      .run()
+    if (slot !== 'flash')
+      await database
+        .prepare(
+          "UPDATE qq_bot_delivery_log SET bulletin_state='failed' WHERE delivery_key=? AND bulletin_attempt=?",
+        )
+        .bind(key, attempt)
+        .run()
     console.error(
       '[cs2-news] delivery failed',
       slot,
@@ -223,4 +248,5 @@ export async function dispatchBulletin(
     .bind(receipt.messageId, receipt.timestamp, mode, key, attempt)
     .run()
   console.info('[cs2-news] accepted', slot, attempt)
+  return mode
 }

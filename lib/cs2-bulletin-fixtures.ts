@@ -1,4 +1,5 @@
 import { formatSiteTime, siteDayKey } from './datetime.ts'
+import { resultId } from './cs2-news-events.ts'
 import { proEventLabel, proStageLabel } from './pro-fixture-labels.ts'
 import type { ProFixture } from './pro-fixtures.ts'
 import {
@@ -133,11 +134,15 @@ export function fixtureCandidates(
     const time = match.finishedAt ?? start
     const [x, y] = match.score
     const [winner, loser] = x > y ? ([a, b] as const) : ([b, a] as const)
-    const reports = stories.filter(item => coversResult(item.title, match) && item.time >= start)
+    const matchesResult = (item: Story) => {
+      const id = resultId(item.event)
+      return item.time >= start && (id === undefined || id === match.external_id)
+    }
+    const reports = stories.filter(item => matchesResult(item) && coversResult(item.title, match))
     const winnerName = normalized(winner)
     const trophies = stories.filter(item => {
       if (
-        item.time < start ||
+        !matchesResult(item) ||
         !eventMention(item.title, event) ||
         !/夺得.+冠军|夺冠|捧起.+冠军/.test(item.title)
       )

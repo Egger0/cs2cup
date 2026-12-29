@@ -21,7 +21,7 @@ export function canAlert(item: Story) {
   const source = articleId(item.url)
   if (source?.startsWith('hltv:') || source?.startsWith('valve:') || source?.startsWith('perfect:'))
     return true
-  return /^https:\/\/(?:www\.)?(?:counter-strike\.net|blast\.tv|pro\.eslgaming\.com|navi\.gg|vitality\.gg|g2esports\.com)\/[^?#]+/.test(
+  return /^https:\/\/(?:www\.)?(?:counter-strike\.net|blast\.tv|pro\.eslgaming\.com|navi\.gg|vitality\.gg|g2esports\.com|teamspirit\.ru|teamliquid\.com|fazeclan\.com|astralis\.gg|mousesports\.com|fnatic\.com|virtus\.pro)\/[^?#]+/.test(
     item.url,
   )
 }
@@ -95,6 +95,15 @@ export function urgent(row: Candidate, now: number) {
   )
     return false
   if (row.section === 'official') return row.score === 100
+  if (row.section === 'update')
+    return Boolean(
+      item.source === 'muse' &&
+      item.url &&
+      (articleId(item.url)?.startsWith('valve:') ||
+        /^https:\/\/(?:www\.)?counter-strike\.net\//.test(item.url)) &&
+      /重大更新|全新赛季|新赛季|新武器|大型更新|大版本|新玩法/.test(item.title) &&
+      /上线|发布|推出|开放|开启|加入|实装|已更新/.test(item.title),
+    )
   if (row.section === 'transfer')
     return (
       item.source === 'cito' ||
