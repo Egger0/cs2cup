@@ -39,7 +39,12 @@ export function groupReports(rows: Candidate[], reports: Story[]) {
 }
 
 export function supportingDetails(row: Candidate, sources: Story[]) {
-  if (!['result', 'news', 'transfer', 'roster', 'official'].includes(row.section)) return
+  if (
+    !['result', 'news', 'transfer', 'roster', 'official', 'interview', 'update'].includes(
+      row.section,
+    )
+  )
+    return
   for (const story of sources) {
     if (
       story.source !== 'muse' ||
@@ -75,4 +80,34 @@ export function supportingDetails(row: Candidate, sources: Story[]) {
     return detail
   }
   return undefined
+}
+
+export function urgent(row: Candidate, now: number) {
+  if (row.time > now || now - row.time > 45 * 60000) return false
+  if (row.section === 'result') return row.score === 110
+  const item = row.article
+  if (
+    !item ||
+    !canAlert(item) ||
+    /传闻|或将|可能|否认|辟谣|疑似|传言|预测|回顾|有望|如果|未确认|将于|计划|透露|暗示|据悉|消息人士|考虑|？|\?/.test(
+      item.title,
+    )
+  )
+    return false
+  if (row.section === 'official') return row.score === 100
+  if (row.section === 'transfer')
+    return (
+      item.source === 'cito' ||
+      /官宣.{0,18}(?:签约|离队|加盟|加入)|正式签约|正式加盟|正式离队|宣布.{0,12}(?:签约|离队|加盟|加入)/.test(
+        item.title,
+      )
+    )
+  return (
+    row.section === 'news' &&
+    /(?:Major|IEM|BLAST)/i.test(item.title) &&
+    !/时隔|去年|曾经|能否|有机会|目标|希望|回忆|盘点|谈及|祝贺|恭喜|庆祝|无缘|未能/.test(
+      item.title,
+    ) &&
+    /^[A-Za-z0-9. -]{2,32}(?:夺冠|夺得.{1,22}冠军|捧起.{1,22}冠军)/.test(item.title.trim())
+  )
 }

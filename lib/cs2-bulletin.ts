@@ -1,4 +1,4 @@
-import { canAlert, groupReports, supportingDetails } from './cs2-news-editor.ts'
+import { canAlert, groupReports, supportingDetails, urgent } from './cs2-news-editor.ts'
 import { expandHistory } from './cs2-news-events.ts'
 import { formatSiteTime, siteDayKey } from './datetime.ts'
 import type { ProFixture } from './pro-fixtures.ts'
@@ -27,13 +27,14 @@ const slots = {
   evening: { name: '🌙 CS2 晚报', limit: 10, min: 60 },
 }
 export type Slot = keyof typeof slots
+export const editionTimes = { morning: '09:00', noon: '14:00', evening: '23:59' } as const
 export function bulletinSlot(time: number): Slot | null {
   switch (formatSiteTime(time)) {
-    case '09:00':
+    case editionTimes.morning:
       return 'morning'
-    case '14:00':
+    case editionTimes.noon:
       return 'noon'
-    case '23:59':
+    case editionTimes.evening:
       return 'evening'
     default:
       return null
@@ -64,23 +65,40 @@ function render(items: Candidate[], now: number, slot: Slot) {
   const events = new Set(
     items.flatMap(row => (row.event && row.section !== 'preview' ? [row.event] : [])),
   )
+  const eventLines: string[] = []
   for (const event of events) {
     const matches = items.filter(row => row.event === event && row.section !== 'preview')
-    lines.push(['🏆 ' + event, ...matches.map(row => row.text)].join('\n'))
+    eventLines.push(['🏆 ' + event, ...matches.map(row => row.text)].join('\n'))
   }
+  const articlesFirst = items[0]?.article?.edition && !items[0].event
+  if (!articlesFirst) lines.push(...eventLines)
   const headings = {
     news: '📰 今日要闻',
     transfer: '🔄 转会动态',
     roster: '👥 阵容调整',
     rumor: '🔎 转会传闻（未确认）',
     official: '🎮 官方更新',
+    update: '🎮 游戏更新',
     interview: '🎙️ 选手采访',
   } as const
-  for (const section of ['news', 'transfer', 'roster', 'official', 'interview', 'rumor'] as const) {
+  const sections = [
+    'news',
+    'transfer',
+    'roster',
+    'official',
+    'update',
+    'interview',
+    'rumor',
+  ] as const
+  const edited = items.flatMap(row =>
+    row.article?.edition && row.article.section === row.section ? [row.article.section] : [],
+  )
+  for (const section of new Set([...edited, ...sections])) {
     const rows = items.filter(item => item.section === section)
     if (rows.length)
       lines.push([headings[section], ...rows.map(item => '· ' + item.text)].join('\n'))
   }
+  if (articlesFirst) lines.push(...eventLines)
   const previews = items.filter(item => item.section === 'preview').sort((a, b) => a.time - b.time)
   if (previews.length) {
     const heading = slot === 'evening' ? '📅 明日焦点' : '📅 今日焦点'
@@ -95,36 +113,6 @@ function render(items: Candidate[], now: number, slot: Slot) {
   }
   if (events.size || previews.length) lines.push('更多赛程请发送 /今日赛事')
   return lines.join('\n\n')
-}
-
-function urgent(row: Candidate, now: number) {
-  if (row.time > now || now - row.time > 45 * 60000) return false
-  if (row.section === 'result') return row.score === 110
-  const item = row.article
-  if (
-    !item ||
-    !canAlert(item) ||
-    /传闻|或将|可能|否认|辟谣|疑似|传言|预测|回顾|有望|如果|未确认|将于|计划|透露|暗示|据悉|消息人士|考虑|？|\?/.test(
-      item.title,
-    )
-  )
-    return false
-  if (row.section === 'official') return row.score === 100
-  if (row.section === 'transfer')
-    return (
-      item.source === 'cito' ||
-      /官宣.{0,18}(?:签约|离队|加盟|加入)|正式签约|正式加盟|正式离队|宣布.{0,12}(?:签约|离队|加盟|加入)/.test(
-        item.title,
-      )
-    )
-  return (
-    row.section === 'news' &&
-    /(?:Major|IEM|BLAST)/i.test(item.title) &&
-    !/时隔|去年|曾经|能否|有机会|目标|希望|回忆|盘点|谈及|祝贺|恭喜|庆祝|无缘|未能/.test(
-      item.title,
-    ) &&
-    /^[A-Za-z0-9. -]{2,32}(?:夺冠|夺得.{1,22}冠军|捧起.{1,22}冠军)/.test(item.title.trim())
-  )
 }
 
 function reserve(row: Candidate, slot: Slot, min: number) {
@@ -149,9 +137,13 @@ export async function composeBulletin(input: {
   links: boolean
   editor: NewsEditor | null
 }) {
-  const { stories, fixtures, history, now, slot, syncedAt, links, editor } = input
+  const { fixtures, history, now, slot, syncedAt, links, editor } = input
   const policy = slots[slot]
   const editionTime = input.editionTime ?? now
+  const stories = input.stories.filter(
+    item =>
+      !item.edition || item.edition.time === editionTime || (slot === 'flash' && canAlert(item)),
+  )
   const recent = stories.filter(
     item => item.time > now - 86400000 && item.time <= now && relevant(item),
   )
@@ -166,7 +158,9 @@ export async function composeBulletin(input: {
   )
   const articles = reports
     .filter(item => !used.has(item.key))
-    .flatMap(item => articleCandidate(item, slot === 'noon'))
+    .flatMap(item =>
+      articleCandidate(item, slot === 'noon', slot !== 'flash' && Boolean(item.edition)),
+    )
   const archive =
     slot === 'flash'
       ? []
@@ -179,7 +173,7 @@ export async function composeBulletin(input: {
               !isRumor(item) &&
               !/今日|明日|昨日|今晚|即将|赛程|预告|将于|开赛/.test(item.title),
           )
-          .flatMap(item => articleCandidate(item, false))
+          .flatMap(item => articleCandidate(item, false, false))
           .filter(
             row =>
               row.section === 'interview' ||
@@ -187,8 +181,20 @@ export async function composeBulletin(input: {
               row.section === 'transfer' ||
               (row.section === 'news' && /纪录|排名|年度|入围|评选|数据|专栏|新星/.test(row.text)),
           )
+  const editorialOrder = (row: Candidate) =>
+    slot !== 'flash' &&
+    row.article?.edition &&
+    row.time > now - 86400000 &&
+    !row.event &&
+    row.section !== 'rumor'
+      ? row.article.edition.order
+      : undefined
   const priority = (row: Candidate) =>
-    row.time <= now - 86400000 ? 2 : reserve(row, slot, policy.min)
+    row.time <= now - 86400000
+      ? 2
+      : editorialOrder(row) !== undefined
+        ? 0
+        : reserve(row, slot, policy.min)
   const seen = new Set(expandHistory(history))
   const confirmed = new Set([...seen, ...[...articles, ...rows].flatMap(row => row.keys)])
   const unconfirmed = rumors.filter(
@@ -206,6 +212,8 @@ export async function composeBulletin(input: {
     .sort(
       (a, b) =>
         priority(a) - priority(b) ||
+        (editorialOrder(a) ?? Number.MAX_SAFE_INTEGER) -
+          (editorialOrder(b) ?? Number.MAX_SAFE_INTEGER) ||
         b.score - a.score ||
         Number(b.article?.source === 'valve') - Number(a.article?.source === 'valve') ||
         Number(a.section === 'rumor') - Number(b.section === 'rumor') ||
@@ -213,10 +221,12 @@ export async function composeBulletin(input: {
     )
   groupReports(candidates, reports)
   const chosen: Candidate[] = []
+  let hasEdited = false
   const isTitle = (key: string) => key.startsWith('title:') || key.startsWith('rumor:')
   const titles = history.filter(isTitle)
   for (const row of candidates) {
     if (priority(row) > 0 && chosen.length) break
+    if (hasEdited && !row.event && !row.article?.edition) continue
     if (priority(row) === 2) row.text = '【' + siteDayKey(row.time)!.slice(5) + '】' + row.text
     if (
       row.keys.some(
@@ -250,6 +260,7 @@ export async function composeBulletin(input: {
       row.text += '\n' + item.url
     if ([...render([...chosen, row], editionTime, slot)].length > 420) continue
     chosen.push(row)
+    if (editorialOrder(row) !== undefined) hasEdited = true
     for (const key of row.keys) {
       seen.add(key)
       if (isTitle(key)) titles.push(key)

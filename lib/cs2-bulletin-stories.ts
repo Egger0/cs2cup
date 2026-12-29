@@ -6,6 +6,8 @@ export interface Story {
   time: number
   title: string
   source: 'perfect' | 'valve' | 'cito' | 'muse'
+  section?: 'news' | 'transfer' | 'roster' | 'interview' | 'update'
+  edition?: { time: number; order: number }
   credibility?: 'official' | 'reported' | 'rumor'
   summary?: string
   imageUrl?: string
@@ -25,6 +27,7 @@ export interface Candidate {
     | 'news'
     | 'transfer'
     | 'official'
+    | 'update'
     | 'award'
     | 'interview'
     | 'rumor'
@@ -193,12 +196,15 @@ function updateText(item: Story) {
   return concise(title)
 }
 
-export function articleCandidate(item: Story, noon: boolean): Candidate[] {
+export function articleCandidate(item: Story, noon: boolean, edited: boolean): Candidate[] {
   const title = item.title.trim()
   let section: Candidate['section'] = 'news'
   let score = 60
   let text = concise(title)
-  if (isInterview(item)) {
+  if (edited && item.section) {
+    section = item.section
+    score = 80
+  } else if (isInterview(item)) {
     section = 'interview'
     score = 80
     text = interviewText(title)

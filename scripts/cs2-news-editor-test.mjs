@@ -13,11 +13,11 @@ const database = d1Adapter(sqlite)
 const token = crypto.randomUUID()
 const options = { database, group, token, now, links: false }
 const base = 'https://cn.nbtesportsclub.online/api/cs2-news/ingest'
-const post = (path, stories, secret) =>
+const post = (path, stories, secret, scheduledAt) =>
   new Request(base + path, {
     method: 'POST',
     headers: { authorization: 'Bearer ' + secret, 'content-type': 'application/json' },
-    body: JSON.stringify({ stories }),
+    body: JSON.stringify({ stories, scheduledAt }),
   })
 const preview = (stories, slot) =>
   previewIngest(post('/preview?slot=' + slot, stories, token), options)
@@ -139,5 +139,108 @@ assert.doesNotMatch(
   /点击|https/,
 )
 assert.ok(await edition('noon', [{ ...story, title: 'TYLOO新赛季战术解析' }]))
+const lead = {
+  ...story,
+  key: 'muse:lvg',
+  title: 'LVG调整阵容',
+  section: 'roster',
+  url: 'https://www.hltv.org/news/50001/team',
+  summary: '新阵容将在下个赛季亮相。',
+  event: 'lvg-roster',
+  time: now - 3600000,
+}
+const second = {
+  ...story,
+  key: 'muse:tyloo',
+  title: '天禄晋级决赛',
+  section: 'news',
+  url: 'https://www.hltv.org/news/50002/final',
+  summary: '决赛对手将在另一场半决赛结束后确定。',
+  event: 'tyloo-final',
+}
+const third = {
+  ...story,
+  key: 'muse:rules',
+  title: '赛事方公布参赛规则',
+  section: 'news',
+  url: 'https://www.hltv.org/news/50003/rules',
+  summary: '每支参赛队必须保留三名原首发。',
+  event: 'rules',
+  time: now,
+}
+const submit = (stories, at) => handleCs2NewsIngest(post('', stories, token, at), options)
+for (const item of [
+  { section: 'unknown' },
+  { event: undefined },
+  { summary: '' },
+  { credibility: undefined },
+  { title: '点击加群了解赛事规则' },
+]) {
+  assert.equal((await preview([{ ...lead, ...item }], 'noon')).status, 400)
+}
+assert.equal((await submit([lead], undefined)).status, 400)
+assert.equal((await submit([lead], now)).status, 400)
+assert.equal((await submit([lead], now - 5 * 3600000 + 300000)).status, 400)
+assert.equal((await submit([lead, second, story], now + 300000)).status, 400)
+sqlite
+  .prepare('INSERT INTO cs2_bulletin_item(item_key,published_at,payload) VALUES (?,?,?)')
+  .run(
+    'perfect:99',
+    now,
+    JSON.stringify({ key: 'perfect:99', source: 'perfect', title: '其他队伍夺冠', time: now }),
+  )
+const edited = [lead, second, third]
+const draft = await (await preview(edited, 'noon')).json()
+assert.deepEqual(
+  draft.items.map(item => item.status),
+  ['selected', 'selected', 'selected'],
+)
+assert.match(draft.content, /阵容调整[^]*LVG调整阵容[^]*今日要闻[^]*天禄晋级决赛[^]*参赛规则/)
+assert.doesNotMatch(draft.content, /其他队伍/)
+assert.equal((await submit(edited, draft.scheduledAt)).status, 200)
+const current = await readBulletin(database, group, 'noon', draft.scheduledAt, false)
+assert.equal(current.content, draft.content)
+assert.equal(
+  (
+    await readBulletin(
+      database,
+      group,
+      'noon',
+      draft.scheduledAt + 300000,
+      false,
+      draft.scheduledAt,
+    )
+  ).content,
+  draft.content,
+)
+const next = await readBulletin(database, group, 'evening', draft.scheduledAt + 3600000, false)
+assert.match(next.content, /其他队伍夺冠/)
+assert.doesNotMatch(next.content, /LVG|天禄|规则/)
+const revision = await (await preview([third, lead], 'noon')).json()
+assert.match(revision.content, /参赛规则[^]*阵容调整/)
+assert.doesNotMatch(revision.content, /天禄/)
+assert.equal((await submit([third, lead], revision.scheduledAt)).status, 200)
+const revised = await readBulletin(database, group, 'noon', revision.scheduledAt, false)
+assert.equal(revised.content, revision.content)
+assert.ok(await claimBulletin(database, group, 'revised', draft.scheduledAt, 1, revised.keys))
+assert.match(
+  (await readBulletin(database, group, 'noon', draft.scheduledAt, false)).content,
+  /其他队伍夺冠/,
+)
+const midnight = Date.parse('2026-12-30T00:02:00+08:00')
+const evening = await (
+  await previewIngest(post('/preview?slot=evening', [second], token), { ...options, now: midnight })
+).json()
+assert.equal(evening.scheduledAt, midnight - 180000)
+assert.match(evening.content, /12月29日[^]*天禄晋级决赛/)
+const uncertain = {
+  ...speculation,
+  key: 'muse:uncertain',
+  section: 'news',
+  event: 'other-rumor',
+  url: 'https://www.hltv.org/news/50005/rumor',
+}
+assert.match((await (await preview([uncertain], 'noon')).json()).content, /转会传闻（未确认）/)
+assert.doesNotMatch((await (await preview([uncertain], 'evening')).json()).content, /NiKo/)
 sqlite.close()
 console.log('Muse preview, shared history, editorial details and flash eligibility passed')

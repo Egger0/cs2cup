@@ -1,4 +1,5 @@
 import { newsImageUrl } from './cs2-news-images.ts'
+import { bulletinSlot } from './cs2-bulletin.ts'
 import type { Story } from './cs2-bulletin-stories.ts'
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 
@@ -104,7 +105,26 @@ function validateStory(raw: unknown, now: number): { story: Story } | { error: s
   )
     return { error: 'invalid credibility' }
   const imageUrl = newsImageUrl(record.imageUrl)
+  const section = record.section
+  if (section !== undefined) {
+    if (
+      section !== 'news' &&
+      section !== 'transfer' &&
+      section !== 'roster' &&
+      section !== 'interview' &&
+      section !== 'update'
+    )
+      return { error: 'invalid section' }
+    if (!summary || !event || !credibility) return { error: 'missing editorial fields' }
+    if (
+      [...title].length > 40 ||
+      !/\p{Script=Han}/u.test(title) ||
+      /https?:|www\.|@|[<>]|加群|私聊|博彩|下注|充值/i.test(title)
+    )
+      return { error: 'invalid headline' }
+  }
   const story: Story = {
+    ...(section ? { section } : {}),
     ...(imageUrl ? { imageUrl } : {}),
     key,
     time: record.time,
@@ -144,15 +164,23 @@ export function parseIngestPayload(
 }
 
 export async function saveIngestedStories(database: IdentityDatabase, stories: Story[]) {
-  await database.batch(
-    stories.map(item =>
+  const statements = stories.map(item =>
+    database
+      .prepare(
+        'INSERT INTO cs2_bulletin_item(item_key,published_at,payload) VALUES(?,?,?) ON CONFLICT(item_key) DO UPDATE SET payload=excluded.payload,published_at=excluded.published_at',
+      )
+      .bind(item.key, item.time, JSON.stringify(item)),
+  )
+  const edition = stories[0]?.edition
+  if (edition)
+    statements.unshift(
       database
         .prepare(
-          'INSERT INTO cs2_bulletin_item(item_key,published_at,payload) VALUES(?,?,?) ON CONFLICT(item_key) DO UPDATE SET payload=excluded.payload,published_at=excluded.published_at',
+          "DELETE FROM cs2_bulletin_item WHERE item_key LIKE 'muse:%' AND json_extract(payload,'$.edition.time')=?",
         )
-        .bind(item.key, item.time, JSON.stringify(item)),
-    ),
-  )
+        .bind(edition.time),
+    )
+  await database.batch(statements)
   return stories.length
 }
 
@@ -199,6 +227,7 @@ interface IngestOptions {
   database?: IdentityDatabase
   token?: string
   now?: number
+  previewAt?: number
 }
 
 export async function readIngestRequest(request: Request, options: IngestOptions) {
@@ -226,7 +255,24 @@ export async function readIngestRequest(request: Request, options: IngestOptions
       { status: 400, headers: NO_STORE },
     )
   }
-  return { database: options.database, stories: validated.stories, now }
+  const { stories } = validated
+  const scheduledAt = options.previewAt ?? (parsedBody.value as Record<string, unknown>).scheduledAt
+  if (stories.some(story => story.section)) {
+    if (
+      stories.some(story => !story.section) ||
+      typeof scheduledAt !== 'number' ||
+      scheduledAt % 60000 !== 0 ||
+      scheduledAt < now - 600000 ||
+      scheduledAt > now + 86400000 ||
+      !bulletinSlot(scheduledAt)
+    )
+      return Response.json(
+        { error: 'Invalid edition. Use preview scheduledAt and section on every story.' },
+        { status: 400, headers: NO_STORE },
+      )
+    for (const [order, story] of stories.entries()) story.edition = { time: scheduledAt, order }
+  }
+  return { database: options.database, stories, now }
 }
 
 export async function handleCs2NewsIngest(request: Request, options: IngestOptions) {
