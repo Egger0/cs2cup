@@ -228,6 +228,7 @@ interface IngestOptions {
   token?: string
   now?: number
   previewAt?: number
+  flash?: boolean
 }
 
 export async function readIngestRequest(request: Request, options: IngestOptions) {
@@ -256,6 +257,18 @@ export async function readIngestRequest(request: Request, options: IngestOptions
     )
   }
   const { stories } = validated
+  if (options.flash) {
+    if (
+      stories.length !== 1 ||
+      !stories[0]?.section ||
+      'scheduledAt' in (parsedBody.value as object)
+    )
+      return Response.json(
+        { error: 'Expected a single flash story with section and no scheduledAt' },
+        { status: 400, headers: NO_STORE },
+      )
+    return { database: options.database, stories, now }
+  }
   const scheduledAt = options.previewAt ?? (parsedBody.value as Record<string, unknown>).scheduledAt
   if (stories.some(story => story.section)) {
     if (

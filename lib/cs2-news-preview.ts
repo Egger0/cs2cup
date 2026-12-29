@@ -4,6 +4,7 @@ import { expandHistory } from './cs2-news-events.ts'
 import { readIngestRequest } from './cs2-news-ingest.ts'
 import { loadBulletin } from './qq-bulletin.ts'
 import { shanghaiDate } from './qq-automation.ts'
+import { previewFlash } from './cs2-news-flash.ts'
 
 export async function previewIngest(
   request: Request,
@@ -11,6 +12,7 @@ export async function previewIngest(
 ) {
   const headers = { 'Cache-Control': 'no-store' }
   const slot = new URL(request.url).searchParams.get('slot')
+  if (slot === 'flash') return previewFlash(request, options)
   const received = options.now ?? Date.now()
   const earliest = received - 600000
   const validSlot = slot === 'morning' || slot === 'noon' || slot === 'evening'

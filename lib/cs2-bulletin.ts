@@ -1,4 +1,4 @@
-import { canAlert, groupReports, supportingDetails, urgent } from './cs2-news-editor.ts'
+import { groupReports, supportingDetails, urgent } from './cs2-news-editor.ts'
 import { expandHistory } from './cs2-news-events.ts'
 import { formatSiteTime, siteDayKey } from './datetime.ts'
 import type { ProFixture } from './pro-fixtures.ts'
@@ -41,7 +41,7 @@ export function bulletinSlot(time: number): Slot | null {
   }
 }
 
-function similar(a: string, b: string) {
+export function similar(a: string, b: string) {
   if (a === b) return true
   if (a.slice(0, 6) !== b.slice(0, 6)) return false
   const grams = (s: string) => new Set([...s.slice(6, -1)].map((_, i) => s.slice(6 + i, 8 + i)))
@@ -141,8 +141,7 @@ export async function composeBulletin(input: {
   const policy = slots[slot]
   const editionTime = input.editionTime ?? now
   const stories = input.stories.filter(
-    item =>
-      !item.edition || item.edition.time === editionTime || (slot === 'flash' && canAlert(item)),
+    item => !item.edition || (slot !== 'flash' && item.edition.time === editionTime),
   )
   const recent = stories.filter(
     item => item.time > now - 86400000 && item.time <= now && relevant(item),

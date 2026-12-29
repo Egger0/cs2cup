@@ -242,5 +242,48 @@ const uncertain = {
 }
 assert.match((await (await preview([uncertain], 'noon')).json()).content, /转会传闻（未确认）/)
 assert.doesNotMatch((await (await preview([uncertain], 'evening')).json()).content, /NiKo/)
+const { storyKeys } = await import('../lib/cs2-bulletin-stories.ts')
+const { expandHistory } = await import('../lib/cs2-news-events.ts')
+const { fixtureCandidates } = await import('../lib/cs2-bulletin-fixtures.ts')
+const tagged = { ...story, source: 'muse', event: 'result:123' }
+assert.ok(storyKeys(tagged).includes('result:123'))
+assert.ok(expandHistory(['event:result:123']).includes('result:123'))
+for (const event of ['preview:123', 'live:123', 'result:123:mvp', 'result:1234'])
+  assert.ok(!storyKeys({ ...tagged, event }).includes('result:123'))
+const rematches = [122, 123].map(external_id => ({
+  external_id,
+  league: 'VOID',
+  series: 'Masters',
+  tournament: 'Upper bracket final',
+  scheduled_at: new Date(now - 7200000).toISOString(),
+  teams: [{ name: '5star' }, { name: 'Lynn Vision' }],
+  score: [2, 0],
+  status: 'finished',
+  finishedAt: now - 120000,
+}))
+const { rows } = fixtureCandidates(rematches, [tagged], now, 'evening', now)
+assert.deepEqual(
+  rows.map(row => row.keys.includes(tagged.key)),
+  [false, true],
+)
+assert.equal(await edition('evening', [tagged], ['result:123']), null)
+const negotiation = await edition('noon', [
+  { ...official, title: 'NiKo接洽Falcons，双方商谈转会', credibility: 'reported' },
+])
+assert.match(negotiation.content, /未确认/)
+assert.ok(await edition('evening', [official], negotiation.keys))
+const signed = await edition('evening', [
+  { ...official, title: 'Falcons官宣签约NiKo，接替主狙位置' },
+])
+assert.ok(signed.keys.includes('signed:falcons:niko'))
+const moved = { ...official, key: 'muse:moved', event: 'move:NiKo:G2:Falcons', url: story.url }
+assert.ok(
+  storyKeys({ ...moved, source: 'muse', title: '官宣新阵容' }).includes('signed:falcons:niko'),
+)
+assert.equal(
+  await edition('evening', [{ ...moved, title: 'NiKo正式加盟Falcons' }], signed.keys),
+  null,
+)
+assert.ok(!expandHistory(['unconfirmed:move:niko:g2:falcons']).includes('signed:falcons:niko'))
 sqlite.close()
 console.log('Muse preview, shared history, editorial details and flash eligibility passed')

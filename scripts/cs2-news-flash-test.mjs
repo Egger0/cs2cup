@@ -23,9 +23,9 @@ const clear = () =>
   sqlite.exec(
     'DELETE FROM cs2_bulletin_item;DELETE FROM cs2_official_news;DELETE FROM qq_bot_delivery_log',
   )
-assert.equal(flashAttempt(now, group), null)
-assert.equal(flashAttempt(now + 15 * 60000, group), null)
-assert.equal(flashAttempt(now + 10 * hour, group), null)
+for (const t of [now, now + 71000, now + 15 * 60000, now + 10 * hour]) {
+  assert.equal(flashAttempt(t, group).time, t)
+}
 assert.equal(flashAttempt(now + hour, group).slot, 'flash')
 for (const delay of [0, 5, 10])
   await dispatchBulletin(db, null, group, bulletinAttempt(now + delay * 60000, group), false)

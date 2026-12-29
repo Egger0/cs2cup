@@ -1,3 +1,30 @@
+export const canonicalTeams = (value: string) =>
+  value
+    .replaceAll('natusvincere', 'navi')
+    .replaceAll('g2esports', 'g2')
+    .replaceAll('小蜜蜂', 'vitality')
+    .replace(/lynnvision(?:gaming)?/g, 'lvg')
+
+export function resultId(event: string | undefined) {
+  if (!event || !/^result:[1-9]\d{0,15}$/i.test(event)) return
+  const id = Number(event.slice(7))
+  if (Number.isSafeInteger(id)) return id
+  return undefined
+}
+
+export function eventAliases(event: string) {
+  const id = resultId(event)
+  if (id) return ['result:' + id]
+  const move = /^move:([a-z0-9]+):([a-z0-9]*):([a-z0-9]*)$/.exec(event)
+  if (!move || (!move[2] && !move[3])) return []
+  const player = move[1]!
+  const from = canonicalTeams(move[2]!)
+  const to = canonicalTeams(move[3]!)
+  const keys = [event, 'move:' + player + ':' + from + ':' + to]
+  if (to) keys.push('signed:' + to + ':' + player)
+  return keys
+}
+
 export function eventKeys(title: string) {
   const keys: string[] = []
   const series = /major|iem|blast/.exec(title)?.[0]
@@ -20,6 +47,11 @@ export function eventKeys(title: string) {
       title,
     )
   if (invitation) keys.push('invite:' + invitation[1] + invitation[2])
+  return [...keys, ...signingKeys(title)]
+}
+
+export function signingKeys(title: string) {
+  const keys: string[] = []
   const transfer =
     /(?:^|官宣|宣布)([a-z0-9]{2,22})(?:官宣|宣布|正式)?(?:签约|引入|引进)([a-z0-9]{2,22})$/.exec(
       title,
@@ -33,9 +65,16 @@ export function eventKeys(title: string) {
 }
 
 export function expandHistory(history: string[]) {
-  return history.flatMap(key =>
-    key.startsWith('title:') ? [key, ...eventKeys(key.slice(6))] : [key],
-  )
+  return history.flatMap(key => {
+    if (key.startsWith('title:')) {
+      const title = canonicalTeams(key.slice(6))
+      return [key, 'title:' + title, ...eventKeys(title)]
+    }
+    if (key.startsWith('event:') || key.startsWith('move:'))
+      return [key, ...eventAliases(key.replace(/^event:/, ''))]
+    if (key.startsWith('champion:') || key.startsWith('signed:')) return [key, canonicalTeams(key)]
+    return [key]
+  })
 }
 
 export function articleId(value: string | undefined) {
@@ -61,5 +100,7 @@ export function articleId(value: string | undefined) {
   }
   if (hostname === 'www.esportslord.com' && /^\/cs2\/news\/[a-z0-9-]+\/?$/.test(pathName))
     return 'esportslord:' + pathName.replace(/\/$/, '')
+  if (pathName.length > 1 && /\/[a-z0-9_-]{5,}\/?$/i.test(pathName))
+    return 'article:' + hostname.replace(/^www\./, '') + pathName.replace(/\/$/, '')
   return undefined
 }

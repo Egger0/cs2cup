@@ -1,4 +1,10 @@
-import { eventKeys, articleId } from './cs2-news-events.ts'
+import {
+  eventKeys,
+  articleId,
+  canonicalTeams,
+  eventAliases,
+  signingKeys,
+} from './cs2-news-events.ts'
 import type { ProFixture } from './pro-fixtures.ts'
 
 export interface Story {
@@ -40,13 +46,12 @@ export interface Candidate {
 }
 
 export const normalized = (s: string) =>
-  s
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]/gu, '')
-    .replaceAll('natusvincere', 'navi')
-    .replaceAll('g2esports', 'g2')
-    .replaceAll('小蜜蜂', 'vitality')
+  canonicalTeams(
+    s
+      .normalize('NFKC')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]/gu, ''),
+  )
 
 export function concise(value: string) {
   const text = value
@@ -70,7 +75,7 @@ const rumor = /或将|有望|有可能|疑似|可能成为|传出|有意签约|�
 const rosterRumor =
   /可能|据悉|消息人士|有意引进|正在接触|接近签约|接近加盟|或(?=加盟|签约|离队|加入|转会|调整阵容)|曝出|传言/
 const lineup = /阵容|首发|替补|变阵|换人|下放|试训|租借|续约|解约|引援|更换指挥|更换教练/
-const move = /离队|签约|加盟|转会|引入|引进|加入|离开|接触|招募|复出/
+const move = /离队|签约|加盟|转会|引入|引进|加入|离开|接触|接洽|招募|复出/
 
 function rosterTopic(item: Story) {
   return (
@@ -91,6 +96,10 @@ export function isRumor(item: Story) {
     item.credibility === 'rumor' ||
     rumor.test(text) ||
     /尚未确认|未获证实|未经证实|未官宣|未证实/.test(text) ||
+    (item.credibility === 'reported' &&
+      rosterTopic(item) &&
+      /接洽|(?:商谈|洽谈)(?:签约|转会|加盟)|转会谈判中/.test(item.title) &&
+      !/官宣|正式(?:签约|加盟|加入)|已(?:签约|加盟|加入)/.test(item.title)) ||
     (rosterTopic(item) && rosterRumor.test(text))
   )
 }
@@ -170,14 +179,15 @@ export function storyKeys(item: Story) {
   if (item.source !== 'valve') {
     const title = normalized(item.title)
     keys.push('title:' + title, ...eventKeys(title))
+    const lead = item.title.split(/[，,。；;！!]/, 1)[0]!
+    if (lead !== item.title && !/否认|辟谣|不实|未确认|告吹|取消/.test(item.title))
+      keys.push(...signingKeys(normalized(lead)))
   }
   const id = articleId(item.url)
   if (id) keys.push(id)
   if (item.event) {
-    if (item.source === 'muse') {
-      keys.push('event:' + item.event.toLowerCase())
-      if (/^move:[a-z0-9]+:[a-z0-9]*:[a-z0-9]*$/.test(item.event)) keys.push(item.event)
-    } else keys.push(item.event)
+    const event = item.event.toLowerCase()
+    keys.push(item.source === 'muse' ? 'event:' + event : item.event, ...eventAliases(event))
   }
   return [...new Set(keys)]
 }
