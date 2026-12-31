@@ -56,7 +56,7 @@ try {
         requestId: `req_crowd_storm_${String(idx).padStart(3, '0')}`,
         now: activeTime + idx,
         config,
-        randomInt: () => (idx < 4 ? 0 : idx < 8 ? 75 : idx < 19 ? 150 : idx < 32 ? 400 : 500),
+        randomInt: () => (idx < 4 ? 0 : idx < 8 ? 400 : idx < 19 ? 800 : idx < 32 ? 1050 : 1150),
       }),
     ),
   )
@@ -107,7 +107,7 @@ try {
         userId: spamUser,
         requestId: `req_same_user_${String(idx).padStart(3, '0')}`,
         now: activeTime + 500 + idx,
-        randomInt: () => 500,
+        randomInt: () => 1150,
         config,
       }),
     ),
@@ -134,7 +134,7 @@ try {
         userId: idempotentUser,
         requestId: 'req_double_click_same_id',
         now: activeTime + 900 + idx,
-        randomInt: () => 2300,
+        randomInt: () => 2950,
         config,
       }),
     ),
@@ -165,7 +165,7 @@ try {
   )
   const raceUser = seedAccount(primary, 101, '限量奖并发测试')
   const race = await Promise.all(
-    [500, 501, 502].map((roll, i) =>
+    [1150, 1151, 1152].map((roll, i) =>
       executeNewyear2027Draw(adapters[i], {
         userId: raceUser,
         requestId: 'concurrent_limited_' + i,
