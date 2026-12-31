@@ -17,6 +17,7 @@ export interface Story {
   credibility?: 'official' | 'reported' | 'rumor'
   summary?: string
   imageUrl?: string
+  imageKey?: string
   url?: string
   event?: string
 }

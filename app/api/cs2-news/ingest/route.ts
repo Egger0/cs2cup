@@ -7,6 +7,7 @@ export async function POST(request: Request) {
   const environment = cloudflareEnvironment()
   return handleCs2NewsIngest(request, {
     database: environment.CS2CUP_DB,
+    media: environment.CS2CUP_MEDIA,
     token: environment.CS2_NEWS_INGEST_TOKEN,
   })
 }

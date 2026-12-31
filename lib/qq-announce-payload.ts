@@ -74,7 +74,7 @@ function parseImageUrl(value: unknown): { ok: true; value: string | undefined } 
   }
 }
 
-function parseInlineImage(
+export function parseInlineImage(
   base64Value: unknown,
   contentTypeValue: unknown,
 ):
@@ -110,6 +110,41 @@ function parseInlineImage(
     }
   }
   return { ok: true, bytes, contentType: detectedType }
+}
+
+export async function readBoundedJson(
+  request: Request,
+  maxBytes: number,
+): Promise<{ ok: true; value: unknown } | { ok: false; status: 400 | 413 }> {
+  const contentLength = request.headers.get('content-length')
+  if (contentLength !== null && (!/^\d+$/.test(contentLength) || Number(contentLength) > maxBytes))
+    return { ok: false, status: 413 }
+  const reader = request.body?.getReader()
+  if (!reader) return { ok: false, status: 400 }
+  const chunks: Uint8Array[] = []
+  let total = 0
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => undefined)
+      return { ok: false, status: 413 }
+    }
+    chunks.push(value)
+  }
+  if (!total) return { ok: false, status: 400 }
+  const merged = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    merged.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  try {
+    return { ok: true, value: JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(merged)) }
+  } catch {
+    return { ok: false, status: 400 }
+  }
 }
 
 export function parseAnnouncePayload(input: unknown): ValidAnnouncePayload | { error: string } {

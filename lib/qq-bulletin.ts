@@ -1,4 +1,8 @@
-import { bulletinImage } from './cs2-news-images.ts'
+import {
+  bulletinImage,
+  type BulletinMediaBucket,
+  type InlineBulletinImage,
+} from './cs2-news-images.ts'
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import type { QqGroupDelivery } from './qq-delivery.ts'
 import { shanghaiDate } from './qq-automation.ts'
@@ -193,9 +197,10 @@ export async function dispatchBulletin(
   group: string,
   scheduled: NonNullable<ReturnType<typeof bulletinAttempt>>,
   links: boolean,
+  media?: BulletinMediaBucket,
 ) {
   const brief = await claimEdition(database, group, scheduled, links)
-  if (brief) await deliverClaimedBulletin(database, delivery, group, scheduled, brief)
+  if (brief) await deliverClaimedBulletin(database, delivery, group, scheduled, brief, { media })
 }
 
 export async function deliverClaimedBulletin(
@@ -204,15 +209,22 @@ export async function deliverClaimedBulletin(
   group: string,
   scheduled: Scheduled,
   brief: { content: string; sources: readonly Story[] },
+  extras?: {
+    media?: BulletinMediaBucket
+    inlineImages?: ReadonlyMap<string, InlineBulletinImage>
+  },
 ) {
   const { key, slot, attempt } = scheduled
   let receipt
   let mode = 'text'
   try {
-    const image = await bulletinImage(brief.sources)
+    const image = await bulletinImage(brief.sources, extras)
     if (image) {
       try {
-        receipt = await delivery.sendGroupMessageWithImage(group, brief.content, image)
+        receipt =
+          image.kind === 'bytes'
+            ? await delivery.sendGroupMessageWithImageBytes(group, brief.content, image.bytes)
+            : await delivery.sendGroupMessageWithImage(group, brief.content, image.url)
         mode = 'image'
       } catch (error) {
         if (
@@ -222,6 +234,15 @@ export async function deliverClaimedBulletin(
           )
         )
           throw error
+        console.warn(
+          '[cs2-news] bulletin image delivery failed; falling back to text',
+          JSON.stringify({
+            slot,
+            storyKey: image.storyKey,
+            source: image.kind === 'bytes' ? image.source : 'url',
+            reason: error.message.slice(0, 160),
+          }),
+        )
         receipt = await delivery.sendGroupMessage(group, brief.content)
       }
     } else receipt = await delivery.sendGroupMessage(group, brief.content)

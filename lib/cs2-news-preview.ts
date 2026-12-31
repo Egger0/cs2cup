@@ -58,7 +58,14 @@ export async function previewIngest(
         : keys.some(key => edition?.keys.includes(key))
           ? 'merged'
           : 'not_selected'
-    return { key: item.key, status, rumor, imageAccepted: Boolean(item.imageUrl) }
+    const imageSource = input.inlineImages.has(item.key) ? 'bytes' : item.imageUrl ? 'url' : null
+    return {
+      key: item.key,
+      status,
+      rumor,
+      imageAccepted: Boolean(imageSource),
+      imageSource,
+    }
   })
   return Response.json(
     { saved: 0, slot, scheduledAt, items, content: edition?.content ?? null },

@@ -77,6 +77,7 @@
     "test:cs2-muse-flash": "node --experimental-strip-types scripts/cs2-muse-flash-test.mjs",
     "test:cs2-news": "node --experimental-strip-types scripts/cs2-news-test.mjs",
     "test:cs2-news-ingest": "node --experimental-strip-types scripts/cs2-news-ingest-test.mjs",
+    "test:cs2-news-images": "node --experimental-strip-types scripts/cs2-news-images-test.mjs",
     "test:qq-announce": "node --experimental-strip-types scripts/qq-announce-test.mjs",
     "test:pro-fixtures": "node --experimental-strip-types scripts/pro-fixtures-test.mjs",
     "test:pro-stardust": "node --conditions=react-server --experimental-strip-types scripts/pro-stardust-test.mjs",

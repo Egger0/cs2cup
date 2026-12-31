@@ -16,7 +16,10 @@ import { formatSiteTime } from './datetime.ts'
 import { claimBulletin, deliverClaimedBulletin, flashAttempt, loadBulletin } from './qq-bulletin.ts'
 import type { QqGroupDelivery } from './qq-delivery.ts'
 
-type Options = Pick<Parameters<typeof readIngestRequest>[1], 'database' | 'token' | 'now'> & {
+type Options = Pick<
+  Parameters<typeof readIngestRequest>[1],
+  'database' | 'media' | 'token' | 'now'
+> & {
   group?: string
 }
 type Data = Awaited<ReturnType<typeof loadBulletin>>
@@ -114,19 +117,21 @@ async function prepare(request: Request, options: Options) {
   if (input instanceof Response) return input
   const group = options.group?.trim()
   if (!group) return new Response(null, { status: 503, headers })
-  const { database, now, stories } = input
+  const { database, now, stories, inlineImages } = input
   const item = stories[0]!
   const data = await loadBulletin(database, group, 'flash', now)
   const decision = evaluate(item, data)
+  const imageSource = inlineImages.has(item.key) ? 'bytes' : item.imageUrl ? 'url' : null
   const info = {
     slot: 'flash',
     saved: 0,
     key: item.key,
-    imageAccepted: Boolean(item.imageUrl),
+    imageAccepted: Boolean(imageSource),
+    imageSource,
     status: decision.status,
   }
   if (decision.status !== 'ready') return Response.json(info, { headers })
-  return { database, group, now, info, decision }
+  return { database, group, now, info, decision, inlineImages }
 }
 
 export async function previewFlash(request: Request, options: Options) {
@@ -156,8 +161,18 @@ export async function submitFlash(
   }
   const result = await claimFlash(request, options)
   if (result instanceof Response) return result
-  const { database, group, scheduled, info, decision } = result
-  const mode = await deliverClaimedBulletin(database, options.delivery, group, scheduled, decision)
+  const { database, group, scheduled, info, decision, inlineImages } = result
+  const mode = await deliverClaimedBulletin(
+    database,
+    options.delivery,
+    group,
+    scheduled,
+    decision,
+    {
+      media: options.media,
+      inlineImages,
+    },
+  )
   if (!mode) return Response.json({ ...info, status: 'unconfirmed' }, { status: 502, headers })
   return Response.json({ slot: info.slot, key: info.key, status: 'sent', mode }, { headers })
 }

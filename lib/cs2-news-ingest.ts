@@ -1,9 +1,19 @@
-import { newsImageUrl } from './cs2-news-images.ts'
+import {
+  newsImageUrl,
+  storeBulletinImage,
+  type BulletinMediaBucket,
+  type InlineBulletinImage,
+} from './cs2-news-images.ts'
 import { bulletinSlot } from './cs2-bulletin.ts'
 import type { Story } from './cs2-bulletin-stories.ts'
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
+import {
+  MAX_ANNOUNCE_BODY_BYTES,
+  parseInlineImage,
+  readBoundedJson,
+} from './qq-announce-payload.ts'
 
-const MAX_BODY_BYTES = 128 * 1024
+const MAX_BODY_BYTES = MAX_ANNOUNCE_BODY_BYTES
 const MAX_STORIES = 20
 const MAX_KEY_LENGTH = 120
 const MAX_TITLE_LENGTH = 120
@@ -14,6 +24,8 @@ const MAX_AGE_MS = 48 * 3600 * 1000
 const MAX_FUTURE_SKEW_MS = 5 * 60 * 1000
 const KEY_PREFIX = 'muse:'
 const NO_STORE = { 'Cache-Control': 'no-store' }
+const CREDIBILITIES = new Set(['official', 'reported', 'rumor'])
+const SECTIONS = new Set(['news', 'transfer', 'roster', 'interview', 'update'])
 
 async function sha256(value: string) {
   return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)))
@@ -51,7 +63,10 @@ function normalizeText(value: string) {
   return value.replace(/\s+/g, ' ').trim()
 }
 
-function validateStory(raw: unknown, now: number): { story: Story } | { error: string } {
+function validateStory(
+  raw: unknown,
+  now: number,
+): { story: Story; inlineImage?: InlineBulletinImage } | { error: string } {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return { error: 'story must be an object' }
   }
@@ -99,22 +114,22 @@ function validateStory(raw: unknown, now: number): { story: Story } | { error: s
   const credibility = record.credibility
   if (
     credibility !== undefined &&
-    credibility !== 'official' &&
-    credibility !== 'reported' &&
-    credibility !== 'rumor'
+    (typeof credibility !== 'string' || !CREDIBILITIES.has(credibility))
   )
     return { error: 'invalid credibility' }
-  const imageUrl = newsImageUrl(record.imageUrl)
+  const hasImageUrlField =
+    record.imageUrl !== undefined &&
+    record.imageUrl !== null &&
+    String(record.imageUrl).trim() !== ''
+  const inlineImage = parseInlineImage(record.imageBase64, record.imageContentType)
+  if (!inlineImage.ok) return { error: inlineImage.error }
+  if (hasImageUrlField && inlineImage.bytes) {
+    return { error: 'cannot provide both imageUrl and imageBase64' }
+  }
+  const imageUrl = inlineImage.bytes ? undefined : newsImageUrl(record.imageUrl)
   const section = record.section
   if (section !== undefined) {
-    if (
-      section !== 'news' &&
-      section !== 'transfer' &&
-      section !== 'roster' &&
-      section !== 'interview' &&
-      section !== 'update'
-    )
-      return { error: 'invalid section' }
+    if (typeof section !== 'string' || !SECTIONS.has(section)) return { error: 'invalid section' }
     if (!summary || !event || !credibility) return { error: 'missing editorial fields' }
     if (
       [...title].length > 40 ||
@@ -124,24 +139,28 @@ function validateStory(raw: unknown, now: number): { story: Story } | { error: s
       return { error: 'invalid headline' }
   }
   const story: Story = {
-    ...(section ? { section } : {}),
+    ...(section ? { section: section as Story['section'] } : {}),
     ...(imageUrl ? { imageUrl } : {}),
     key,
     time: record.time,
     title,
     source: 'muse',
-    ...(credibility ? { credibility } : {}),
+    ...(credibility ? { credibility: credibility as Story['credibility'] } : {}),
     url,
     ...(summary ? { summary } : {}),
     ...(event ? { event } : {}),
   }
-  return { story }
+  return inlineImage.bytes && inlineImage.contentType
+    ? { story, inlineImage: { bytes: inlineImage.bytes, contentType: inlineImage.contentType } }
+    : { story }
 }
 
 export function parseIngestPayload(
   input: unknown,
   now: number,
-): { stories: Story[] } | { error: string; index?: number } {
+):
+  | { stories: Story[]; inlineImages: Map<string, InlineBulletinImage> }
+  | { error: string; index?: number } {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     return { error: 'Invalid JSON body' }
   }
@@ -150,6 +169,7 @@ export function parseIngestPayload(
     return { error: 'stories must contain between 1 and 20 items' }
   }
   const stories: Story[] = []
+  const inlineImages = new Map<string, InlineBulletinImage>()
   const keys = new Set<string>()
   for (let index = 0; index < rawStories.length; index++) {
     const result = validateStory(rawStories[index], now)
@@ -159,8 +179,9 @@ export function parseIngestPayload(
     if (keys.has(result.story.key)) return { error: 'Duplicate story key', index }
     keys.add(result.story.key)
     stories.push(result.story)
+    if (result.inlineImage) inlineImages.set(result.story.key, result.inlineImage)
   }
-  return { stories }
+  return { stories, inlineImages }
 }
 
 export async function saveIngestedStories(database: IdentityDatabase, stories: Story[]) {
@@ -184,47 +205,9 @@ export async function saveIngestedStories(database: IdentityDatabase, stories: S
   return stories.length
 }
 
-async function readBoundedJson(
-  request: Request,
-): Promise<{ ok: true; value: unknown } | { ok: false; status: 400 | 413 }> {
-  const contentLength = request.headers.get('content-length')
-  if (
-    contentLength !== null &&
-    (!/^\d+$/.test(contentLength) || Number(contentLength) > MAX_BODY_BYTES)
-  ) {
-    return { ok: false, status: 413 }
-  }
-  const reader = request.body?.getReader()
-  if (!reader) return { ok: false, status: 400 }
-  const chunks: Uint8Array[] = []
-  let total = 0
-  while (true) {
-    const { done, value } = await reader.read()
-    if (done) break
-    total += value.byteLength
-    if (total > MAX_BODY_BYTES) {
-      await reader.cancel().catch(() => undefined)
-      return { ok: false, status: 413 }
-    }
-    chunks.push(value)
-  }
-  if (!total) return { ok: false, status: 400 }
-  const merged = new Uint8Array(total)
-  let offset = 0
-  for (const chunk of chunks) {
-    merged.set(chunk, offset)
-    offset += chunk.byteLength
-  }
-  try {
-    const text = new TextDecoder('utf-8', { fatal: true }).decode(merged)
-    return { ok: true, value: JSON.parse(text) }
-  } catch {
-    return { ok: false, status: 400 }
-  }
-}
-
 interface IngestOptions {
   database?: IdentityDatabase
+  media?: BulletinMediaBucket
   token?: string
   now?: number
   previewAt?: number
@@ -239,7 +222,7 @@ export async function readIngestRequest(request: Request, options: IngestOptions
   if (!(await validIngestAuthorization(request.headers.get('authorization'), expectedToken))) {
     return new Response(null, { status: 401, headers: NO_STORE })
   }
-  const parsedBody = await readBoundedJson(request)
+  const parsedBody = await readBoundedJson(request, MAX_BODY_BYTES)
   if (!parsedBody.ok) {
     if (parsedBody.status === 413) {
       return Response.json({ error: 'Payload too large' }, { status: 413, headers: NO_STORE })
@@ -256,7 +239,7 @@ export async function readIngestRequest(request: Request, options: IngestOptions
       { status: 400, headers: NO_STORE },
     )
   }
-  const { stories } = validated
+  const { stories, inlineImages } = validated
   if (options.flash) {
     if (
       stories.length !== 1 ||
@@ -267,7 +250,7 @@ export async function readIngestRequest(request: Request, options: IngestOptions
         { error: 'Expected a single flash story with section and no scheduledAt' },
         { status: 400, headers: NO_STORE },
       )
-    return { database: options.database, stories, now }
+    return { database: options.database, stories, inlineImages, now }
   }
   const scheduledAt = options.previewAt ?? (parsedBody.value as Record<string, unknown>).scheduledAt
   if (stories.some(story => story.section)) {
@@ -285,12 +268,19 @@ export async function readIngestRequest(request: Request, options: IngestOptions
       )
     for (const [order, story] of stories.entries()) story.edition = { time: scheduledAt, order }
   }
-  return { database: options.database, stories, now }
+  return { database: options.database, stories, inlineImages, now }
 }
 
 export async function handleCs2NewsIngest(request: Request, options: IngestOptions) {
   const input = await readIngestRequest(request, options)
   if (input instanceof Response) return input
+  if (input.inlineImages.size > 0) {
+    if (!options.media) return new Response(null, { status: 503, headers: NO_STORE })
+    for (const story of input.stories) {
+      const inline = input.inlineImages.get(story.key)
+      if (inline) story.imageKey = await storeBulletinImage(options.media, inline)
+    }
+  }
   const saved = await saveIngestedStories(input.database, input.stories)
   return Response.json({ saved }, { headers: NO_STORE })
 }

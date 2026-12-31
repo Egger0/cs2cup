@@ -11,6 +11,7 @@ import { syncPandaStardust, type PandaStardustUpdate } from './lib/pro-stardust-
 import { syncPinnacleStardust } from './lib/pro-stardust-pinnacle'
 import { validFixtureSignature } from './lib/pro-fixtures'
 import { syncProFixtures, type ProFixtureLogoBucket } from './lib/pro-fixture-sync'
+import type { BulletinMediaBucket } from './lib/cs2-news-images'
 import { bulletinAttempt, dispatchBulletin } from './lib/qq-bulletin'
 import { collectCs2News } from './lib/cs2-news-schedule'
 import { edgeCached } from './lib/edge-cache'
@@ -23,7 +24,7 @@ interface WorkerExecutionContext {
 interface WorkerEnvironment {
   NEXT_PUBLIC_SITE_URL?: string
   CS2CUP_DB?: QqAutomationDatabase & IdentityDatabase
-  CS2CUP_MEDIA?: ProFixtureLogoBucket
+  CS2CUP_MEDIA?: ProFixtureLogoBucket & BulletinMediaBucket
   PANDASCORE_TOKEN?: string
   CITO_API_KEY?: string
   CS2_NEWS_INGEST_TOKEN?: string
@@ -186,6 +187,7 @@ const worker = {
             groupOpenId,
             scheduled,
             environment.QQ_PERFECT_WORLD_LINKS === '1',
+            environment.CS2CUP_MEDIA,
           ),
         )
       } else if (scheduled) {
