@@ -1,5 +1,5 @@
 import type { Newyear2027PrizeView, Newyear2027Tier } from '@/lib/newyear-2027/types'
-import { NEWYEAR_ASSETS, TIER_META } from './assets'
+import { NEWYEAR_ASSETS, OPEN_SEQUENCE_TIMING, TIER_META } from './assets'
 
 export interface ReelCardItem {
   key: string
@@ -17,23 +17,21 @@ export interface ReelPlan {
   winIndex: number
   landingRatio: number
   spinDurationMs: number
-  unlockDurationMs: number
+  openingDurationMs: number
 }
 
-const TOTAL_CARDS = 76
-const WIN_INDEX = 62
-const UNLOCK_DURATION_MS = 850
-const SPIN_DURATION_MIN_MS = 5900
-const SPIN_DURATION_MAX_MS = 6400
+const TOTAL_CARDS = 46
+const WIN_INDEX = 34
+const START_POINTER_CARD = 3.5
+const SPIN_DURATION_MIN_MS = 5800
+const SPIN_DURATION_MAX_MS = 6100
 
-const ACCEL_END = 0.08
-const CRUISE_END = 0.16
-const DECEL_RATE = 5.4
-const EXP_TAIL = Math.exp(-DECEL_RATE * (1 - CRUISE_END))
+const ACCEL_END = 0.025
+const DECEL_SPAN = 1 - ACCEL_END
+const DECEL_POWER = 1.65
 const ACCEL_AREA = (ACCEL_END * 2) / Math.PI
-const CRUISE_AREA = CRUISE_END - ACCEL_END
-const DECEL_AREA = ((1 - EXP_TAIL) / DECEL_RATE - EXP_TAIL * (1 - CRUISE_END)) / (1 - EXP_TAIL)
-const TOTAL_AREA = ACCEL_AREA + CRUISE_AREA + DECEL_AREA
+const DECEL_AREA = DECEL_SPAN / (DECEL_POWER + 1)
+const TOTAL_AREA = ACCEL_AREA + DECEL_AREA
 
 export function reelDisplacementProgress(elapsedMs: number, totalMs: number): number {
   if (totalMs <= 0 || elapsedMs >= totalMs) return 1
@@ -45,23 +43,17 @@ export function reelDisplacementProgress(elapsedMs: number, totalMs: number): nu
     return area / TOTAL_AREA
   }
 
-  if (u < CRUISE_END) {
-    const area = ACCEL_AREA + (u - ACCEL_END)
-    return area / TOTAL_AREA
-  }
-
-  const dt = u - CRUISE_END
-  const decelArea = ((1 - Math.exp(-DECEL_RATE * dt)) / DECEL_RATE - EXP_TAIL * dt) / (1 - EXP_TAIL)
-  return Math.min(1, (ACCEL_AREA + CRUISE_AREA + decelArea) / TOTAL_AREA)
+  const remainingFraction = Math.max(0, 1 - (u - ACCEL_END) / DECEL_SPAN)
+  const decelArea = DECEL_AREA * (1 - Math.pow(remainingFraction, DECEL_POWER + 1))
+  return Math.min(1, (ACCEL_AREA + decelArea) / TOTAL_AREA)
 }
 
 export function reelNormalizedSpeed(elapsedMs: number, totalMs: number): number {
   if (totalMs <= 0 || elapsedMs <= 0 || elapsedMs >= totalMs) return 0
   const u = elapsedMs / totalMs
   if (u < ACCEL_END) return Math.sin((u / ACCEL_END) * (Math.PI / 2))
-  if (u < CRUISE_END) return 1
-  const dt = u - CRUISE_END
-  return Math.max(0, (Math.exp(-DECEL_RATE * dt) - EXP_TAIL) / (1 - EXP_TAIL))
+  const remainingFraction = Math.max(0, 1 - (u - ACCEL_END) / DECEL_SPAN)
+  return Math.pow(remainingFraction, DECEL_POWER)
 }
 
 function randomUnit(): number {
@@ -160,7 +152,7 @@ export function buildReelPlan(
     winIndex: WIN_INDEX,
     landingRatio: pickLandingRatio(),
     spinDurationMs,
-    unlockDurationMs: UNLOCK_DURATION_MS,
+    openingDurationMs: OPEN_SEQUENCE_TIMING.spinStartDelayMs,
   }
 }
 
@@ -173,9 +165,9 @@ export function computeReelOffsets(
 ): { startOffsetPx: number; targetOffsetPx: number; stepPx: number } {
   const stepPx = cardWidth + cardGap
   const centerX = viewportWidth / 2
-  const startOffsetPx = Math.max(0, stepPx * 2.5 - centerX)
+  const startOffsetPx = Math.max(0, stepPx * START_POINTER_CARD - centerX)
   const winnerCardLeft = winIndex * stepPx
   const targetPointerPosition = winnerCardLeft + cardWidth * landingRatio
-  const targetOffsetPx = Math.max(startOffsetPx + stepPx * 20, targetPointerPosition - centerX)
+  const targetOffsetPx = Math.max(startOffsetPx + stepPx * 24, targetPointerPosition - centerX)
   return { startOffsetPx, targetOffsetPx, stepPx }
 }

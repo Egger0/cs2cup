@@ -1,0 +1,171 @@
+.stageWrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 256px;
+  padding: 2px 0 8px;
+  transition:
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stageWrap[data-mode='backdrop'] {
+  opacity: 0.44;
+  filter: blur(6px) brightness(0.58);
+  transform: scale(1.07) translateY(6px);
+  pointer-events: none;
+}
+
+.ambientGlow {
+  position: absolute;
+  width: min(360px, 84vw);
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(118, 154, 210, 0.16) 0%, transparent 72%);
+  filter: blur(26px);
+  pointer-events: none;
+}
+
+.rigBody {
+  position: relative;
+  z-index: 2;
+  width: min(318px, 78vw);
+  aspect-ratio: 768 / 834;
+  margin-top: -54px;
+}
+
+.caseStack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 22px 24px rgba(0, 0, 0, 0.72));
+}
+
+.stageWrap[data-mode='idle'] .caseStack {
+  animation: caseFloat 3.8s ease-in-out infinite;
+}
+
+.stageWrap[data-mode='requesting'] .caseStack {
+  animation: caseReadyPulse 0.85s ease-in-out infinite;
+}
+
+.stageWrap[data-mode='opening'] .caseStack {
+  animation: caseOpenImpact 1.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.lidSheet {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: 400% 400%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.lidFront {
+  z-index: 4;
+}
+
+.lidBehind {
+  z-index: 1;
+}
+
+.baseBox {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 28.777%;
+  height: 71.223%;
+  z-index: 2;
+}
+
+.baseImg,
+.lockImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+.lockPivot {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  transform-origin: var(--ny-lock-x) var(--ny-lock-y);
+  will-change: transform, opacity;
+}
+
+.stageWrap[data-mode='opening'] .lockPivot {
+  animation: lockDropToFloor 0.44s cubic-bezier(0.32, 0.04, 0.68, 0.3) forwards;
+}
+
+.stageWrap[data-mode='backdrop'] .lockPivot {
+  opacity: 0.75;
+  transform: translate3d(12px, 114px, 0) rotate(86deg);
+}
+
+@keyframes caseFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes caseReadyPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes caseOpenImpact {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+  12% {
+    transform: scale(1.01) translateY(-2px);
+  }
+  26% {
+    transform: scale(1) translateY(1px);
+  }
+  70% {
+    transform: scale(1.03) translateY(3px);
+  }
+  100% {
+    transform: scale(1.07) translateY(6px);
+  }
+}
+
+@keyframes lockDropToFloor {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(4px, -6px, 0) rotate(14deg);
+  }
+  56% {
+    opacity: 1;
+    transform: translate3d(9px, 116px, 0) rotate(72deg);
+  }
+  74% {
+    opacity: 1;
+    transform: translate3d(11px, 102px, 0) rotate(82deg);
+  }
+  100% {
+    opacity: 0.96;
+    transform: translate3d(12px, 114px, 0) rotate(86deg);
+  }
+}

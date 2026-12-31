@@ -39,6 +39,31 @@
   font-weight: var(--weight-semibold);
 }
 
+.theater {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+  min-height: 268px;
+}
+
+.rigBackdropSlot,
+.reelOverlaySlot {
+  grid-area: 1 / 1;
+  min-width: 0;
+  width: 100%;
+}
+
+.rigBackdropSlot {
+  z-index: 1;
+}
+
+.reelOverlaySlot {
+  z-index: 4;
+}
+
 .caseShowcase {
   position: relative;
   display: grid;
@@ -57,15 +82,6 @@
   pointer-events: none;
 }
 
-.unlockRing {
-  position: absolute;
-  width: 220px;
-  height: 220px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 215, 0, 0);
-  pointer-events: none;
-}
-
 .caseImg {
   position: relative;
   z-index: 2;
@@ -74,14 +90,6 @@
   object-fit: contain;
   filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.68));
   animation: caseFloat 3.6s ease-in-out infinite;
-}
-
-.unlocking .caseImg {
-  animation: caseUnlockShake 0.82s cubic-bezier(0.22, 0.9, 0.32, 1) both;
-}
-
-.unlocking .unlockRing {
-  animation: unlockPulse 0.82s ease-out both;
 }
 
 .countdownBlock {
@@ -204,38 +212,5 @@
   }
   50% {
     transform: translateY(-6px);
-  }
-}
-
-@keyframes caseUnlockShake {
-  0% {
-    transform: scale(1) rotate(0deg);
-  }
-  20% {
-    transform: scale(1.04) rotate(-2.5deg);
-  }
-  40% {
-    transform: scale(1.06) rotate(2.5deg);
-  }
-  65% {
-    transform: scale(1.1) rotate(-1.5deg);
-    filter: drop-shadow(0 0 28px rgba(255, 215, 0, 0.8));
-  }
-  100% {
-    transform: scale(0.92);
-    opacity: 0.3;
-  }
-}
-
-@keyframes unlockPulse {
-  0% {
-    transform: scale(0.45);
-    border-color: rgba(255, 215, 0, 0.92);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1.8);
-    border-color: rgba(255, 215, 0, 0);
-    opacity: 0;
   }
 }
