@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+<defs>
+  <linearGradient id="carbon" x2="1" y2=".8"><stop stop-color="#485269"/><stop offset=".55" stop-color="#192336"/><stop offset="1" stop-color="#0a101f"/></linearGradient>
+  <linearGradient id="ice" x2=".25" y2="1"><stop stop-color="#ffffff"/><stop offset=".48" stop-color="#8cdfff"/><stop offset="1" stop-color="#4669ff"/></linearGradient>
+</defs>
+<path d="M120 11L193 54V128L120 169L47 128V54Z" fill="#19306b" stroke="url(#ice)" stroke-width="4"/>
+<path d="M120 23L182 60V122L120 157L58 122V60Z" fill="url(#carbon)" stroke="#547df4" stroke-width="2"/>
+<path d="M120 31L130 61L161 72L130 82L120 110L110 82L79 72L110 61Z" fill="url(#ice)"/>
+<path d="M78 42L82 53L92 57L82 61L78 71L74 61L64 57L74 53ZM165 77L170 89L181 93L170 97L165 109L160 97L149 93L160 89Z" fill="#c4f7ff"/>
+<text x="120" y="139" text-anchor="middle" font-family="Arial,sans-serif" font-size="36" font-weight="900" fill="white">66</text>
+</svg>

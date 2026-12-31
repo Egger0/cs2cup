@@ -12,6 +12,7 @@ export type Newyear2027ErrorCode =
   | 'CSRF_REJECTED'
   | 'SERVICE_UNAVAILABLE'
 
+export const NEWYEAR_2027_FALLBACK_ID = 'ny2027-stars-66'
 export const NEWYEAR_2027_LOGIN_URL = '/login?redirectKey=newyear_2027'
 
 export interface Newyear2027PrizeView {

@@ -121,6 +121,7 @@
 }
 
 .reelCardMedia {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   display: grid;
   place-items: center;
   height: 92px;

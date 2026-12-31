@@ -178,7 +178,11 @@ export function Newyear2027Client() {
     setOutcome(res.data)
     setState(prev => mergeDrawOutcome(prev, res.data, false))
 
-    const plan = buildReelPlan(state.prizes, res.data.prize)
+    const hasLimited = state.myDraws.some(record => record.tier !== 'blue')
+    const pool = state.prizes.filter(
+      prize => prize.isFallback || (!hasLimited && (prize.stockLeft ?? 0) > 0),
+    )
+    const plan = buildReelPlan(pool, res.data.prize)
     setReelPlan(plan)
 
     if (prefersReducedMotion()) {

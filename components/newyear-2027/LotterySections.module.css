@@ -50,7 +50,7 @@
 
 .prizeGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
   gap: 12px;
 }
 
@@ -92,6 +92,7 @@
 }
 
 .prizeMedia {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   display: grid;
   place-items: center;
   height: 108px;
@@ -112,7 +113,9 @@
 }
 
 .prizeFoot {
-  display: grid;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   gap: 3px;
   padding: 10px;
   background: #10151e;
@@ -126,9 +129,11 @@
 }
 
 .prizeOdds {
+  margin-top: auto;
+  line-height: 1.5;
   font-family: var(--font-code);
   font-size: var(--text-caption);
-  color: #8899ae;
+  color: #acbdd4;
 }
 
 .tabGroup {

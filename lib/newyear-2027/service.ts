@@ -8,7 +8,6 @@ import {
   findDrawByRequestId,
   findPrizeById,
   listActivePrizes,
-  listEligiblePrizes,
   listEndedWinners,
   listRecentWinners,
   listUserDraws,
@@ -17,6 +16,7 @@ import {
   type DrawRow,
 } from './queries.ts'
 import {
+  NEWYEAR_2027_FALLBACK_ID,
   NEWYEAR_2027_LOGIN_URL,
   type Newyear2027DrawSuccessResponse,
   type Newyear2027ErrorResponse,
@@ -142,7 +142,8 @@ export async function executeNewyear2027Draw(
     }
   }
 
-  await syncNewyear2027Prizes(database, input.prizes ?? NEWYEAR_2027_PRIZES)
+  const prizes = input.prizes ?? NEWYEAR_2027_PRIZES
+  await syncNewyear2027Prizes(database, prizes)
 
   const preExisting = await findDrawByRequestId(database, requestId)
   if (preExisting) {
@@ -173,7 +174,10 @@ export async function executeNewyear2027Draw(
     }
   }
 
-  const randomInt = input.randomInt ?? secureRandomInt
+  const picked = pickWeightedItem(prizes, input.randomInt ?? secureRandomInt)
+  if (!picked) {
+    return { ok: false, code: 'SERVICE_UNAVAILABLE', error: '奖池暂无可抽取奖品，请稍后重试。' }
+  }
 
   for (let attempt = 0; attempt < MAX_DRAW_ATTEMPTS; attempt += 1) {
     const existing = await findDrawByRequestId(database, requestId)
@@ -197,16 +201,6 @@ export async function executeNewyear2027Draw(
       }
     }
 
-    const eligible = await listEligiblePrizes(database)
-    const picked = pickWeightedItem(eligible, randomInt)
-    if (!picked) {
-      return {
-        ok: false,
-        code: 'SERVICE_UNAVAILABLE',
-        error: '奖池暂无可抽取奖品，请稍后重试。',
-      }
-    }
-
     const drawId = createOpaqueToken()
     try {
       await database
@@ -217,7 +211,13 @@ export async function executeNewyear2027Draw(
                   (SELECT COUNT(*) + 1 FROM newyear_2027_draw WHERE user_id = ?),
                   ?, ?, 0
            FROM newyear_2027_prize AS prize
-           WHERE prize.id = ?
+           WHERE prize.id = COALESCE((
+             SELECT candidate.id FROM newyear_2027_prize AS candidate
+             WHERE candidate.id = ? AND candidate.active = 1
+               AND (candidate.is_fallback = 1 OR (candidate.stock_left > 0 AND NOT EXISTS (
+                 SELECT 1 FROM newyear_2027_draw WHERE user_id = ? AND tier <> 'blue'
+               )))
+           ), ?)
              AND prize.active = 1
              AND (prize.is_fallback = 1 OR prize.stock_left > 0)
              AND (SELECT COUNT(*) FROM newyear_2027_draw WHERE user_id = ?) < ?
@@ -230,6 +230,8 @@ export async function executeNewyear2027Draw(
           input.now,
           requestId,
           picked.id,
+          input.userId,
+          NEWYEAR_2027_FALLBACK_ID,
           input.userId,
           input.config.maxDrawsPerUser,
           requestId,

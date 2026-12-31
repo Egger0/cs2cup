@@ -16,7 +16,7 @@ export function EndedBoard({ winnerList }: EndedBoardProps) {
         <span className={styles.endedPill}>活动已结束</span>
         <h2 className={styles.endedTitle}>2027 跨年武器箱已封存</h2>
         <p className={styles.endedNote}>
-          感谢参与本次跨年开箱活动。中奖成员请保留站内记录并联系社团管理员核销领取。
+          星尘已自动到账。限量奖品请凭「我的记录」联系社团管理员领取。
         </p>
       </div>
       <div className={styles.winnerBoard} data-testid="newyear-ended-winners">

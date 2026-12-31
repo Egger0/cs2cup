@@ -1,33 +1,15 @@
 import assert from 'node:assert/strict'
-import { registerHooks } from 'node:module'
-
-const dataModule = code => `data:text/javascript,${encodeURIComponent(code)}`
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier === 'server-only') return { url: dataModule('export {}'), shortCircuit: true }
-    if (specifier === 'next/headers') {
-      return {
-        url: dataModule(`export async function cookies() { throw new Error('unexpected') }`),
-        shortCircuit: true,
-      }
-    }
-    if (specifier === '../cloudflare-bindings.ts') {
-      return {
-        url: dataModule(`export function cloudflareBindings() { throw new Error('unexpected') }`),
-        shortCircuit: true,
-      }
-    }
-    return nextResolve(specifier, context)
-  },
-})
-
-const { executeNewyear2027Draw, getNewyear2027State } =
-  await import('../lib/newyear-2027/service.ts')
-const { maskNewyear2027Nickname, newyear2027StatusAt, pickWeightedItem, resolveNewyear2027Config } =
-  await import('../lib/newyear-2027/window.ts')
-const { isIdentityRedirectKey, resolveIdentityRedirect } =
-  await import('../lib/identity/redirects.ts')
-const { createMigratedDatabase, d1Adapter } = await import('./sqlite-fixture.mjs')
+import { NEWYEAR_2027_PRIZES } from '../lib/newyear-2027/config.ts'
+import { stardustBalance } from '../lib/stardust.ts'
+import { executeNewyear2027Draw, getNewyear2027State } from '../lib/newyear-2027/service.ts'
+import {
+  maskNewyear2027Nickname,
+  newyear2027StatusAt,
+  pickWeightedItem,
+  resolveNewyear2027Config,
+} from '../lib/newyear-2027/window.ts'
+import { isIdentityRedirectKey, resolveIdentityRedirect } from '../lib/identity/redirects.ts'
+import { createMigratedDatabase, d1Adapter } from './sqlite-fixture.mjs'
 
 function seedAccount(database, index, displayName) {
   const id = `NY2027Account${String(index).padStart(30, '0')}`
@@ -103,7 +85,20 @@ try {
   const upcomingState = await getNewyear2027State(db, null, beforeStart, defaultConfig)
   assert.equal(upcomingState.status, 'upcoming')
   assert.equal(upcomingState.viewer.signedIn, false)
-  assert.equal(upcomingState.prizes.length, 5)
+  assert.deepEqual(
+    upcomingState.prizes.map(p => [p.stockLeft, p.weight]),
+    [
+      [1, 75],
+      [1, 75],
+      [5, 250],
+      [2, 100],
+      [50, 1800],
+      [null, 200],
+      [null, 1000],
+      [null, 6500],
+    ],
+  )
+  const initial = await stardustBalance(db, userA)
   assert.equal(upcomingState.winnerList.length, 0)
 
   const rejectedEarly = await executeNewyear2027Draw(db, {
@@ -172,11 +167,12 @@ try {
     requestId: 'req_userA_draw_02',
     now: exactStart + 3000,
     config: defaultConfig,
-    randomInt: () => 0,
+    randomInt: () => 75,
   })
   assert.equal(draw2.ok, true)
-  assert.equal(draw2.tier, 'red')
-  assert.equal(draw2.prize.stockLeft, 2)
+  assert.equal(draw2.prize.id, 'ny2027-stars-66')
+  assert.equal(draw2.record.redeemed, true)
+  assert.equal(await stardustBalance(db, userA), initial + 66)
   assert.equal(draw2.remainingDraws, 1)
 
   const draw3 = await executeNewyear2027Draw(db, {
@@ -187,8 +183,8 @@ try {
     randomInt: () => 0,
   })
   assert.equal(draw3.ok, true)
-  assert.equal(draw3.tier, 'red')
-  assert.equal(draw3.prize.stockLeft, 1)
+  assert.equal(draw3.prize.id, 'ny2027-stars-66')
+  assert.equal(draw3.prize.stockLeft, null)
   assert.equal(draw3.remainingDraws, 0)
 
   const draw4 = await executeNewyear2027Draw(db, {
@@ -211,7 +207,20 @@ try {
   assert.equal(postEndReplay.idempotent, true)
   assert.equal(postEndReplay.record.id, draw3.record.id)
 
-  for (let userIndex = 3; userIndex <= 15; userIndex += 1) {
+  assert.equal(await stardustBalance(db, userA), initial + 132)
+  assert.throws(
+    () =>
+      database
+        .prepare(
+          `INSERT INTO newyear_2027_draw
+  (id,user_id,prize_id,tier,draw_number,created_at,request_id)
+  VALUES (?,?,'ny2027-mat-large','gold',4,?,'direct_second_limited')`,
+        )
+        .run('Z'.repeat(43), userA, exactStart),
+    /limited_already_won/,
+  )
+  for (let userIndex = 3; userIndex <= 61; userIndex += 1) {
+    const hit = userIndex === 3 ? 75 : userIndex <= 8 ? 150 : userIndex <= 10 ? 400 : 500
     const uid = seedAccount(database, userIndex, `玩家${userIndex}号`)
     for (let k = 1; k <= 3; k += 1) {
       const res = await executeNewyear2027Draw(db, {
@@ -219,9 +228,10 @@ try {
         requestId: `req_deplete_${userIndex}_${k}`,
         now: exactStart + userIndex * 100 + k,
         config: defaultConfig,
-        randomInt: () => 0,
+        randomInt: () => hit,
       })
       assert.equal(res.ok, true)
+      assert.equal(res.prize.isFallback, k > 1 || userIndex === 61)
     }
   }
 
@@ -233,26 +243,24 @@ try {
   )
   assert.equal(endedState.status, 'ended')
   assert.equal(endedState.myDraws.length, 3)
-  assert.equal(endedState.winnerList.length, 42)
+  assert.equal(endedState.winnerList.length, 180)
   assert.equal(endedState.winnerList[0].tier, 'gold')
   assert.equal(endedState.winnerList[0].maskedNickname, '张*丰')
 
   const limitedRemaining = endedState.prizes
     .filter(prize => !prize.isFallback)
     .map(prize => prize.stockLeft)
-  assert.deepEqual(limitedRemaining, [0, 0, 0, 0])
+  assert.deepEqual(limitedRemaining, [0, 0, 0, 0, 0])
 
   const fallbackDraws = database
-    .prepare(
-      "SELECT COUNT(*) AS count FROM newyear_2027_draw WHERE prize_id = 'ny2027-blue-fallback'",
-    )
+    .prepare("SELECT COUNT(*) AS count FROM newyear_2027_draw WHERE prize_id = 'ny2027-stars-66'")
     .get().count
-  assert.equal(fallbackDraws, 10)
+  assert.equal(fallbackDraws, 121)
 
   assert.throws(
     () =>
       database
-        .prepare("UPDATE newyear_2027_prize SET stock_left = -1 WHERE id = 'ny2027-gold-01'")
+        .prepare("UPDATE newyear_2027_prize SET stock_left = -1 WHERE id = 'ny2027-cushion'")
         .run(),
     /CHECK constraint failed/i,
   )
@@ -262,33 +270,38 @@ try {
         .prepare(
           `INSERT INTO newyear_2027_draw
             (id, user_id, prize_id, tier, draw_number, created_at, request_id, redeemed)
-           VALUES ('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', ?, 'ny2027-gold-01', 'gold', 1, ?, 'req_direct_bypass_01', 0)`,
+           VALUES ('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', ?, 'ny2027-cushion', 'gold', 1, ?, 'req_direct_bypass_01', 0)`,
         )
         .run(userB, exactStart),
     /newyear_2027_prize_unavailable/i,
   )
 
+  const beforeStars = await stardustBalance(db, userB)
+  for (const [roll, amount] of [
+    [2300, 2027],
+    [3499, 288],
+    [9999, 66],
+  ]) {
+    const result = await executeNewyear2027Draw(db, {
+      userId: userB,
+      requestId: 'star_roll_' + roll,
+      now: exactStart,
+      config: defaultConfig,
+      randomInt: () => roll,
+    })
+    assert.equal(result.prize.id, 'ny2027-stars-' + amount)
+    assert.equal(result.record.redeemed, true)
+  }
+  assert.equal(await stardustBalance(db, userB), beforeStars + 2027 + 288 + 66)
   const replacedPrizes = [
     {
+      ...NEWYEAR_2027_PRIZES[0],
       id: 'ny2027-real-gold',
       name: '定制外设礼盒',
-      tier: 'gold',
-      imageUrl: '/newyear-2027/prizes/gold.png',
       stockTotal: 2,
       weight: 5,
-      isFallback: false,
-      sortOrder: 1,
     },
-    {
-      id: 'ny2027-blue-fallback',
-      name: '跨年纪念徽章',
-      tier: 'blue',
-      imageUrl: '/newyear-2027/prizes/blue.png',
-      stockTotal: null,
-      weight: 995,
-      isFallback: true,
-      sortOrder: 2,
-    },
+    { ...NEWYEAR_2027_PRIZES.at(-1), weight: 995 },
   ]
   const replacedState = await getNewyear2027State(
     db,
@@ -301,7 +314,7 @@ try {
     replacedState.prizes.map(prize => ({ id: prize.id, stockLeft: prize.stockLeft })),
     [
       { id: 'ny2027-real-gold', stockLeft: 2 },
-      { id: 'ny2027-blue-fallback', stockLeft: null },
+      { id: 'ny2027-stars-66', stockLeft: null },
     ],
   )
 

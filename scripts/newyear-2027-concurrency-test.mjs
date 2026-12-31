@@ -1,67 +1,14 @@
 import assert from 'node:assert/strict'
 import { mkdtemp, rm } from 'node:fs/promises'
-import { registerHooks } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
-const dataModule = code => `data:text/javascript,${encodeURIComponent(code)}`
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier === 'server-only') return { url: dataModule('export {}'), shortCircuit: true }
-    if (specifier === 'next/headers') {
-      return {
-        url: dataModule(`export async function cookies() { throw new Error('unexpected') }`),
-        shortCircuit: true,
-      }
-    }
-    if (specifier === '../cloudflare-bindings.ts') {
-      return {
-        url: dataModule(`export function cloudflareBindings() { throw new Error('unexpected') }`),
-        shortCircuit: true,
-      }
-    }
-    return nextResolve(specifier, context)
-  },
-})
-
-const { csrfRequestAllowed } = await import('../lib/csrf.ts')
-const { executeNewyear2027Draw } = await import('../lib/newyear-2027/service.ts')
-const { resolveNewyear2027Config } = await import('../lib/newyear-2027/window.ts')
-const { applyMigrations, d1Adapter } = await import('./sqlite-fixture.mjs')
-
-function yieldingD1Adapter(database) {
-  const base = d1Adapter(database)
-  const pause = () => new Promise(resolve => setImmediate(resolve))
-  return {
-    prepare(query) {
-      const prepared = base.prepare(query)
-      return {
-        bind(...values) {
-          const bound = prepared.bind(...values)
-          return {
-            async first() {
-              await pause()
-              return bound.first()
-            },
-            async all() {
-              await pause()
-              return bound.all()
-            },
-            async run() {
-              await pause()
-              return bound.run()
-            },
-          }
-        },
-      }
-    },
-    async batch(statements) {
-      await pause()
-      return base.batch(statements)
-    },
-  }
-}
+import { syncNewyear2027Prizes } from '../lib/newyear-2027/queries.ts'
+import { csrfRequestAllowed } from '../lib/csrf.ts'
+import { executeNewyear2027Draw } from '../lib/newyear-2027/service.ts'
+import { resolveNewyear2027Config } from '../lib/newyear-2027/window.ts'
+import { applyMigrations, d1Adapter } from './sqlite-fixture.mjs'
 
 function seedAccount(database, index, displayName) {
   const id = `NY2027ConcUsr${String(index).padStart(30, '0')}`
@@ -84,6 +31,7 @@ const secondaryConnections = []
 
 try {
   await applyMigrations(primary)
+  await syncNewyear2027Prizes(d1Adapter(primary))
 
   const config = resolveNewyear2027Config({})
   const activeTime = Date.parse('2027-01-01T12:00:00+08:00')
@@ -95,9 +43,9 @@ try {
     secondaryConnections.push(conn)
     connections.push(conn)
   }
-  const adapters = connections.map(yieldingD1Adapter)
+  const adapters = connections.map(d1Adapter)
 
-  const crowdUsers = Array.from({ length: 40 }, (_, idx) =>
+  const crowdUsers = Array.from({ length: 80 }, (_, idx) =>
     seedAccount(primary, idx + 1, `并发选手${idx + 1}`),
   )
 
@@ -108,7 +56,7 @@ try {
         requestId: `req_crowd_storm_${String(idx).padStart(3, '0')}`,
         now: activeTime + idx,
         config,
-        randomInt: () => 0,
+        randomInt: () => (idx < 4 ? 0 : idx < 8 ? 75 : idx < 19 ? 150 : idx < 32 ? 400 : 500),
       }),
     ),
   )
@@ -116,7 +64,7 @@ try {
   assert.equal(
     crowdResults.every(result => result.ok),
     true,
-    'all 40 concurrent distinct-user draws must succeed via stock rollover and fallback',
+    'all 80 concurrent distinct-user draws must succeed via stock rollover and fallback',
   )
 
   const prizeRows = primary
@@ -135,39 +83,21 @@ try {
       assert.equal(row.stockTotal - row.stockLeft, drawn, `stock mismatch for ${row.id}`)
     }
   }
-  assert.equal(
-    primary
-      .prepare("SELECT COUNT(*) AS count FROM newyear_2027_draw WHERE prize_id = 'ny2027-gold-01'")
-      .get().count,
-    1,
+  assert.deepEqual(
+    prizeRows
+      .filter(row => !row.isFallback)
+      .map(row => row.stockLeft)
+      .sort(),
+    [0, 0, 0, 0, 2],
   )
-  assert.equal(
-    primary
-      .prepare("SELECT COUNT(*) AS count FROM newyear_2027_draw WHERE prize_id = 'ny2027-red-01'")
-      .get().count,
-    3,
-  )
-  assert.equal(
-    primary
-      .prepare("SELECT COUNT(*) AS count FROM newyear_2027_draw WHERE prize_id = 'ny2027-pink-01'")
-      .get().count,
-    8,
-  )
+  assert.equal(crowdResults.filter(r => r.prize.id === 'ny2027-stars-66').length, 23)
   assert.equal(
     primary
       .prepare(
-        "SELECT COUNT(*) AS count FROM newyear_2027_draw WHERE prize_id = 'ny2027-purple-01'",
+        "SELECT SUM(amount) AS total FROM stardust_adjustment WHERE id LIKE 'newyear-2027:%'",
       )
-      .get().count,
-    20,
-  )
-  assert.equal(
-    primary
-      .prepare(
-        "SELECT COUNT(*) AS count FROM newyear_2027_draw WHERE prize_id = 'ny2027-blue-fallback'",
-      )
-      .get().count,
-    8,
+      .get().total,
+    23 * 66,
   )
 
   const spamUser = seedAccount(primary, 99, '连点测试用户')
@@ -177,6 +107,7 @@ try {
         userId: spamUser,
         requestId: `req_same_user_${String(idx).padStart(3, '0')}`,
         now: activeTime + 500 + idx,
+        randomInt: () => 500,
         config,
       }),
     ),
@@ -187,6 +118,8 @@ try {
   )
   assert.equal(succeeded.length, 3, 'same user must never exceed 3 draws under concurrency')
   assert.equal(limitRejected.length, 12)
+  assert.equal(succeeded.filter(r => r.prize.id === 'ny2027-badge').length, 1)
+  assert.equal(succeeded.filter(r => r.prize.id === 'ny2027-stars-66').length, 2)
   assert.equal(
     primary
       .prepare('SELECT COUNT(*) AS count FROM newyear_2027_draw WHERE user_id = ?')
@@ -201,6 +134,7 @@ try {
         userId: idempotentUser,
         requestId: 'req_double_click_same_id',
         now: activeTime + 900 + idx,
+        randomInt: () => 2300,
         config,
       }),
     ),
@@ -218,6 +152,38 @@ try {
       )
       .get().count,
     1,
+  )
+
+  const credits = primary
+    .prepare(
+      "SELECT amount FROM stardust_adjustment WHERE account_id=? AND id LIKE 'newyear-2027:%'",
+    )
+    .all(idempotentUser)
+  assert.deepEqual(
+    credits.map(c => c.amount),
+    [2027],
+  )
+  const raceUser = seedAccount(primary, 101, '限量奖并发测试')
+  const race = await Promise.all(
+    [500, 501, 502].map((roll, i) =>
+      executeNewyear2027Draw(adapters[i], {
+        userId: raceUser,
+        requestId: 'concurrent_limited_' + i,
+        now: activeTime + 1200,
+        config,
+        randomInt: () => roll,
+      }),
+    ),
+  )
+  assert.equal(race.filter(r => r.ok && !r.prize.isFallback).length, 1)
+  assert.equal(race.filter(r => r.ok && r.prize.id === 'ny2027-stars-66').length, 2)
+  assert.equal(
+    primary
+      .prepare(
+        "SELECT SUM(amount) AS amount FROM stardust_adjustment WHERE account_id=? AND id LIKE 'newyear-2027:%'",
+      )
+      .get(raceUser).amount,
+    132,
   )
 
   const csrfEnv = { NEXT_PUBLIC_SITE_URL: 'https://cn.nbtesportsclub.online' }

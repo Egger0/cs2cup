@@ -78,12 +78,21 @@ export function RevealPanel({ outcome, canDrawAgain, onCollect, onDrawAgain }: R
       </div>
 
       <div className={styles.info}>
-        <p className={styles.eyebrow}>{isGold ? '★ 罕见特殊物品降临 ★' : '已获得武器箱物品'}</p>
+        <p className={styles.eyebrow}>
+          {outcome.prize.isFallback
+            ? '星尘已自动到账'
+            : isGold
+              ? '★ 罕见特殊物品降临 ★'
+              : '已获得限量奖品'}
+        </p>
         <h2 className={styles.prizeName}>{outcome.prize.name}</h2>
         <p className={styles.subline}>
+          {outcome.prize.isFallback ? '已计入你的星尘余额' : '凭「我的记录」联系社团管理员领取'}
           {outcome.remainingDraws > 0
-            ? `已记入你的中奖记录 · 剩余 ${outcome.remainingDraws} 次开启机会`
-            : '已记入你的中奖记录 · 本次活动次数已全部用完'}
+            ? outcome.prize.isFallback
+              ? ` · 剩余 ${outcome.remainingDraws} 次`
+              : ' · 剩余次数可抽星尘'
+            : ' · 次数已用完'}
         </p>
       </div>
 
