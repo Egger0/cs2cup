@@ -5,6 +5,7 @@ import { previewIngest } from '../lib/cs2-news-preview.ts'
 import { submitFlash } from '../lib/cs2-news-flash.ts'
 import { bulletinImage, isBulletinMediaKey } from '../lib/cs2-news-images.ts'
 import { bulletinAttempt, dispatchBulletin } from '../lib/qq-bulletin.ts'
+import { assertRumorImageAndLongHead } from './cs2-news-images-regression-fixture.mjs'
 
 const sqlite = await createMigratedDatabase()
 const database = d1Adapter(sqlite)
@@ -286,6 +287,22 @@ try {
     kind: 'url',
     url: 'https://i1.hoopchina.com.cn/newsPost/ok.png',
     storyKey: 'muse:legacy',
+  })
+
+  await assertRumorImageAndLongHead({
+    sqlite,
+    database,
+    media,
+    token,
+    group,
+    noon,
+    now,
+    post,
+    baseStory,
+    pngBytes,
+    pngBase64,
+    delivery,
+    deliveries,
   })
 } finally {
   globalThis.fetch = originalFetch

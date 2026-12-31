@@ -148,7 +148,7 @@ async function articleImage(
   const decoder = new TextDecoder()
   let head = ''
   try {
-    while (head.length < 65536) {
+    while (head.length < 131072) {
       const { value, done } = await reader.read()
       if (done) break
       head += decoder.decode(value, { stream: true })

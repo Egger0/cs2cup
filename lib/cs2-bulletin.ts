@@ -283,6 +283,9 @@ export async function composeBulletin(input: {
     if ([...render(chosen, editionTime, slot)].length > 420) row.text = before
     else if (++extras === 2) break
   }
+  for (const row of chosen) {
+    if (row.section === 'rumor' && row.article) sources.push(row.article)
+  }
   return {
     content: render(chosen, editionTime, slot),
     keys: chosen.flatMap(row => row.keys),
