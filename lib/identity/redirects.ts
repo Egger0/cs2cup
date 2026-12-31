@@ -5,6 +5,7 @@ export const IDENTITY_REDIRECT_KEYS = [
   'tournaments',
   'workspaces',
   'lottery',
+  'newyear_2027',
   'squads',
   'notifications',
   'me',
@@ -30,6 +31,7 @@ export function resolveIdentityRedirect(key: IdentityRedirectKey, context?: unkn
   if (key === 'tournaments') return '/tournaments'
   if (key === 'workspaces') return '/admin'
   if (key === 'lottery') return '/lottery'
+  if (key === 'newyear_2027') return '/newyear-2027'
   if (key === 'squads') return '/squads'
   if (key === 'notifications') return '/notifications'
   if (key === 'me') return '/me'
