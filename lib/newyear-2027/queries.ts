@@ -16,7 +16,7 @@ const ENDED_WINNERS_LIMIT = 200
 const PRIZE_COLUMNS = `
   id, name, tier, image_url AS imageUrl, stock_total AS stockTotal,
   stock_left AS stockLeft, weight, is_fallback AS isFallback,
-  sort_order AS sortOrder, active`
+  sort_order AS sortOrder, stardust_amount AS stardust, active`
 
 const DRAW_JOIN = `
   SELECT draw.id, draw.user_id AS userId, draw.prize_id AS prizeId,
@@ -43,6 +43,7 @@ interface PrizeRow {
   weight: number
   isFallback: number
   sortOrder: number
+  stardust: number
   active: number
 }
 
@@ -119,14 +120,14 @@ function configMatchesRows(
   for (const prize of prizes) {
     const existing = byId.get(prize.id)
     if (!existing) return false
-    const expectedFallback = prize.isFallback ? 1 : 0
-    const expectedStockTotal = prize.isFallback ? null : prize.stockTotal
+    const expectedFallback = prize.stockTotal === null ? 1 : 0
     if (
       existing.active !== 1 ||
       existing.name !== prize.name ||
       existing.tier !== prize.tier ||
       existing.imageUrl !== prize.imageUrl ||
-      existing.stockTotal !== expectedStockTotal ||
+      existing.stockTotal !== prize.stockTotal ||
+      existing.stardust !== prize.stardust ||
       existing.weight !== prize.weight ||
       existing.isFallback !== expectedFallback ||
       existing.sortOrder !== prize.sortOrder
@@ -150,13 +151,13 @@ export async function syncNewyear2027Prizes(
 
   const configuredIds = new Set(prizes.map(prize => prize.id))
   const statements = prizes.map(prize => {
-    const stockTotal = prize.isFallback ? null : prize.stockTotal
-    const fallbackFlag = prize.isFallback ? 1 : 0
+    const stockTotal = prize.stockTotal
+    const fallbackFlag = stockTotal === null ? 1 : 0
     return database
       .prepare(
         `INSERT INTO newyear_2027_prize
-          (id, name, tier, image_url, stock_total, stock_left, weight, is_fallback, sort_order, active)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+          (id, name, tier, image_url, stock_total, stock_left, weight, is_fallback, sort_order, stardust_amount, active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
          ON CONFLICT(id) DO UPDATE SET
            name = excluded.name,
            tier = excluded.tier,
@@ -172,6 +173,7 @@ export async function syncNewyear2027Prizes(
              )
            END,
            weight = excluded.weight,
+           stardust_amount = excluded.stardust_amount,
            is_fallback = excluded.is_fallback,
            sort_order = excluded.sort_order,
            active = 1`,
@@ -186,6 +188,7 @@ export async function syncNewyear2027Prizes(
         prize.weight,
         fallbackFlag,
         prize.sortOrder,
+        prize.stardust,
       )
   })
 
@@ -206,20 +209,6 @@ export async function listActivePrizes(
   const { results } = await database
     .prepare(
       `SELECT ${PRIZE_COLUMNS} FROM newyear_2027_prize WHERE active = 1 ORDER BY sort_order ASC, id ASC`,
-    )
-    .bind()
-    .all<PrizeRow>()
-  return results.map(toPrizeView)
-}
-
-export async function listEligiblePrizes(
-  database: IdentityDatabase,
-): Promise<Newyear2027PrizeView[]> {
-  const { results } = await database
-    .prepare(
-      `SELECT ${PRIZE_COLUMNS} FROM newyear_2027_prize
-       WHERE active = 1 AND (is_fallback = 1 OR stock_left > 0)
-       ORDER BY sort_order ASC, id ASC`,
     )
     .bind()
     .all<PrizeRow>()

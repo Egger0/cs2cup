@@ -1,3 +1,4 @@
+import { NEWYEAR_2027_FALLBACK_ID } from '@/lib/newyear-2027/types'
 import type {
   Newyear2027DrawSuccessResponse,
   Newyear2027PrizeView,
@@ -156,25 +157,22 @@ export function isPrizeAvailable(prize: Newyear2027PrizeView): boolean {
   return prize.isFallback || prize.stockLeft === null || prize.stockLeft > 0
 }
 
-export function computeEffectiveOdds(prizes: Newyear2027PrizeView[]): Map<string, number> {
-  const active = prizes.filter(prize => isPrizeAvailable(prize) && prize.weight > 0)
-  const totalWeight = active.reduce((sum, prize) => sum + prize.weight, 0)
+export function computeEffectiveOdds(
+  prizes: Newyear2027PrizeView[],
+  hasLimited: boolean,
+): Map<string, number> {
+  const total = prizes.reduce((sum, prize) => sum + prize.weight, 0)
   const odds = new Map<string, number>()
   for (const prize of prizes) {
-    if (!isPrizeAvailable(prize) || totalWeight <= 0 || prize.weight <= 0) {
-      odds.set(prize.id, 0)
-    } else {
-      odds.set(prize.id, (prize.weight / totalWeight) * 100)
-    }
+    const blocked = !prize.isFallback && (hasLimited || !isPrizeAvailable(prize))
+    const id = blocked ? NEWYEAR_2027_FALLBACK_ID : prize.id
+    odds.set(id, (odds.get(id) ?? 0) + (prize.weight / total) * 100)
   }
   return odds
 }
 
 export function formatPercent(value: number): string {
-  if (value <= 0) return '0%'
-  if (value < 0.1) return `${value.toFixed(2)}%`
-  if (value < 10) return `${value.toFixed(1)}%`
-  return `${value.toFixed(0)}%`
+  return `${Number(value.toFixed(2))}%`
 }
 
 export function mergeDrawOutcome(

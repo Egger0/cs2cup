@@ -1,6 +1,6 @@
 import 'server-only'
 
-import type { Newyear2027Tier } from './types.ts'
+import { NEWYEAR_2027_FALLBACK_ID, type Newyear2027Tier } from './types.ts'
 
 export interface Newyear2027PrizeConfig {
   readonly id: string
@@ -9,7 +9,7 @@ export interface Newyear2027PrizeConfig {
   readonly imageUrl: string
   readonly stockTotal: number | null
   readonly weight: number
-  readonly isFallback: boolean
+  readonly stardust: number
   readonly sortOrder: number
 }
 
@@ -26,53 +26,83 @@ export const NEWYEAR_2027_DEFAULT_MAX_DRAWS_PER_USER = 3
 
 export const NEWYEAR_2027_PRIZES: readonly Newyear2027PrizeConfig[] = [
   {
-    id: 'ny2027-gold-01',
-    name: '2027 跨年非凡大奖（占位）',
+    id: 'ny2027-cushion',
+    name: '卓威抱枕',
     tier: 'gold',
-    imageUrl: '/newyear-2027/prizes/gold.png',
+    imageUrl: '/newyear-2027/prizes/cushion.svg',
     stockTotal: 1,
-    weight: 2,
-    isFallback: false,
+    weight: 75,
+    stardust: 0,
     sortOrder: 1,
   },
   {
-    id: 'ny2027-red-01',
-    name: '2027 跨年隐秘好礼（占位）',
-    tier: 'red',
-    imageUrl: '/newyear-2027/prizes/red.png',
-    stockTotal: 3,
-    weight: 8,
-    isFallback: false,
+    id: 'ny2027-mat-large',
+    name: '三角洲大鼠标垫',
+    tier: 'gold',
+    imageUrl: '/newyear-2027/prizes/mat-large.svg',
+    stockTotal: 1,
+    weight: 75,
+    stardust: 0,
     sortOrder: 2,
   },
   {
-    id: 'ny2027-pink-01',
-    name: '2027 跨年保密周边（占位）',
-    tier: 'pink',
-    imageUrl: '/newyear-2027/prizes/pink.png',
-    stockTotal: 8,
-    weight: 25,
-    isFallback: false,
+    id: 'ny2027-pass',
+    name: '三角洲烽火地带通行证',
+    tier: 'red',
+    imageUrl: '/newyear-2027/prizes/pass.svg',
+    stockTotal: 5,
+    weight: 250,
+    stardust: 0,
     sortOrder: 3,
   },
   {
-    id: 'ny2027-purple-01',
-    name: '2027 跨年受限纪念（占位）',
-    tier: 'purple',
-    imageUrl: '/newyear-2027/prizes/purple.png',
-    stockTotal: 20,
-    weight: 115,
-    isFallback: false,
+    id: 'ny2027-mat-small',
+    name: '三角洲小鼠标垫',
+    tier: 'red',
+    imageUrl: '/newyear-2027/prizes/mat-small.svg',
+    stockTotal: 2,
+    weight: 100,
+    stardust: 0,
     sortOrder: 4,
   },
   {
-    id: 'ny2027-blue-fallback',
-    name: '2027 跨年纪念称号 · 军规保底',
-    tier: 'blue',
-    imageUrl: '/newyear-2027/prizes/blue.png',
-    stockTotal: null,
-    weight: 850,
-    isFallback: true,
+    id: 'ny2027-badge',
+    name: '卓威吧唧',
+    tier: 'purple',
+    imageUrl: '/newyear-2027/prizes/badge.svg',
+    stockTotal: 50,
+    weight: 1800,
+    stardust: 0,
     sortOrder: 5,
+  },
+  {
+    id: 'ny2027-stars-2027',
+    name: '2027 星尘',
+    tier: 'blue',
+    imageUrl: '/newyear-2027/prizes/stars-2027.svg',
+    stockTotal: null,
+    weight: 200,
+    stardust: 2027,
+    sortOrder: 6,
+  },
+  {
+    id: 'ny2027-stars-288',
+    name: '288 星尘',
+    tier: 'blue',
+    imageUrl: '/newyear-2027/prizes/stars-288.svg',
+    stockTotal: null,
+    weight: 1000,
+    stardust: 288,
+    sortOrder: 7,
+  },
+  {
+    id: NEWYEAR_2027_FALLBACK_ID,
+    name: '66 星尘',
+    tier: 'blue',
+    imageUrl: '/newyear-2027/prizes/stars-66.svg',
+    stockTotal: null,
+    weight: 6500,
+    stardust: 66,
+    sortOrder: 8,
   },
 ] as const

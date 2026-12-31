@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+<defs>
+  <linearGradient id="metal" x2=".8" y2="1"><stop stop-color="#ffffff"/><stop offset=".24" stop-color="#ffd87d"/><stop offset=".65" stop-color="#ac6522"/><stop offset="1" stop-color="#ffda86"/></linearGradient>
+  <linearGradient id="carbon" x2="1" y2=".8"><stop stop-color="#485269"/><stop offset=".55" stop-color="#192336"/><stop offset="1" stop-color="#0a101f"/></linearGradient>
+</defs>
+<g transform="rotate(-12 120 90)">
+<path d="M50 19Q120 39 190 19Q174 90 190 161Q120 144 50 161Q66 90 50 19Z" fill="url(#carbon)" stroke="url(#metal)" stroke-width="5"/>
+<path d="M61 30Q120 45 179 30Q166 90 179 150Q120 138 61 150Q74 90 61 30Z" fill="none" stroke="#fddca6" stroke-dasharray="3 4"/>
+<path d="M63 112L94 139L64 133ZM175 45L146 41L174 69Z" fill="#e0a544"/>
+<text x="120" y="98" fill="url(#metal)" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="900" letter-spacing="1">ZOWIE</text></g>
+</svg>

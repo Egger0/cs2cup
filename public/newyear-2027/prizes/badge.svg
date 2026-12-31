@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+<defs>
+  <linearGradient id="carbon" x2="1" y2=".8"><stop stop-color="#485269"/><stop offset=".55" stop-color="#192336"/><stop offset="1" stop-color="#0a101f"/></linearGradient>
+  <linearGradient id="ice" x2=".25" y2="1"><stop stop-color="#ffffff"/><stop offset=".48" stop-color="#8cdfff"/><stop offset="1" stop-color="#4669ff"/></linearGradient>
+</defs>
+<circle cx="120" cy="95" r="72" fill="#553598"/>
+<circle cx="120" cy="89" r="70" fill="url(#ice)" stroke="#f5ebff" stroke-width="3"/>
+<circle cx="120" cy="89" r="62" fill="url(#carbon)" stroke="#bc7bff" stroke-width="5"/>
+<path d="M120 34L168 62V117L120 144L72 117V62Z" fill="#6f39c4" stroke="#c4a1ff" stroke-width="2"/>
+<path d="M120 44L158 67V111L120 134L82 111V67Z" fill="#251946"/>
+<rect x="60" y="70" width="120" height="38" rx="8" fill="#17122e"/>
+<text x="120" y="98" text-anchor="middle" fill="white" font-family="Arial,sans-serif" font-size="26" font-weight="900" letter-spacing="2">ZOWIE</text>
+<path d="M63 65Q76 30 119 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+</svg>
