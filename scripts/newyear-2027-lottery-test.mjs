@@ -88,14 +88,14 @@ try {
   assert.deepEqual(
     upcomingState.prizes.map(p => [p.stockLeft, p.weight]),
     [
-      [1, 75],
-      [1, 75],
+      [1, 400],
+      [1, 400],
       [5, 250],
       [2, 100],
       [50, 1800],
       [null, 200],
       [null, 1000],
-      [null, 6500],
+      [null, 5850],
     ],
   )
   const initial = await stardustBalance(db, userA)
@@ -167,7 +167,7 @@ try {
     requestId: 'req_userA_draw_02',
     now: exactStart + 3000,
     config: defaultConfig,
-    randomInt: () => 75,
+    randomInt: () => 400,
   })
   assert.equal(draw2.ok, true)
   assert.equal(draw2.prize.id, 'ny2027-stars-66')
@@ -220,7 +220,7 @@ try {
     /limited_already_won/,
   )
   for (let userIndex = 3; userIndex <= 61; userIndex += 1) {
-    const hit = userIndex === 3 ? 75 : userIndex <= 8 ? 150 : userIndex <= 10 ? 400 : 500
+    const hit = userIndex === 3 ? 400 : userIndex <= 8 ? 800 : userIndex <= 10 ? 1050 : 1150
     const uid = seedAccount(database, userIndex, `玩家${userIndex}号`)
     for (let k = 1; k <= 3; k += 1) {
       const res = await executeNewyear2027Draw(db, {
@@ -278,8 +278,8 @@ try {
 
   const beforeStars = await stardustBalance(db, userB)
   for (const [roll, amount] of [
-    [2300, 2027],
-    [3499, 288],
+    [2950, 2027],
+    [4149, 288],
     [9999, 66],
   ]) {
     const result = await executeNewyear2027Draw(db, {
