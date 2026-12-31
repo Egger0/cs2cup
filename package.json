@@ -82,6 +82,7 @@
     "test:pro-fixtures": "node --experimental-strip-types scripts/pro-fixtures-test.mjs",
     "test:pro-stardust": "node --conditions=react-server --experimental-strip-types scripts/pro-stardust-test.mjs",
     "test:recruitment-lottery": "node --conditions=react-server --experimental-strip-types scripts/recruitment-lottery-test.mjs",
+    "test:newyear-2027-lottery": "node --conditions=react-server --experimental-strip-types scripts/newyear-2027-lottery-test.mjs && node --conditions=react-server --experimental-strip-types scripts/newyear-2027-concurrency-test.mjs",
     "test:repository-language": "node scripts/repository-language-test.mjs",
     "test:repository-safety": "node scripts/repository-safety-test.mjs",
     "test:source-size": "node scripts/source-size-test.mjs",

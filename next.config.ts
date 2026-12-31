@@ -7,11 +7,13 @@ const PRIVATE_ROUTE_SOURCES = [
   '/account/:path*',
   '/auth/:path*',
   '/api/auth/:path*',
+  '/api/newyear-2027/:path*',
   '/api/participant/:path*',
   '/invitations/:path*',
   '/login',
   '/lottery',
   '/me',
+  '/newyear-2027',
   '/photos/:path*',
   '/registrations/:path*',
   '/register',
@@ -85,7 +87,7 @@ const config: NextConfig = {
   },
   images: {
     formats: ['image/avif', 'image/webp'],
-    localPatterns: [{ pathname: '/brand/**' }],
+    localPatterns: [{ pathname: '/brand/**' }, { pathname: '/newyear-2027/**' }],
   },
 }
 

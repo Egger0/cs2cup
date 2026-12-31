@@ -1,0 +1,199 @@
+.reelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.liveLabel {
+  font-family: var(--font-display);
+  font-size: var(--text-headline);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-caps);
+  color: #ffd700;
+}
+
+.skipBtn {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(238, 242, 246, 0.24);
+  background: rgba(24, 31, 44, 0.88);
+  color: #e2e8f0;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.skipBtn:hover {
+  border-color: rgba(255, 215, 0, 0.55);
+  color: #ffe37a;
+}
+
+.reelCabinet {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 6px 0;
+  border-top: 2px solid rgba(255, 215, 0, 0.34);
+  border-bottom: 2px solid rgba(255, 215, 0, 0.34);
+  background: #080b10;
+}
+
+.reelViewport {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  width: 100%;
+  max-width: 100%;
+  padding: 14px 0;
+  contain: layout paint;
+  background: linear-gradient(180deg, #0b0f17 0%, #111723 50%, #0b0f17 100%);
+}
+
+.reelTrack {
+  --ny-card-w: 148px;
+  --ny-card-gap: 10px;
+  display: flex;
+  width: max-content;
+  align-items: stretch;
+  gap: var(--ny-card-gap);
+  will-change: transform;
+}
+
+.reelCard {
+  flex: 0 0 var(--ny-card-w);
+  width: var(--ny-card-w);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, #252c38 0%, #171c25 100%);
+}
+
+.goldCard {
+  border-color: rgba(255, 215, 0, 0.55);
+  background: linear-gradient(180deg, #3a3014 0%, #1b170b 100%);
+}
+
+.reelCardMedia {
+  display: grid;
+  place-items: center;
+  height: 92px;
+  padding: 10px;
+  background: radial-gradient(circle at 50% 52%, rgb(var(--ny-card-rgb) / 22%), transparent 74%);
+}
+
+.reelCardImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+}
+
+.reelCardBar {
+  height: 5px;
+  background: var(--ny-card-tier);
+}
+
+.reelCardFoot {
+  display: grid;
+  gap: 2px;
+  padding: 7px 8px 9px;
+  background: #12161e;
+}
+
+.reelCardSub {
+  font-size: var(--text-caption);
+  color: var(--ny-card-tier);
+  line-height: 1.2;
+}
+
+.reelCardName {
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+  color: #e6ecf5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.maskLeft,
+.maskRight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(34px, 11vw, 128px);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.maskLeft {
+  left: 0;
+  background: linear-gradient(90deg, #080b10 0%, rgba(8, 11, 16, 0.8) 45%, transparent 100%);
+}
+
+.maskRight {
+  right: 0;
+  background: linear-gradient(270deg, #080b10 0%, rgba(8, 11, 16, 0.8) 45%, transparent 100%);
+}
+
+.pointerLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(180deg, #fff099 0%, #ffd700 50%, #fff099 100%);
+  box-shadow:
+    0 0 12px rgba(255, 215, 0, 0.92),
+    0 0 24px rgba(255, 215, 0, 0.52);
+  transition: filter 0.06s ease;
+}
+
+.pointerLine[data-tick='a'] {
+  filter: brightness(1.22);
+}
+
+.pointerLine[data-tick='b'] {
+  filter: brightness(1);
+}
+
+.pointerTop,
+.pointerBottom {
+  position: absolute;
+  left: 50%;
+  margin-left: -7px;
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+}
+
+.pointerTop {
+  top: 0;
+  border-top: 9px solid #ffd700;
+}
+
+.pointerBottom {
+  bottom: 0;
+  border-bottom: 9px solid #ffd700;
+}
+
+.reelHint {
+  text-align: center;
+  font-size: var(--text-caption);
+  color: #8b9bb0;
+}
+
+@media (max-width: 560px) {
+  .reelCardMedia {
+    height: 76px;
+    padding: 8px;
+  }
+}

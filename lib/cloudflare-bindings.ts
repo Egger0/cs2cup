@@ -36,6 +36,9 @@ declare global {
     QQ_DELIVERY?: QqDeliveryBinding
     BROWSER?: ProMatchScreenshotBrowser
     ASSETS?: { fetch(request: Request): Promise<Response> }
+    NEWYEAR_2027_STARTS_AT?: string
+    NEWYEAR_2027_ENDS_AT?: string
+    NEWYEAR_2027_MAX_DRAWS_PER_USER?: string
   }
 }
 

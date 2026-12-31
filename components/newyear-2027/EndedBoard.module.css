@@ -1,0 +1,119 @@
+.endedHeader {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.endedPill {
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(235, 75, 75, 0.42);
+  background: rgba(235, 75, 75, 0.14);
+  color: #ff9c9c;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+}
+
+.endedTitle {
+  font-size: clamp(1.4rem, 3.6vw, 2rem);
+  font-weight: var(--weight-heavy);
+  color: #f4f7fb;
+}
+
+.endedNote {
+  font-size: var(--text-footnote);
+  color: #8e9eb2;
+}
+
+.winnerBoard {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(238, 242, 246, 0.1);
+  background: rgba(9, 12, 18, 0.72);
+}
+
+.winnerBoardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--text-subhead);
+  color: #d6dfec;
+}
+
+.winnerBoardHead span {
+  font-family: var(--font-code);
+  font-size: var(--text-caption);
+  color: #8a9bb0;
+}
+
+.emptyWinners {
+  font-size: var(--text-footnote);
+  color: #8a9bb0;
+  text-align: center;
+  padding: 16px 0;
+}
+
+.winnerList {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.winnerRow {
+  display: grid;
+  grid-template-columns: 8px minmax(64px, auto) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--ny-row-tier);
+  background: rgba(23, 30, 42, 0.72);
+  font-size: var(--text-footnote);
+}
+
+.winnerTierDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ny-row-tier);
+}
+
+.winnerNick {
+  font-weight: var(--weight-semibold);
+  color: #eef2f6;
+}
+
+.winnerPrize {
+  color: #cfd8e5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.winnerTierText {
+  color: var(--ny-row-tier);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+}
+
+.winnerTime {
+  font-family: var(--font-code);
+  font-size: var(--text-caption);
+  color: #8494a8;
+}
+
+@media (max-width: 560px) {
+  .winnerRow {
+    grid-template-columns: 8px minmax(52px, auto) minmax(0, 1fr) auto;
+  }
+
+  .winnerTime {
+    display: none;
+  }
+}
