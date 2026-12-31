@@ -7,13 +7,14 @@ import type {
   Newyear2027StateResponse,
 } from '@/lib/newyear-2027/types'
 import { NEWYEAR_ASSETS, formatShanghaiDateTime, splitCountdown } from './assets'
+import { CaseOpeningRig, type RigMode } from './CaseOpeningRig'
 import { EndedBoard } from './EndedBoard'
 import type { ReelPlan } from './reel-engine'
 import { ReelStrip } from './ReelStrip'
 import { RevealPanel } from './RevealPanel'
 import styles from './CaseStage.module.css'
 
-export type StagePhase = 'idle' | 'requesting' | 'unlocking' | 'spinning' | 'revealed'
+export type StagePhase = 'idle' | 'requesting' | 'opening' | 'unfolding' | 'spinning' | 'revealed'
 
 interface CaseStageProps {
   state: Newyear2027StateResponse
@@ -27,6 +28,13 @@ interface CaseStageProps {
   onSkipAnimation: () => void
   onSpinFinished: () => void
   onCollect: () => void
+}
+
+function resolveRigMode(phase: StagePhase): RigMode {
+  if (phase === 'requesting') return 'requesting'
+  if (phase === 'opening' || phase === 'unfolding') return 'opening'
+  if (phase === 'spinning') return 'backdrop'
+  return 'idle'
 }
 
 export function CaseStage({
@@ -99,7 +107,10 @@ export function CaseStage({
     )
   }
 
-  if (state.status === 'ended' && phase !== 'revealed' && phase !== 'spinning') {
+  const inSequence =
+    phase === 'opening' || phase === 'unfolding' || phase === 'spinning' || phase === 'revealed'
+
+  if (state.status === 'ended' && !inSequence) {
     return (
       <section className={styles.stage} aria-label="活动已结束">
         <EndedBoard winnerList={state.winnerList} />
@@ -120,25 +131,13 @@ export function CaseStage({
     )
   }
 
-  if (phase === 'spinning' && reelPlan) {
-    return (
-      <section className={styles.stage} aria-label="武器箱卷轴滚动中">
-        <ReelStrip
-          reelPlan={reelPlan}
-          onPlayTick={onPlayTick}
-          onSkip={onSkipAnimation}
-          onFinished={onSpinFinished}
-        />
-      </section>
-    )
-  }
-
   const remainingCountdown = splitCountdown(state.window.endsAt - nowMs)
   const remainingLabel =
     remainingCountdown.days !== '00'
       ? `${remainingCountdown.days}天 ${remainingCountdown.hours}:${remainingCountdown.minutes}:${remainingCountdown.seconds}`
       : `${remainingCountdown.hours}:${remainingCountdown.minutes}:${remainingCountdown.seconds}`
-  const isBusy = phase === 'requesting' || phase === 'unlocking'
+  const isBusy = phase === 'requesting' || phase === 'opening' || phase === 'unfolding'
+  const showReelOverlay = (phase === 'unfolding' || phase === 'spinning') && reelPlan !== null
   const outOfDraws = state.viewer.signedIn && state.viewer.remainingDraws <= 0
 
   return (
@@ -152,58 +151,60 @@ export function CaseStage({
         </span>
       </div>
 
-      <div
-        className={
-          phase === 'unlocking' ? `${styles.caseShowcase} ${styles.unlocking}` : styles.caseShowcase
-        }
-      >
-        <div className={styles.caseGlow} aria-hidden="true" />
-        <div className={styles.unlockRing} aria-hidden="true" />
-        <Image
-          src={NEWYEAR_ASSETS.caseImageUrl}
-          alt="2027 跨年武器箱"
-          width={300}
-          height={232}
-          unoptimized
-          priority
-          className={styles.caseImg}
-        />
-      </div>
+      <div className={styles.theater} data-phase={phase}>
+        <div className={styles.rigBackdropSlot}>
+          <CaseOpeningRig mode={resolveRigMode(phase)} />
+        </div>
 
-      <div className={styles.ctaBar}>
-        {!state.viewer.signedIn ? (
-          <Link
-            href={state.rules.loginUrl}
-            className={styles.openBtn}
-            data-testid="newyear-login-cta"
-          >
-            登录并开启武器箱
-          </Link>
-        ) : outOfDraws ? (
-          <button type="button" className={styles.disabledBtn} disabled>
-            开启次数已用完（0 / {state.viewer.maxDraws}）
-          </button>
-        ) : (
-          <button
-            type="button"
-            className={styles.openBtn}
-            disabled={isBusy}
-            onClick={onOpenCase}
-            data-testid="newyear-open-btn"
-          >
-            {phase === 'requesting'
-              ? '正在连接武器库…'
-              : phase === 'unlocking'
-                ? '正在解锁武器箱…'
-                : '开启武器箱'}
-          </button>
-        )}
-        {errorMessage ? (
-          <p className={styles.errorText} role="alert">
-            {errorMessage}
-          </p>
+        {showReelOverlay ? (
+          <div className={styles.reelOverlaySlot}>
+            <ReelStrip
+              reelPlan={reelPlan}
+              spinning={phase === 'spinning'}
+              onPlayTick={onPlayTick}
+              onSkip={onSkipAnimation}
+              onFinished={onSpinFinished}
+            />
+          </div>
         ) : null}
       </div>
+
+      {!showReelOverlay ? (
+        <div className={styles.ctaBar}>
+          {!state.viewer.signedIn ? (
+            <Link
+              href={state.rules.loginUrl}
+              className={styles.openBtn}
+              data-testid="newyear-login-cta"
+            >
+              登录并开启武器箱
+            </Link>
+          ) : outOfDraws ? (
+            <button type="button" className={styles.disabledBtn} disabled>
+              开启次数已用完（0 / {state.viewer.maxDraws}）
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={styles.openBtn}
+              disabled={isBusy}
+              onClick={onOpenCase}
+              data-testid="newyear-open-btn"
+            >
+              {phase === 'requesting'
+                ? '正在连接武器库…'
+                : phase === 'opening'
+                  ? '正在解锁武器箱…'
+                  : '开启武器箱'}
+            </button>
+          )}
+          {errorMessage ? (
+            <p className={styles.errorText} role="alert">
+              {errorMessage}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
     </section>
   )
 }

@@ -4,11 +4,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import type {
   Newyear2027DrawSuccessResponse,
-  Newyear2027ErrorResponse,
   Newyear2027StateResponse,
   Newyear2027Status,
 } from '@/lib/newyear-2027/types'
-import { NEWYEAR_ASSETS, createDrawRequestId, mergeDrawOutcome } from './assets'
+import { fetchNewyearState, postNewyearDraw, preloadNewyearImages } from './api'
+import { OPEN_SEQUENCE_TIMING, createDrawRequestId, mergeDrawOutcome } from './assets'
 import { NewyearSoundEngine, readStoredMuted } from './audio'
 import { CaseStage, type StagePhase } from './CaseStage'
 import { LotterySections } from './LotterySections'
@@ -38,45 +38,35 @@ export function Newyear2027Client() {
 
   const serverOffsetRef = useRef<number>(0)
   const soundRef = useRef<NewyearSoundEngine | null>(null)
-  const unlockTimerRef = useRef<number | null>(null)
+  const unfoldTimerRef = useRef<number | null>(null)
+  const spinTimerRef = useRef<number | null>(null)
   const pendingRequestIdRef = useRef<string | null>(null)
   const boundaryRefreshRef = useRef<string | null>(null)
   const outcomeRef = useRef<Newyear2027DrawSuccessResponse | null>(null)
 
-  const fetchState = useCallback(async () => {
-    try {
-      const response = await fetch('/api/newyear-2027/state', {
-        method: 'GET',
-        cache: 'no-store',
-        credentials: 'same-origin',
-      })
-      if (!response.ok) {
-        setLoadError('无法获取活动状态，请稍后刷新重试。')
-        return
-      }
-      const data = (await response.json()) as Newyear2027StateResponse
-      if (!data.ok) {
-        setLoadError('活动数据异常，请稍后刷新重试。')
-        return
-      }
-      const offset = data.serverTime - Date.now()
-      serverOffsetRef.current = offset
-      setNowMs(Date.now() + offset)
-      setState(data)
-      setLoadError(null)
-      if (typeof window !== 'undefined') {
-        const urls = new Set([
-          NEWYEAR_ASSETS.goldSpecialImageUrl,
-          ...data.prizes.map(prize => prize.imageUrl),
-        ])
-        for (const url of urls) {
-          const img = new window.Image()
-          img.src = url
-        }
-      }
-    } catch {
-      setLoadError('网络连接异常，请检查网络后重试。')
+  const clearStageTimers = useCallback(() => {
+    if (unfoldTimerRef.current !== null) {
+      window.clearTimeout(unfoldTimerRef.current)
+      unfoldTimerRef.current = null
     }
+    if (spinTimerRef.current !== null) {
+      window.clearTimeout(spinTimerRef.current)
+      spinTimerRef.current = null
+    }
+  }, [])
+
+  const refreshState = useCallback(async () => {
+    const result = await fetchNewyearState()
+    if (!result.ok) {
+      setLoadError(result.error)
+      return
+    }
+    const offset = result.data.serverTime - Date.now()
+    serverOffsetRef.current = offset
+    setNowMs(Date.now() + offset)
+    setState(result.data)
+    setLoadError(null)
+    preloadNewyearImages(result.data.prizes)
   }, [])
 
   useEffect(() => {
@@ -87,15 +77,15 @@ export function Newyear2027Client() {
     Promise.resolve().then(() => {
       if (!alive) return
       setMuted(initialMuted)
-      void fetchState()
+      void refreshState()
     })
     return () => {
       alive = false
-      if (unlockTimerRef.current !== null) window.clearTimeout(unlockTimerRef.current)
+      clearStageTimers()
       engine.dispose()
       soundRef.current = null
     }
-  }, [fetchState])
+  }, [refreshState, clearStageTimers])
 
   useEffect(() => {
     if (!state) return
@@ -108,31 +98,28 @@ export function Newyear2027Client() {
         boundaryRefreshRef.current !== 'to-active'
       ) {
         boundaryRefreshRef.current = 'to-active'
-        void fetchState()
+        void refreshState()
       } else if (
         state.status === 'active' &&
         calibrated > state.window.endsAt &&
         boundaryRefreshRef.current !== 'to-ended'
       ) {
         boundaryRefreshRef.current = 'to-ended'
-        void fetchState()
+        void refreshState()
       }
     }, 1000)
     return () => window.clearInterval(timer)
-  }, [state, fetchState])
+  }, [state, refreshState])
 
   const completeReveal = useCallback(
     (result: Newyear2027DrawSuccessResponse) => {
-      if (unlockTimerRef.current !== null) {
-        window.clearTimeout(unlockTimerRef.current)
-        unlockTimerRef.current = null
-      }
+      clearStageTimers()
       soundRef.current?.playReveal(result.tier)
       setState(prev => mergeDrawOutcome(prev, result, true))
       setPhase('revealed')
-      void fetchState()
+      void refreshState()
     },
-    [fetchState],
+    [refreshState, clearStageTimers],
   )
 
   const handleToggleMute = useCallback(() => {
@@ -145,7 +132,14 @@ export function Newyear2027Client() {
 
   const handleOpenCase = useCallback(async () => {
     if (!state || state.status !== 'active') return
-    if (phase === 'requesting' || phase === 'unlocking' || phase === 'spinning') return
+    if (
+      phase === 'requesting' ||
+      phase === 'opening' ||
+      phase === 'unfolding' ||
+      phase === 'spinning'
+    ) {
+      return
+    }
     if (!state.viewer.signedIn) {
       window.location.assign(state.rules.loginUrl)
       return
@@ -161,66 +155,56 @@ export function Newyear2027Client() {
 
     const requestId = pendingRequestIdRef.current ?? createDrawRequestId()
     pendingRequestIdRef.current = requestId
+    const res = await postNewyearDraw(requestId)
 
-    try {
-      const response = await fetch('/api/newyear-2027/draw', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ requestId }),
-      })
-      const payload = (await response.json()) as
-        | Newyear2027DrawSuccessResponse
-        | Newyear2027ErrorResponse
-
-      if (!response.ok || !payload.ok) {
-        pendingRequestIdRef.current = null
-        setPhase('idle')
-        const err = payload as Newyear2027ErrorResponse
-        if (err.code === 'UNAUTHORIZED') {
-          window.location.assign(err.loginUrl ?? state.rules.loginUrl)
-          return
-        }
-        setActionError(err.error || '开箱请求失败，请重试。')
-        void fetchState()
-        return
-      }
-
-      pendingRequestIdRef.current = null
-      outcomeRef.current = payload
-      setOutcome(payload)
-      setState(prev => mergeDrawOutcome(prev, payload, false))
-
-      const plan = buildReelPlan(state.prizes, payload.prize)
-      setReelPlan(plan)
-
-      if (prefersReducedMotion()) {
-        completeReveal(payload)
-        return
-      }
-
-      setPhase('unlocking')
-      soundRef.current?.playOpen()
-      unlockTimerRef.current = window.setTimeout(() => {
-        unlockTimerRef.current = null
-        setPhase('spinning')
-      }, plan.unlockDurationMs)
-    } catch {
+    if (!res.ok) {
       setPhase('idle')
-      setActionError('网络波动未收到结果，再次点击将使用同一凭证安全重试。')
+      if (res.networkError) {
+        setActionError('网络波动未收到结果，再次点击将使用同一凭证安全重试。')
+        return
+      }
+      pendingRequestIdRef.current = null
+      if (res.payload.code === 'UNAUTHORIZED') {
+        window.location.assign(res.payload.loginUrl ?? state.rules.loginUrl)
+        return
+      }
+      setActionError(res.payload.error || '开箱请求失败，请重试。')
+      void refreshState()
+      return
     }
-  }, [state, phase, fetchState, completeReveal])
+
+    pendingRequestIdRef.current = null
+    outcomeRef.current = res.data
+    setOutcome(res.data)
+    setState(prev => mergeDrawOutcome(prev, res.data, false))
+
+    const plan = buildReelPlan(state.prizes, res.data.prize)
+    setReelPlan(plan)
+
+    if (prefersReducedMotion()) {
+      completeReveal(res.data)
+      return
+    }
+
+    clearStageTimers()
+    setPhase('opening')
+    soundRef.current?.playOpen()
+    unfoldTimerRef.current = window.setTimeout(() => {
+      unfoldTimerRef.current = null
+      setPhase('unfolding')
+    }, OPEN_SEQUENCE_TIMING.reelEnterDelayMs)
+    spinTimerRef.current = window.setTimeout(() => {
+      spinTimerRef.current = null
+      setPhase('spinning')
+    }, plan.openingDurationMs)
+  }, [state, phase, refreshState, completeReveal, clearStageTimers])
 
   const handleSkipAnimation = useCallback(() => {
-    const current = outcomeRef.current
-    if (!current) return
-    completeReveal(current)
+    if (outcomeRef.current) completeReveal(outcomeRef.current)
   }, [completeReveal])
 
   const handleSpinFinished = useCallback(() => {
-    const current = outcomeRef.current
-    if (!current) return
-    completeReveal(current)
+    if (outcomeRef.current) completeReveal(outcomeRef.current)
   }, [completeReveal])
 
   const handlePlayTick = useCallback((speedRatio: number) => {
@@ -232,8 +216,8 @@ export function Newyear2027Client() {
     setReelPlan(null)
     setOutcome(null)
     outcomeRef.current = null
-    void fetchState()
-  }, [fetchState])
+    void refreshState()
+  }, [refreshState])
 
   return (
     <div className={styles.page} data-newyear-2027="">
@@ -278,7 +262,7 @@ export function Newyear2027Client() {
         {loadError && !state ? (
           <section className={styles.fallbackCard} role="alert">
             <p>{loadError}</p>
-            <button type="button" className={styles.retryBtn} onClick={() => void fetchState()}>
+            <button type="button" className={styles.retryBtn} onClick={() => void refreshState()}>
               重新加载
             </button>
           </section>

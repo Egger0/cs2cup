@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import Image from 'next/image'
-import { TIER_META } from './assets'
+import { OPEN_SEQUENCE_TIMING, TIER_META } from './assets'
 import {
   computeReelOffsets,
   reelDisplacementProgress,
@@ -13,6 +13,7 @@ import styles from './ReelStrip.module.css'
 
 interface ReelStripProps {
   reelPlan: ReelPlan
+  spinning: boolean
   onPlayTick: (speedRatio: number) => void
   onSkip: () => void
   onFinished: () => void
@@ -24,12 +25,13 @@ function readReelMetrics(viewportWidth: number): { cardWidth: number; cardGap: n
   return { cardWidth: 148, cardGap: 10 }
 }
 
-export function ReelStrip({ reelPlan, onPlayTick, onSkip, onFinished }: ReelStripProps) {
+export function ReelStrip({ reelPlan, spinning, onPlayTick, onSkip, onFinished }: ReelStripProps) {
   const viewportRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const pointerRef = useRef<HTMLDivElement>(null)
   const finishedRef = useRef(onFinished)
   const tickRef = useRef(onPlayTick)
+  const [settled, setSettled] = useState(false)
 
   useEffect(() => {
     finishedRef.current = onFinished
@@ -53,6 +55,10 @@ export function ReelStrip({ reelPlan, onPlayTick, onSkip, onFinished }: ReelStri
       reelPlan.winIndex,
       reelPlan.landingRatio,
     )
+    track.style.transform = `translate3d(${-startOffsetPx}px, 0, 0)`
+
+    if (!spinning) return
+
     const centerX = viewportWidth / 2
     const travelPx = targetOffsetPx - startOffsetPx
     const startTime = performance.now()
@@ -82,13 +88,13 @@ export function ReelStrip({ reelPlan, onPlayTick, onSkip, onFinished }: ReelStri
         rafId = window.requestAnimationFrame(step)
       } else {
         track.style.transform = `translate3d(${-targetOffsetPx}px, 0, 0)`
+        setSettled(true)
         settleTimer = window.setTimeout(() => {
           if (!cancelled) finishedRef.current()
-        }, 420)
+        }, OPEN_SEQUENCE_TIMING.settleHoldMs)
       }
     }
 
-    track.style.transform = `translate3d(${-startOffsetPx}px, 0, 0)`
     rafId = window.requestAnimationFrame(step)
 
     return () => {
@@ -96,10 +102,10 @@ export function ReelStrip({ reelPlan, onPlayTick, onSkip, onFinished }: ReelStri
       window.cancelAnimationFrame(rafId)
       if (settleTimer !== null) window.clearTimeout(settleTimer)
     }
-  }, [reelPlan])
+  }, [reelPlan, spinning])
 
   return (
-    <>
+    <div className={settled ? `${styles.reelLayer} ${styles.reelSettled}` : styles.reelLayer}>
       <div className={styles.reelHeader}>
         <span className={styles.liveLabel}>OPENING CONTAINER</span>
         <button
@@ -162,6 +168,6 @@ export function ReelStrip({ reelPlan, onPlayTick, onSkip, onFinished }: ReelStri
       </div>
 
       <p className={styles.reelHint}>结果已由服务器锁定，卷轴正在揭晓所属物品…</p>
-    </>
+    </div>
   )
 }

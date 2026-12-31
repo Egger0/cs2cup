@@ -1,3 +1,19 @@
+.reelLayer {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+  width: 100%;
+  animation: reelUnfold 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: opacity 0.32s ease;
+}
+
+.reelSettled {
+  filter: drop-shadow(0 0 18px rgba(255, 215, 0, 0.16));
+}
+
 .reelHeader {
   display: flex;
   align-items: center;
@@ -36,9 +52,10 @@
   max-width: 100%;
   overflow: hidden;
   padding: 6px 0;
-  border-top: 2px solid rgba(255, 215, 0, 0.34);
-  border-bottom: 2px solid rgba(255, 215, 0, 0.34);
-  background: #080b10;
+  border-top: 2px solid rgba(255, 215, 0, 0.36);
+  border-bottom: 2px solid rgba(255, 215, 0, 0.36);
+  background: rgba(8, 11, 16, 0.86);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58);
 }
 
 .reelViewport {
@@ -49,7 +66,32 @@
   max-width: 100%;
   padding: 14px 0;
   contain: layout paint;
-  background: linear-gradient(180deg, #0b0f17 0%, #111723 50%, #0b0f17 100%);
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(24, 32, 46, 0.34) 0%,
+      rgba(12, 16, 24, 0.72) 48%,
+      rgba(6, 9, 14, 0.96) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(11, 15, 23, 0.92) 0%,
+      rgba(17, 23, 35, 0.88) 50%,
+      rgba(11, 15, 23, 0.92) 100%
+    );
+}
+
+.reelViewport::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 34% 92% at 50% 50%,
+    transparent 56%,
+    rgba(6, 9, 14, 0.62) 100%
+  );
 }
 
 .reelTrack {
@@ -153,6 +195,8 @@
   box-shadow:
     0 0 12px rgba(255, 215, 0, 0.92),
     0 0 24px rgba(255, 215, 0, 0.52);
+  transform-origin: center;
+  animation: pointerExpand 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
   transition: filter 0.06s ease;
 }
 
@@ -189,6 +233,28 @@
   text-align: center;
   font-size: var(--text-caption);
   color: #8b9bb0;
+}
+
+@keyframes reelUnfold {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pointerExpand {
+  from {
+    opacity: 0;
+    transform: scaleY(0.15);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
 }
 
 @media (max-width: 560px) {

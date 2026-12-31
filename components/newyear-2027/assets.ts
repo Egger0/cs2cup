@@ -7,6 +7,10 @@ import type {
 
 export const NEWYEAR_ASSETS = {
   caseImageUrl: '/newyear-2027/case-hero.png',
+  caseBaseImageUrl: '/newyear-2027/case-base.png',
+  caseLidImageUrl: '/newyear-2027/case-lid.png',
+  caseLidSheetUrl: '/newyear-2027/case-lid-sheet.webp',
+  caseLockImageUrl: '/newyear-2027/case-lock.png',
   goldSpecialImageUrl: '/newyear-2027/prizes/rare-special.png',
   sfx: {
     open: '/newyear-2027/sfx/open.mp3',
@@ -15,6 +19,24 @@ export const NEWYEAR_ASSETS = {
     revealRare: '/newyear-2027/sfx/reveal-rare.mp3',
     revealGold: '/newyear-2027/sfx/reveal-gold.mp3',
   },
+} as const
+
+export const CASE_RIG_ANCHORS = {
+  lockCenterXPercent: 60.8,
+  lockCenterYPercent: 50.1,
+  lockShackleXPercent: 61.5,
+  lockShackleYPercent: 43,
+  lidHingeXPercent: 64.7,
+  lidHingeYPercent: 13.5,
+} as const
+
+export const OPEN_SEQUENCE_TIMING = {
+  totalOpeningMs: 1320,
+  lidStartDelayMs: 250,
+  lidOpenDurationMs: 620,
+  reelEnterDelayMs: 920,
+  spinStartDelayMs: 1120,
+  settleHoldMs: 520,
 } as const
 
 export interface TierMeta {
