@@ -1,7 +1,18 @@
 import 'server-only'
 
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
+import { makeupCardBalance } from './check-in-makeup-card.ts'
 import { previousDate, shanghaiDate } from './qq-automation.ts'
+
+export {
+  MAKEUP_CARD_LOOKBACK_DAYS,
+  MAKEUP_CARD_PRICE,
+  applyMakeupCard,
+  makeupCardBalance,
+  purchaseMakeupCard,
+  type ApplyMakeupCardResult,
+  type PurchaseMakeupCardResult,
+} from './check-in-makeup-card.ts'
 
 export const STARDUST_REWARDS = { check_in: 10, matchday: 20 } as const
 export const STARDUST_STAKE_LIMIT = 1000
@@ -62,6 +73,7 @@ export interface StardustPrediction {
 export interface StardustWallet {
   readonly eligible: boolean
   readonly balance: number
+  readonly makeupCards: number
   readonly checkedInToday: boolean
   readonly matchdayToday: boolean
   readonly predictions: StardustPrediction[]
@@ -238,9 +250,10 @@ export async function stardustWallet(
   now: number,
 ): Promise<StardustWallet> {
   await stardustGrantStatement(database, accountId, 'matchday', now).run()
-  const [eligible, balance, checkIn, matchday, predictions] = await Promise.all([
+  const [eligible, balance, makeupCards, checkIn, matchday, predictions] = await Promise.all([
     approvedMember(database, accountId),
     stardustBalance(database, accountId),
+    makeupCardBalance(database, accountId),
     checkedInToday(database, accountId, now),
     stardustGrantedAt(database, accountId, 'matchday', now),
     database
@@ -263,6 +276,7 @@ export async function stardustWallet(
   return {
     eligible,
     balance,
+    makeupCards,
     checkedInToday: checkIn,
     matchdayToday: matchday !== null,
     predictions: predictions.results.map(row => ({ ...row, delta: Number(row.delta) })),

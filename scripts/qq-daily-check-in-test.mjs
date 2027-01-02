@@ -13,9 +13,24 @@ registerHooks({
   },
 })
 
-const { checkInFromQq, qqCheckInLeaderboard, qqLinkedAccountId, unlinkQqAccount } =
-  await import('../lib/qq-daily-check-in.ts')
-const { checkedInToday, dailyCheckIn } = await import('../lib/stardust.ts')
+const {
+  buyMakeupCardFromQq,
+  checkInFromQq,
+  makeupCheckInFromQq,
+  qqCheckInLeaderboard,
+  qqLinkedAccountId,
+  unlinkQqAccount,
+} = await import('../lib/qq-daily-check-in.ts')
+const {
+  applyMakeupCard,
+  checkedInToday,
+  dailyCheckIn,
+  MAKEUP_CARD_PRICE,
+  makeupCardBalance,
+  purchaseMakeupCard,
+  stardustBalance,
+  stardustWallet,
+} = await import('../lib/stardust.ts')
 const { accountIds, createIdentityKernelFixture } =
   await import('./identity-kernel-test-fixture.mjs')
 
@@ -101,6 +116,89 @@ try {
     true,
     'a QQ check-in reads as done without a stardust grant',
   )
+
+  assert.deepEqual(
+    await makeupCheckInFromQq(
+      fixture.db,
+      { groupOpenId, memberOpenId: 'unbound-open-id' },
+      at(8, 12),
+    ),
+    { kind: 'unbound' },
+  )
+  assert.deepEqual(
+    await buyMakeupCardFromQq(
+      fixture.db,
+      { groupOpenId, memberOpenId: 'unbound-open-id' },
+      at(8, 12),
+    ),
+    { kind: 'unbound' },
+  )
+
+  fixture.database
+    .prepare(
+      `INSERT INTO check_in_makeup_card_ledger (id, account_id, delta, kind, target_date, created_at)
+       VALUES (?, ?, 1, 'launch_gift', NULL, ?)`,
+    )
+    .run(`launch-gift:${accountIds.reviewer}`, accountIds.reviewer, at(4, 0))
+  assert.equal(await makeupCardBalance(fixture.db, accountIds.reviewer), 1)
+  assert.equal(await makeupCardBalance(fixture.db, accountIds.weakStaff), 0)
+
+  const balanceBeforeMakeup = await stardustBalance(fixture.db, accountIds.reviewer)
+  assert.deepEqual(
+    await makeupCheckInFromQq(fixture.db, { groupOpenId, memberOpenId: ownerOpenId }, at(8, 12)),
+    { kind: 'made_up', date: '2026-09-06', streak: 5, remainingCards: 0 },
+  )
+  assert.equal(
+    await stardustBalance(fixture.db, accountIds.reviewer),
+    balanceBeforeMakeup,
+    'makeup check-in does not grant extra check-in stardust',
+  )
+  assert.deepEqual(
+    await makeupCheckInFromQq(fixture.db, { groupOpenId, memberOpenId: ownerOpenId }, at(8, 13)),
+    { kind: 'no_cards' },
+  )
+
+  fixture.database
+    .prepare(
+      `INSERT INTO stardust_adjustment (id, account_id, amount, reason, created_at)
+       VALUES ('test-drain', ?, ?, 'test drain', ?)`,
+    )
+    .run(accountIds.reviewer, -(balanceBeforeMakeup - 100), at(8, 13))
+  assert.deepEqual(
+    await buyMakeupCardFromQq(fixture.db, { groupOpenId, memberOpenId: ownerOpenId }, at(8, 14)),
+    { kind: 'insufficient_stardust', balance: 100 },
+  )
+  fixture.database
+    .prepare(
+      `INSERT INTO stardust_adjustment (id, account_id, amount, reason, created_at)
+       VALUES ('test-topup', ?, ?, 'test topup', ?)`,
+    )
+    .run(accountIds.reviewer, MAKEUP_CARD_PRICE, at(8, 14))
+  assert.deepEqual(
+    await buyMakeupCardFromQq(fixture.db, { groupOpenId, memberOpenId: ownerOpenId }, at(8, 15)),
+    { kind: 'purchased', balance: 100, cards: 1 },
+  )
+  const wallet = await stardustWallet(fixture.db, accountIds.reviewer, at(8, 15))
+  assert.equal(wallet.makeupCards, 1)
+  assert.equal(wallet.balance, 100)
+
+  for (const day of [1, 2, 3]) {
+    fixture.database
+      .prepare(
+        'INSERT OR IGNORE INTO qq_daily_check_in (account_id, check_in_date, signed_at) VALUES (?, ?, ?)',
+      )
+      .run(accountIds.reviewer, `2026-09-0${day}`, at(day, 8))
+  }
+  assert.deepEqual(await applyMakeupCard(fixture.db, accountIds.reviewer, at(8, 16)), {
+    ok: false,
+    reason: 'no_missed_date',
+  })
+  assert.equal(await makeupCardBalance(fixture.db, accountIds.reviewer), 1)
+  assert.deepEqual(await purchaseMakeupCard(fixture.db, accountIds.reviewer, at(8, 17)), {
+    ok: false,
+    reason: 'insufficient_stardust',
+    balance: 100,
+  })
 } finally {
   fixture.database.close()
 }

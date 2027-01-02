@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { cloudflareEnvironment } from '@/lib/cloudflare-bindings'
 import { qqAccountBound } from '@/lib/qq-daily-check-in'
 import type { StardustWallet as Wallet } from '@/lib/stardust'
-import { STARDUST_REWARDS } from '@/lib/stardust'
+import { MAKEUP_CARD_PRICE, STARDUST_REWARDS } from '@/lib/stardust'
+import { MakeupCardSection } from './MakeupCardSection'
 import { StardustBalance } from './StardustBalance'
 import { StardustCheckInButton } from './StardustCheckInButton'
 import { QqStardustBinding } from './QqStardustBinding'
@@ -46,6 +47,11 @@ export async function StardustWallet({ wallet, accountId }: { wallet: Wallet; ac
           </p>
         )}
       </div>
+      <MakeupCardSection
+        cards={wallet.makeupCards}
+        balance={wallet.balance}
+        price={MAKEUP_CARD_PRICE}
+      />
       {wallet.predictions.length ? (
         <ol className={styles.ledger} aria-label="最近的预测">
           {wallet.predictions.map(entry => (

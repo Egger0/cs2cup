@@ -2,8 +2,10 @@ import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import { loadoutDigest } from './loadout-reach.ts'
 import { qqChatRewardCount, QQ_CHAT_DAILY_LIMIT, QQ_CHAT_REWARD } from './qq-chat-stardust.ts'
 import {
+  buyMakeupCardFromQq,
   checkInFromQq,
   linkQqAccountByUsername,
+  makeupCheckInFromQq,
   qqCheckInLeaderboard,
   qqLinkedAccountId,
   unlinkQqAccount,
@@ -16,6 +18,9 @@ import {
   checkedInToday,
   LUCKY_CHECK_IN_JACKPOT,
   LUCKY_CHECK_IN_MAX,
+  MAKEUP_CARD_LOOKBACK_DAYS,
+  MAKEUP_CARD_PRICE,
+  makeupCardBalance,
   MEMBERSHIP_REWARD_HINT,
   stardustBalance,
 } from './stardust.ts'
@@ -25,6 +30,8 @@ export type QqClubCommand =
       kind:
         | 'check_in'
         | 'lucky_check_in'
+        | 'makeup_check_in'
+        | 'buy_makeup_card'
         | 'leaderboard'
         | 'current_tournament'
         | 'stardust'
@@ -43,6 +50,8 @@ export function readQqClubCommand(
   switch (kind) {
     case 'check_in':
     case 'lucky_check_in':
+    case 'makeup_check_in':
+    case 'buy_makeup_card':
     case 'leaderboard':
     case 'current_tournament':
     case 'stardust':
@@ -133,18 +142,39 @@ export async function qqClubReply(
         : `，获得 ${result.reward} 星尘。`
     return `${lucky ? '随机签到' : '签到'}成功：连续 ${result.streak} 天，当前第 ${result.rank} 名${reward}`
   }
+  if (command.kind === 'makeup_check_in') {
+    const result = await makeupCheckInFromQq(database, { groupOpenId, memberOpenId }, Date.now())
+    if (result.kind === 'unbound') return QQ_BINDING_HINT
+    if (result.kind === 'no_cards') {
+      return `你还没有补签卡。发送 /购买补签卡 或前往官网星尘钱包花费 ${MAKEUP_CARD_PRICE} 星尘购买。`
+    }
+    if (result.kind === 'no_missed_date') {
+      return `最近 ${MAKEUP_CARD_LOOKBACK_DAYS} 天没有漏签记录，无需补签。`
+    }
+    return `补签成功：已补签 ${result.date}，当前连续 ${result.streak} 天，剩余补签卡 ${result.remainingCards} 张。`
+  }
+  if (command.kind === 'buy_makeup_card') {
+    const result = await buyMakeupCardFromQq(database, { groupOpenId, memberOpenId }, Date.now())
+    if (result.kind === 'unbound') return QQ_BINDING_HINT
+    if (result.kind === 'insufficient_stardust') {
+      return `星尘不足，购买补签卡需要 ${MAKEUP_CARD_PRICE} 星尘，当前余额 ${result.balance} 星尘。`
+    }
+    return `购买成功：消耗 ${MAKEUP_CARD_PRICE} 星尘，当前持有补签卡 ${result.cards} 张，剩余 ${result.balance} 星尘。发送 /补签 即可使用。`
+  }
   if (command.kind === 'stardust') {
     const accountId = await qqLinkedAccountId(database, groupOpenId, memberOpenId)
     if (!accountId) return QQ_BINDING_HINT
     const now = Date.now()
-    const [balance, checkedIn, member, chatCount] = await Promise.all([
+    const [balance, cards, checkedIn, member, chatCount] = await Promise.all([
       stardustBalance(database, accountId),
+      makeupCardBalance(database, accountId),
       checkedInToday(database, accountId, now),
       approvedMember(database, accountId),
       qqChatRewardCount(database, accountId, now),
     ])
     return [
       `我的星尘：${balance}`,
+      `补签卡：${cards} 张`,
       `今日签到：${checkedIn ? '已完成' : '未完成'}`,
       `今日发言奖励：${chatCount * QQ_CHAT_REWARD} / ${QQ_CHAT_DAILY_LIMIT * QQ_CHAT_REWARD} 星尘（${chatCount} / ${QQ_CHAT_DAILY_LIMIT} 条）`,
       ...(member ? [] : [MEMBERSHIP_REWARD_HINT]),
