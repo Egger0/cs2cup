@@ -84,6 +84,8 @@ export async function POST(request: Request) {
     if (
       command.kind === 'check_in' ||
       command.kind === 'lucky_check_in' ||
+      command.kind === 'makeup_check_in' ||
+      command.kind === 'buy_makeup_card' ||
       command.kind === 'bind' ||
       command.kind === 'pro_stardust_pick'
     )

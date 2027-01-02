@@ -2,7 +2,7 @@ import 'server-only'
 
 import type { IdentityDatabase } from './identity/internal/contracts.ts'
 import { evaluateUsernamePolicy } from './identity/internal/username-policy.ts'
-import { dailyCheckIn, type CheckInMode } from './stardust.ts'
+import { applyMakeupCard, dailyCheckIn, purchaseMakeupCard, type CheckInMode } from './stardust.ts'
 import { previousDate, shanghaiDate } from './qq-automation.ts'
 
 export type QqUnlinkResult = { ok: true } | { ok: false; reason: 'not_bound' }
@@ -18,6 +18,17 @@ export type QqCheckInResult =
   | { kind: 'unbound' }
   | { kind: 'already_checked_in'; streak: number }
   | { kind: 'checked_in'; streak: number; rank: number; reward: number }
+
+export type QqMakeupCheckInResult =
+  | { kind: 'unbound' }
+  | { kind: 'no_cards' }
+  | { kind: 'no_missed_date' }
+  | { kind: 'made_up'; date: string; streak: number; remainingCards: number }
+
+export type QqBuyMakeupCardResult =
+  | { kind: 'unbound' }
+  | { kind: 'insufficient_stardust'; balance: number }
+  | { kind: 'purchased'; balance: number; cards: number }
 
 export interface QqLeaderboardEntry {
   displayName: string
@@ -152,6 +163,35 @@ export async function checkInFromQq(
     rank: Number(ahead?.count ?? 0) + 1,
     reward: checkIn.reward,
   }
+}
+
+export async function makeupCheckInFromQq(
+  database: IdentityDatabase,
+  input: { groupOpenId: string; memberOpenId: string },
+  now = Date.now(),
+): Promise<QqMakeupCheckInResult> {
+  const link = await activeLink(database, input.groupOpenId, input.memberOpenId)
+  if (!link) return { kind: 'unbound' }
+  const result = await applyMakeupCard(database, link.account_id, now)
+  if (!result.ok) return { kind: result.reason }
+  return {
+    kind: 'made_up',
+    date: result.date,
+    streak: result.streak,
+    remainingCards: result.remainingCards,
+  }
+}
+
+export async function buyMakeupCardFromQq(
+  database: IdentityDatabase,
+  input: { groupOpenId: string; memberOpenId: string },
+  now = Date.now(),
+): Promise<QqBuyMakeupCardResult> {
+  const link = await activeLink(database, input.groupOpenId, input.memberOpenId)
+  if (!link) return { kind: 'unbound' }
+  const result = await purchaseMakeupCard(database, link.account_id, now)
+  if (!result.ok) return { kind: result.reason, balance: result.balance }
+  return { kind: 'purchased', balance: result.balance, cards: result.cards }
 }
 
 export async function qqCheckInLeaderboard(
